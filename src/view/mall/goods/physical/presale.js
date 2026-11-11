@@ -94,60 +94,62 @@ function parseGradeIds(raw) {
   return []
 }
 
-/** Java GET /goods/items/:id/presale：配置与 skus 同级平铺在 data */
-function mapGetPresaleConfig(data) {
-  if (!data || typeof data !== 'object') return {}
-  const out = {
-    enabled: data.enabled,
-    presale_type: data.presale_type,
-    deposit_mode: data.deposit_mode,
-    deposit_ratio: data.deposit_ratio,
-    deposit_amount: data.deposit_amount,
-    deposit_refundable: data.deposit_refundable,
-    deposit_start: data.deposit_start,
-    deposit_end: data.deposit_end,
-    tail_start: data.tail_start,
-    tail_end: data.tail_end,
-    full_start: data.presale_type === 'full' ? data.window_start : data.full_start,
-    full_end: data.presale_type === 'full' ? data.window_end : data.full_end,
-    ship_rule: data.ship_rule,
-    ship_date: data.ship_date,
-    ship_days: data.ship_days,
-    limit_enabled: data.limit_enabled,
-    limit_num: data.limit_num,
-    special_user_only: data.special_user_only,
-    grade_ids: parseGradeIds(data.grade_ids),
-    end_action: data.end_action,
-    confirm_remove_from_limit_activities: data.confirm_remove_from_limit_activities
-  }
-  return out
-}
-
-/** 商品详情里的 presale（仅存配置时用；字段 snake_case） */
+/** 商品详情 presale 对象（与保存 presale 字段一致，snake_case） */
 export function normalizePresaleConfig(source) {
   let presale = source ?? {}
   if (typeof presale === 'string') {
     presale = JSON.parse(presale)
   }
+  const { presale_stock: _stock, skus: _skus, member_level_options: _ml, ...config } = presale
   return createPresaleData({
-    ...presale,
-    enabled: !!presale.enabled,
-    deposit_refundable: !!presale.deposit_refundable,
-    limit_enabled: !!presale.limit_enabled,
-    special_user_only: !!presale.special_user_only,
-    confirm_remove_from_limit_activities: !!presale.confirm_remove_from_limit_activities,
-    grade_ids: parseGradeIds(presale.grade_ids)
+    ...config,
+    enabled: !!config.enabled,
+    deposit_refundable: !!config.deposit_refundable,
+    limit_enabled: !!config.limit_enabled,
+    special_user_only: !!config.special_user_only,
+    confirm_remove_from_limit_activities: !!config.confirm_remove_from_limit_activities,
+    grade_ids: parseGradeIds(config.grade_ids),
+    presale_stock:
+      _stock != null && _stock !== ''
+        ? _stock
+        : config.presale_stock != null && config.presale_stock !== ''
+          ? config.presale_stock
+          : ''
   })
 }
 
-/** GET /goods/items/:id/presale（$api 已解包为 data 本体；直调 fetch 为 axios res） */
-export function parsePresaleConfigResponse(raw) {
-  const payload = raw?.data?.data ?? raw?.data ?? raw ?? {}
+function presaleSkusFromDetail(detail) {
+  if (detail.presale_skus?.length) return detail.presale_skus
+  if (detail.presale?.skus?.length) return detail.presale.skus
+  if (!Array.isArray(detail.spec_items)) return []
+  return detail.spec_items
+  .filter((row) => row.item_id != null && row.presale_stock != null && row.presale_stock !== '')
+  .map((row) => ({ item_id: row.item_id, presale_stock: row.presale_stock }))
+}
+
+/** 商品详情 GET /goods/items/:id 回显预售（不再单独请求 presale 接口） */
+export function parsePresaleFromItemDetail(detail) {
+  if (!detail || typeof detail !== 'object') {
+    return {
+      presale: createPresaleData(),
+      end_status: null,
+      skus: [],
+      member_level_options: []
+    }
+  }
+  const presaleRaw = detail.presale ?? {}
+  const presale = normalizePresaleConfig(presaleRaw)
+  const topStock = detail.presale_stock
+  if ((presale.presale_stock === '' || presale.presale_stock == null) && topStock != null && topStock !== '') {
+    presale.presale_stock = topStock
+  }
+  const status = detail.presale_status ?? presaleRaw.presale_status
   return {
-    presale: normalizePresaleConfig(mapGetPresaleConfig(payload)),
-    end_status: payload.presale_status === 'ended' ? 'ended' : null,
-    skus: payload.skus || [],
-    member_level_options: payload.member_level_options || []
+    presale,
+    end_status: status === 'ended' ? 'ended' : null,
+    skus: presaleSkusFromDetail(detail),
+    member_level_options:
+      detail.member_level_options || presaleRaw.member_level_options || []
   }
 }
 

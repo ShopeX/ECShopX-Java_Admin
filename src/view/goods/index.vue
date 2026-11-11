@@ -149,8 +149,7 @@ import {
   PRESALE_STOCK_DEFAULT,
   STOCK_MIN,
   STOCK_MAX,
-  normalizePresaleConfig,
-  parsePresaleConfigResponse,
+  parsePresaleFromItemDetail,
   applyPresaleSkuStocks
 } from '@/view/mall/goods/physical/presale'
 import VideoPicker from '@/components/sp-picker-plus/VideoPicker.vue'
@@ -1163,6 +1162,9 @@ export default {
         nospec,
         presale_stock,
         presale,
+        presale_status,
+        member_level_options,
+        presale_skus,
         // 单规格数据
         approve_status,
         store,
@@ -1313,10 +1315,17 @@ export default {
         package_type: 'sku', // 后端要求单规格传sku/spu
         max_num
       }
-      await this.loadPresaleConfig(itemId, is_new, presale)
-      if (nospec && presale_stock != null && presale_stock !== '') {
-        this.$set(this.presaleData, 'presale_stock', presale_stock)
-      }
+      this.loadPresaleConfig(
+        {
+          presale,
+          presale_stock,
+          presale_status,
+          member_level_options,
+          presale_skus,
+          spec_items
+        },
+        is_new
+      )
       const { goods_params, goods_spec = [] } = await this.$api.goods.getCategoryInfo(
         item_main_cat_id,
         { item_id: itemId ? itemId : '' }
@@ -1504,24 +1513,19 @@ export default {
     handleCancel() {
       this.$router.go(-1)
     },
-    async loadPresaleConfig(itemId, isNew, presaleFromDetail) {
+    loadPresaleConfig(detail, isNew) {
       this.memberLevelOptions = []
       this.presaleEndStatus = null
       this.pendingPresaleSkus = null
-      if (itemId && !isNew) {
-        try {
-          const res = await this.$api.goods.getItemsPresaleConfig(itemId)
-          const cfg = parsePresaleConfigResponse(res)
-          this.presaleData = cfg.presale
-          this.presaleEndStatus = cfg.end_status
-          this.memberLevelOptions = cfg.member_level_options
-          this.pendingPresaleSkus = cfg.skus
-          return
-        } catch (e) {
-          // 回显接口未就绪时降级商品详情里的 presale
-        }
+      if (isNew || !detail) {
+        this.presaleData = createPresaleData()
+        return
       }
-      this.presaleData = normalizePresaleConfig(presaleFromDetail)
+      const cfg = parsePresaleFromItemDetail(detail)
+      this.presaleData = cfg.presale
+      this.presaleEndStatus = cfg.end_status
+      this.memberLevelOptions = cfg.member_level_options
+      this.pendingPresaleSkus = cfg.skus
     },
     flushPendingPresaleSkus() {
       if (!this.pendingPresaleSkus?.length) return

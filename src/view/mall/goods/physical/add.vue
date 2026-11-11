@@ -178,7 +178,6 @@
 import store from '@/store'
 import {
   getItemsDetail,
-  getItemsPresaleConfig,
   createItems,
   updateItems,
   getCategory,
@@ -196,8 +195,7 @@ import {
   PRESALE_STOCK_DEFAULT,
   STOCK_MIN,
   STOCK_MAX,
-  normalizePresaleConfig,
-  parsePresaleConfigResponse,
+  parsePresaleFromItemDetail,
   applyPresaleSkuStocks
 } from './presale'
 import { getOrigincountry, getTaxstrategyList } from '../../../../api/crossborder'
@@ -506,10 +504,7 @@ export default {
           point_num: goodsDetail.point_num
         }
       }
-      await this.loadPresaleConfig(itemId, is_new, goodsDetail.presale)
-      if (goodsDetail.nospec && goodsDetail.presale_stock != null && goodsDetail.presale_stock !== '') {
-        this.$set(this.presaleData, 'presale_stock', goodsDetail.presale_stock)
-      }
+      this.loadPresaleConfig(goodsDetail, is_new)
       this.flushPendingPresaleSkus()
       if (goodsDetail.tdk_content) {
         this.tdk_info = JSON.parse(goodsDetail.tdk_content)
@@ -797,24 +792,19 @@ export default {
       this.$router.go(-1)
     },
     // ===== 预售设置（ECX-10653）=====
-    async loadPresaleConfig(itemId, isNew, presaleFromDetail) {
+    loadPresaleConfig(detail, isNew) {
       this.memberLevelOptions = []
       this.presaleEndStatus = null
       this.pendingPresaleSkus = null
-      if (itemId && !isNew) {
-        try {
-          const res = await getItemsPresaleConfig(itemId)
-          const cfg = parsePresaleConfigResponse(res)
-          this.presaleData = cfg.presale
-          this.presaleEndStatus = cfg.end_status
-          this.memberLevelOptions = cfg.member_level_options
-          this.pendingPresaleSkus = cfg.skus
-          return
-        } catch (e) {
-          // 降级：商品详情 presale
-        }
+      if (isNew || !detail) {
+        this.presaleData = createPresaleData()
+        return
       }
-      this.presaleData = normalizePresaleConfig(presaleFromDetail)
+      const cfg = parsePresaleFromItemDetail(detail)
+      this.presaleData = cfg.presale
+      this.presaleEndStatus = cfg.end_status
+      this.memberLevelOptions = cfg.member_level_options
+      this.pendingPresaleSkus = cfg.skus
     },
     flushPendingPresaleSkus() {
       if (!this.pendingPresaleSkus?.length) return
