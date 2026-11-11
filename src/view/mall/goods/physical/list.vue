@@ -413,7 +413,7 @@ import { createTbAddForm } from './schema'
 import SpPageUpload from '@/components/sp-page-upload'
 import { createSetting } from '@shopex-ui/finder'
 import districtOptions from '@/mixins/districtOptions'
-import { presaleListTagKey } from './presale'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
 
 export default {
   mixins: [districtOptions],
@@ -1028,7 +1028,7 @@ export default {
                         size='mini'
                         effect='plain'
                         type='warning'
-                        style='margin-left: 4px; cursor: default;'
+                        class={PRESALE_LIST_TAG_CLASS}
                       >
                         {this.$t(presaleTagKey)}
                       </el-tag>

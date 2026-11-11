@@ -97,12 +97,12 @@
       <div class="sp-form">
         <div class="sp-form-group flex items-center justify-between">
           <span>{{ $t('presale.sectionTitle') }}</span>
-          <span class="ml-4 shrink-0 text-xs font-normal leading-snug text-[#909399]">
+          <span class="ml-4 shrink-0 text-sm font-normal leading-snug text-[#909399]">
             {{ $t('presale.sectionHint') }}
           </span>
         </div>
       </div>
-      <div class="px-6">
+      <div class="px-6 pt-4">
         <CmPresaleForm
           ref="presaleForm"
           v-model="presaleData"

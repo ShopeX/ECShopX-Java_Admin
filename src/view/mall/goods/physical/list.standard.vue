@@ -301,7 +301,7 @@
                         size="mini"
                         effect="plain"
                         type="warning"
-                        style="margin-left: 4px; cursor: default"
+                        :class="PRESALE_LIST_TAG_CLASS"
                       >
                         {{ $t(presaleListTagKey(scope.row)) }}
                       </el-tag>
@@ -939,7 +939,7 @@ import { GOOD_CATEGORY, GOOD_CATEGORY_MAP } from '@/consts'
 import GoodsSelect from './comps/goodsSelect'
 import skuFinder from './comps/skuFinder'
 import { uploadWdtErpItems } from '@/api/goods'
-import { presaleListTagKey } from './presale'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
 
 export default {
   components: {
@@ -1135,7 +1135,8 @@ export default {
       itemSkuDrawerTitle: '',
       itemSkuList: [],
       goodCategoryMap: GOOD_CATEGORY_MAP,
-      goodCategory: GOOD_CATEGORY.filter((item) => item.value != 'distributor')
+      goodCategory: GOOD_CATEGORY.filter((item) => item.value != 'distributor'),
+      PRESALE_LIST_TAG_CLASS
     }
   },
   computed: {

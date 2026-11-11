@@ -511,6 +511,7 @@
                   min="0"
                   max="999999"
                   size="mini"
+                  class="!w-full"
                   :placeholder="$t('presale.skuStockPlaceholder')"
                   @input="(v) => setPresaleStock(scope.row, v)"
                 />

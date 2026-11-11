@@ -5,158 +5,47 @@
 
 <style lang="scss" scoped>
 .comp-presale {
-  width: 100%;
-  .form-block-head {
-    border-bottom: 1px solid #efefef;
-    &::after {
-      display: block;
-      content: '';
-      clear: both;
-    }
-    .block-head-hd {
-      font-weight: bold;
-      color: #333;
-      height: 40px;
-      line-height: 40px;
-      float: left;
-    }
-    .block-head-ft {
-      height: 40px;
-      line-height: 40px;
-      float: right;
-      color: #909399;
-      font-size: 12px;
-    }
-  }
-  .form-block-body--no-head .presale-panel {
-    margin-top: 0;
-  }
-  .presale-panel {
-    background: #fbfaff;
-    border: 1px solid #ddd5ff;
-    border-radius: 4px;
-    padding: 20px;
-    margin-top: 16px;
-
-    &--plain {
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 0;
-      margin-top: 0;
-    }
-  }
-  .panel-title {
-    font-size: 14px;
-    font-weight: bold;
-    color: #283342;
-    margin-bottom: 4px;
-  }
-  .panel-desc {
-    font-size: 12px;
-    color: #8390a5;
-    margin-bottom: 20px;
-  }
-  .panel-off-tip {
-    font-size: 13px;
-    color: #8390a5;
-  }
-  .switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-  .switch-row-left {
-    flex: 1;
-  }
-  .switch-row-right {
-    display: flex;
-    align-items: center;
-    font-size: 13px;
-    color: #606266;
-    .el-switch {
-      margin: 0 8px;
-    }
-  }
-  .range-sep {
-    margin: 0 8px;
-    color: #606266;
-  }
-  .field-hint {
-    font-size: 12px;
-    color: #909399;
-    line-height: 20px;
-  }
-  .field-error {
-    font-size: 12px;
-    color: #f56c6c;
-    line-height: 20px;
-  }
-  .panel-footer-tip {
-    font-size: 12px;
-    color: #909399;
-    line-height: 22px;
-    margin-top: 8px;
-  }
-  .presale-link {
-    color: #7047ff;
-    cursor: default;
-    user-select: none;
-    &:active {
-      opacity: 0.75;
-    }
-  }
-  .member-level {
-    margin-right: 16px;
-    line-height: 32px;
-  }
-  .inline-block {
-    display: inline-block;
-  }
-  .el-form-item {
+  :deep(.presale-form .el-form-item) {
     margin-bottom: 18px;
   }
-  .presale-quota-item {
-    .el-form-item__content {
-      position: relative;
-      z-index: 2;
-    }
-  }
-  .presale-quota-block {
+  :deep(.presale-quota-item .el-form-item__content) {
     position: relative;
     z-index: 2;
-  }
-  .presale-member-row {
-    margin-top: 8px;
-    position: relative;
-    z-index: 3;
-  }
-  .presale-member-levels {
-    margin-top: 8px;
   }
 }
 </style>
 
 <template>
-  <div class="comp-presale">
-    <div v-if="!hideSectionHead" class="form-block-head clearfix">
-      <div class="block-head-hd">{{ $t('presale.sectionTitle') }}</div>
-      <div class="block-head-ft">{{ $t('presale.sectionHint') }}</div>
+  <div class="w-full comp-presale">
+    <div v-if="!hideSectionHead" class="sp-form">
+      <div class="sp-form-group flex items-center justify-between">
+        <span>{{ $t('presale.sectionTitle') }}</span>
+        <span class="ml-4 shrink-0 text-sm font-normal leading-snug text-[#909399]">
+          {{ $t('presale.sectionHint') }}
+        </span>
+      </div>
     </div>
 
-    <div class="form-block-body" :class="{ 'form-block-body--no-head': hideSectionHead }">
-      <div class="presale-panel" :class="{ 'presale-panel--plain': plainPanel }">
+    <div>
+      <div
+        :class="[
+          plainPanel
+            ? 'mt-0 border-0 bg-transparent p-0'
+            : 'mt-4 rounded border border-[#ddd5ff] bg-[#fbfaff] p-5',
+          hideSectionHead && !plainPanel ? '!mt-0' : ''
+        ]"
+      >
         <!-- 开关行 -->
-        <div class="switch-row">
-          <div class="switch-row-left">
-            <div class="panel-title">{{ $t('presale.switchTitle') }}</div>
-            <div class="panel-desc">{{ $t('presale.switchDesc') }}</div>
+        <div class="flex w-full items-center justify-between">
+          <div class="flex-1">
+            <div class="mb-1 text-sm font-bold text-[#283342]">{{ $t('presale.switchTitle') }}</div>
+            <div class="mb-5 text-sm leading-relaxed text-[#8390a5]">{{ $t('presale.switchDesc') }}</div>
           </div>
-          <div class="switch-row-right">
+          <div class="flex shrink-0 items-center text-sm text-[#606266]">
             <span>{{ $t('presale.off') }}</span>
             <el-switch
               v-model="value.enabled"
+              class="mx-2"
               :disabled="disabled"
               active-color="#7047ff"
               inactive-color="#dcdfe6"
@@ -167,12 +56,17 @@
         </div>
 
         <!-- 未开启 -->
-        <div v-if="!value.enabled" class="panel-off-tip">
+        <div v-if="!value.enabled" class="text-sm leading-relaxed text-[#8390a5]">
           {{ $t('presale.offTip') }}
         </div>
 
         <!-- 已开启 -->
-        <el-form v-else :disabled="disabled" :label-width="plainPanel ? '120px' : '110px'">
+        <el-form
+          v-else
+          class="presale-form"
+          :disabled="disabled"
+          :label-width="plainPanel ? '120px' : '110px'"
+        >
           <!-- 预售方式 -->
           <el-form-item :label="$t('presale.mode')" required>
             <el-radio-group v-model="value.presale_type">
@@ -202,39 +96,31 @@
                 <el-radio label="amount">{{ $t('presale.byAmount') }}</el-radio>
               </el-radio-group>
 
-              <span
-                v-if="value.deposit_mode === 'ratio'"
-                class="inline-block"
-                style="margin-left: 12px"
-              >
+              <span v-if="value.deposit_mode === 'ratio'" class="ml-3 inline-block">
                 <el-select
                   v-model="value.deposit_ratio"
+                  class="w-[140px]"
                   :placeholder="$t('presale.ratioPlaceholder')"
-                  style="width: 140px"
                 >
                   <el-option v-for="r in ratioOptions" :key="r" :label="r + '%'" :value="r" />
                 </el-select>
-                <span class="range-sep">{{ $t('presale.ratioUnit') }}</span>
+                <span class="mx-2 text-[#606266]">{{ $t('presale.ratioUnit') }}</span>
               </span>
 
-              <span
-                v-if="value.deposit_mode === 'amount'"
-                class="inline-block"
-                style="margin-left: 12px"
-              >
+              <span v-if="value.deposit_mode === 'amount'" class="ml-3 inline-block">
                 <el-input
                   v-model="depositAmountYuan"
                   type="number"
                   min="0"
-                  style="width: 160px"
+                  class="w-40"
                   :placeholder="$t('presale.amountPlaceholder')"
                 />
-                <span class="range-sep">{{ $t('presale.amountUnit') }}</span>
+                <span class="mx-2 text-[#606266]">{{ $t('presale.amountUnit') }}</span>
               </span>
             </el-form-item>
 
             <el-form-item v-if="value.deposit_mode === 'amount'" label=" ">
-              <div class="field-hint">{{ $t('presale.amountHint') }}</div>
+              <div class="text-sm leading-relaxed text-[#909399]">{{ $t('presale.amountHint') }}</div>
             </el-form-item>
 
             <!-- 定金是否可退 -->
@@ -246,7 +132,7 @@
             </el-form-item>
 
             <el-form-item v-if="!value.deposit_refundable" label=" ">
-              <div class="field-hint">{{ $t('presale.refundableNoHint') }}</div>
+              <div class="text-sm leading-relaxed text-[#909399]">{{ $t('presale.refundableNoHint') }}</div>
             </el-form-item>
 
             <!-- 定金支付时间 -->
@@ -282,7 +168,7 @@
               <el-radio label="specified_date">{{ $t('presale.shipByDate') }}</el-radio>
               <el-radio v-if="isDeposit" label="tail_days">{{ $t('presale.balancePrefix') }}</el-radio>
             </el-radio-group>
-            <span v-if="value.ship_rule === 'specified_date'" class="inline-block" style="margin-left: 8px">
+            <span v-if="value.ship_rule === 'specified_date'" class="ml-2 inline-block">
               <el-date-picker
                 v-model="shipDatePicker"
                 type="datetime"
@@ -292,13 +178,13 @@
                 :picker-options="shipDatePickerOptions"
               />
             </span>
-            <span v-if="isDeposit && value.ship_rule === 'tail_days'" class="inline-block" style="margin-left: 8px">
+            <span v-if="isDeposit && value.ship_rule === 'tail_days'" class="ml-2 inline-block">
               <el-input
                 v-model="value.ship_days"
                 type="number"
                 min="1"
                 max="90"
-                style="width: 120px; margin: 0 8px"
+                class="mx-2 w-[120px]"
               />
               <span>{{ $t('presale.shipDaysUnit') }}</span>
             </span>
@@ -314,8 +200,8 @@
 
           <!-- 限购 -->
           <el-form-item :label="$t('presale.quota')" class="presale-quota-item">
-            <div class="presale-quota-block">
-              <div class="presale-quota-row">
+            <div class="relative z-[2]">
+              <div>
                 <el-checkbox v-model="quotaEnabled">
                   {{ $t('presale.quotaLimit') }}
                 </el-checkbox>
@@ -329,18 +215,18 @@
                   :placeholder="$t('presale.quotaPlaceholder')"
                 />
               </div>
-              <div class="presale-member-row">
+              <div class="relative z-[3] mt-2">
                 <el-checkbox v-model="memberEnabled">
                   {{ $t('presale.memberLimit') }}
                 </el-checkbox>
               </div>
-              <div v-if="memberEnabled" class="presale-member-levels">
+              <div v-if="memberEnabled" class="mt-2">
                 <el-checkbox-group v-model="value.grade_ids">
                   <el-checkbox
                     v-for="grade in memberGradeList"
                     :key="grade.uid"
                     :label="grade.value"
-                    class="member-level"
+                    class="mr-4 leading-8"
                   >
                     {{ grade.label }}
                   </el-checkbox>
@@ -356,7 +242,7 @@
               step="1"
               min="0"
               max="999999"
-              style="width: 200px"
+              class="w-[200px]"
               :placeholder="$t('presale.skuStockPlaceholder')"
               @input="onPresaleStockInput"
             />
@@ -365,10 +251,12 @@
 
         <!-- 底部说明（放在 el-form 外，避免与表单项叠层抢点击） -->
         <template v-if="value.enabled">
-          <div class="panel-footer-tip">{{ $t('presale.footerTip1') }}</div>
-          <div class="panel-footer-tip">
+          <div class="mt-3 text-sm leading-relaxed text-[#909399]">{{ $t('presale.footerTip1') }}</div>
+          <div class="mt-2 text-sm leading-relaxed text-[#909399]">
             {{ $t('presale.footerTip2') }}
-            <span class="presale-link">{{ $t('presale.footerLink') }}</span>
+            <span class="cursor-default select-none text-[#7047ff] active:opacity-75">
+              {{ $t('presale.footerLink') }}
+            </span>
           </div>
         </template>
       </div>

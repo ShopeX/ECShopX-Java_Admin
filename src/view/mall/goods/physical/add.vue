@@ -76,15 +76,27 @@
       />
 
       <!-- 预售设置（商品级，ECX-10653） -->
-      <CmPresaleForm
-        ref="presaleForm"
-        v-model="presaleData"
-        :sku-price-list="skuPriceList"
-        :disabled="presaleEndStatus === 'ended'"
-        :member-level-options="memberLevelOptions"
-        :show-sku-stock="skuData.nospec && presaleData.enabled"
-        @toggle="handlePresaleToggle"
-      />
+      <div class="mb-10">
+        <div class="flex items-center justify-between border-b border-[#efefef] py-2">
+          <span class="text-base font-bold text-[#333]">{{ $t('presale.sectionTitle') }}</span>
+          <span class="ml-4 shrink-0 text-sm font-normal leading-snug text-[#909399]">
+            {{ $t('presale.sectionHint') }}
+          </span>
+        </div>
+        <div class="pt-4">
+          <CmPresaleForm
+            ref="presaleForm"
+            v-model="presaleData"
+            :sku-price-list="skuPriceList"
+            :disabled="presaleEndStatus === 'ended'"
+            :member-level-options="memberLevelOptions"
+            :show-sku-stock="skuData.nospec && presaleData.enabled"
+            hide-section-head
+            plain-panel
+            @toggle="handlePresaleToggle"
+          />
+        </div>
+      </div>
 
       <div class="comp-tdk">
         <div class="form-block-head clearfix">
