@@ -145,6 +145,14 @@ export function getItemsDetail(itemId, params) {
   })
 }
 
+/** 商品预售配置回显（配置 + SKU 预售库存 + 会员等级字典） */
+export function getItemsPresaleConfig(goodsId) {
+  return fetch({
+    url: `/goods/items/${goodsId}/presale`,
+    method: 'get'
+  })
+}
+
 export function createItems(query) {
   return fetch({
     url: '/goods/items',

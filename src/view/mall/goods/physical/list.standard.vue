@@ -296,6 +296,15 @@
                         {{ $t('b7aea01d.7b1568') }}
                         <i class="ecx-icon icon-sousuo" style="font-size: 12px; margin-left: 2px" />
                       </el-tag>
+                      <el-tag
+                        v-if="presaleListTagKey(scope.row)"
+                        size="mini"
+                        effect="plain"
+                        type="warning"
+                        style="margin-left: 4px; cursor: default"
+                      >
+                        {{ $t(presaleListTagKey(scope.row)) }}
+                      </el-tag>
                     </div>
                     <div class="goods-code">
                       {{ $t('b7aea01d.2c8af9') }}{{ scope.row.goods_bn }}
@@ -930,6 +939,7 @@ import { GOOD_CATEGORY, GOOD_CATEGORY_MAP } from '@/consts'
 import GoodsSelect from './comps/goodsSelect'
 import skuFinder from './comps/skuFinder'
 import { uploadWdtErpItems } from '@/api/goods'
+import { presaleListTagKey } from './presale'
 
 export default {
   components: {
@@ -1153,6 +1163,7 @@ export default {
     console.log(111)
   },
   methods: {
+    presaleListTagKey,
     goodsListPic(row) {
       if (!row) {
         return ''

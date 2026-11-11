@@ -41,13 +41,16 @@
 }
 </style>
 <template>
-  <SpPage :title="$t('de022579.b4f5db')" class="goods-index">
+  <SpPage :title="$t('de022579.b4f5db')" class="goods-index pb-24">
     <template slot="page-footer">
       <div class="text-center">
         <el-button @click.native="handleCancel">{{ $t('de022579.625fb2') }}</el-button>
         <el-button
           v-if="
-            (IS_SUPPLIER() || !form.supplier_id) && !routerParams.detail && !routerParams.supplier
+            presaleEndStatus !== 'ended' &&
+            (IS_SUPPLIER() || !form.supplier_id) &&
+            !routerParams.detail &&
+            !routerParams.supplier
           "
           type="primary"
           :disabled="submitLoading"
@@ -56,7 +59,7 @@
           {{ $t('de022579.be5fbb') }}
         </el-button>
         <el-button
-          v-if="IS_SUPPLIER() && !routerParams.detail"
+          v-if="presaleEndStatus !== 'ended' && IS_SUPPLIER() && !routerParams.detail"
           type="primary"
           :disabled="submitLoading"
           @click.native="onFormSubmit('processing')"
@@ -86,7 +89,40 @@
       v-loading="loading"
       show-message
       label-width="120px"
-      :form-list="formList"
+      :form-list="formListBeforePresale"
+      :submit="false"
+    />
+
+    <div class="mb-[26px]">
+      <div class="sp-form">
+        <div class="sp-form-group flex items-center justify-between">
+          <span>{{ $t('presale.sectionTitle') }}</span>
+          <span class="ml-4 shrink-0 text-xs font-normal leading-snug text-[#909399]">
+            {{ $t('presale.sectionHint') }}
+          </span>
+        </div>
+      </div>
+      <div class="px-6">
+        <CmPresaleForm
+          ref="presaleForm"
+          v-model="presaleData"
+          :sku-price-list="skuPriceList"
+          :disabled="formReadonly || presaleEndStatus === 'ended'"
+          :member-level-options="memberLevelOptions"
+          :show-sku-stock="!form.isSpecs && presaleData.enabled"
+          hide-section-head
+          plain-panel
+          @toggle="handlePresaleToggle"
+        />
+      </div>
+    </div>
+
+    <SpForm
+      ref="formTail"
+      v-model="form"
+      show-message
+      label-width="120px"
+      :form-list="formListAfterPresale"
       :submit="false"
     />
 
@@ -107,11 +143,24 @@ import { isObject, isString, isArray, IS_SUPPLIER, getRegionNameById } from '@/u
 import GoodsParams from './components/GoodsParams'
 import SpecParams from './components/SpecParams'
 import SkuParams from './components/SkuParams'
+import CmPresaleForm from '@/view/mall/goods/physical/comps/CmPresaleForm'
+import {
+  createPresaleData,
+  PRESALE_STOCK_DEFAULT,
+  STOCK_MIN,
+  STOCK_MAX,
+  normalizePresaleConfig,
+  parsePresaleConfigResponse,
+  applyPresaleSkuStocks
+} from '@/view/mall/goods/physical/presale'
 import VideoPicker from '@/components/sp-picker-plus/VideoPicker.vue'
 import PdfMaterialsUpload from './components/PdfMaterialsUpload.vue'
 import sku from '../../store/modules/sku'
 import districtOptions from '@/mixins/districtOptions'
 export default {
+  components: {
+    CmPresaleForm
+  },
   mixins: [districtOptions],
   async beforeRouteLeave(to, from, next) {
     if (this.$refs['decorateRef']?.dialogVisible) {
@@ -189,7 +238,6 @@ export default {
           tax_rate_code: '',
           buy_limit_area: ['all'],
           package_type: 'sku', // 后端要求单规格传sku/spu
-          delivery_time: '',
           start_num: 0 //起订量
         },
         skuParams: {
@@ -753,6 +801,7 @@ export default {
                 medicinePrescription={this.medicinePrescription}
                 isPrescriptionApproved={this.isPrescriptionApproved}
                 is-show-point={this.isShowPoint}
+                presale-enabled={this.presaleData.enabled}
                 disabled={disabled}
                 provinceList={this.provinceList}
               />
@@ -793,6 +842,7 @@ export default {
           }
         },
         {
+          key: 'pcSeoSection',
           label: this.$t('de022579.b02a70'),
           type: 'group'
         },
@@ -912,12 +962,35 @@ export default {
       routerParams: {
         isSupplierGoods: false
       },
-      customizeStatus: []
+      customizeStatus: [],
+      presaleData: createPresaleData(),
+      memberLevelOptions: [],
+      presaleEndStatus: null,
+      pendingPresaleSkus: null
     }
   },
   computed: {
     medicinePrescription() {
       return this.form.is_medicine == '1' && this.form.is_prescription
+    },
+    skuPriceList() {
+      if (this.form.isSpecs) {
+        return (this.form.skuParams.specItems || [])
+          .filter((item) => item.approve_status != null && item.approve_status !== '')
+          .map((item) => item.price)
+      }
+      return [this.form.specParams.price]
+    },
+    formReadonly() {
+      return this.$route.query.prohibit == 1
+    },
+    formListBeforePresale() {
+      const idx = this.formList.findIndex((item) => item.key === 'pcSeoSection')
+      return idx > -1 ? this.formList.slice(0, idx) : this.formList
+    },
+    formListAfterPresale() {
+      const idx = this.formList.findIndex((item) => item.key === 'pcSeoSection')
+      return idx > -1 ? this.formList.slice(idx) : []
     }
   },
   created() {
@@ -1088,7 +1161,8 @@ export default {
         pics,
         pics_create_qrcode,
         nospec,
-        delivery_time,
+        presale_stock,
+        presale,
         // 单规格数据
         approve_status,
         store,
@@ -1235,10 +1309,13 @@ export default {
         tax_rate,
         tax_rate_code,
         package_num,
-        delivery_time,
         buy_limit_area: _limit_area,
         package_type: 'sku', // 后端要求单规格传sku/spu
         max_num
+      }
+      await this.loadPresaleConfig(itemId, is_new, presale)
+      if (nospec && presale_stock != null && presale_stock !== '') {
+        this.$set(this.presaleData, 'presale_stock', presale_stock)
       }
       const { goods_params, goods_spec = [] } = await this.$api.goods.getCategoryInfo(
         item_main_cat_id,
@@ -1258,8 +1335,10 @@ export default {
         // 编辑回显：合并 spec_images / item_spec_desc / spec_items.item_spec（含 spec_image_url）
         const spec_images = this.resolveSpecImages(detailSpecImages, item_spec_desc, spec_items)
         this.$refs['skuParams'].onSkuChange({ spec_images, spec_items, restParams })
+        this.flushPendingPresaleSkus()
       } else {
         this.resolveSkuParams(goods_spec)
+        this.flushPendingPresaleSkus()
       }
 
       if (tdk_content) {
@@ -1425,10 +1504,93 @@ export default {
     handleCancel() {
       this.$router.go(-1)
     },
+    async loadPresaleConfig(itemId, isNew, presaleFromDetail) {
+      this.memberLevelOptions = []
+      this.presaleEndStatus = null
+      this.pendingPresaleSkus = null
+      if (itemId && !isNew) {
+        try {
+          const res = await this.$api.goods.getItemsPresaleConfig(itemId)
+          const cfg = parsePresaleConfigResponse(res)
+          this.presaleData = cfg.presale
+          this.presaleEndStatus = cfg.end_status
+          this.memberLevelOptions = cfg.member_level_options
+          this.pendingPresaleSkus = cfg.skus
+          return
+        } catch (e) {
+          // 回显接口未就绪时降级商品详情里的 presale
+        }
+      }
+      this.presaleData = normalizePresaleConfig(presaleFromDetail)
+    },
+    flushPendingPresaleSkus() {
+      if (!this.pendingPresaleSkus?.length) return
+      applyPresaleSkuStocks(this.pendingPresaleSkus, {
+        isSpecs: this.form.isSpecs,
+        specParams: this.form.specParams,
+        specItems: this.form.skuParams?.specItems || [],
+        presaleData: this.presaleData
+      })
+      this.pendingPresaleSkus = null
+    },
+    handlePresaleToggle(enabled) {
+      if (!enabled) return
+      if (!this.form.isSpecs) {
+        if (this.presaleData.presale_stock === '' || this.presaleData.presale_stock == null) {
+          this.$set(this.presaleData, 'presale_stock', PRESALE_STOCK_DEFAULT)
+        }
+        return
+      }
+      ;(this.form.skuParams.specItems || []).forEach((item) => {
+        if (!item.approve_status) return
+        if (item.presale_stock === '' || item.presale_stock == null) {
+          this.$set(item, 'presale_stock', PRESALE_STOCK_DEFAULT)
+        }
+      })
+    },
+    validatePresaleStock() {
+      if (!this.presaleData.enabled) return { valid: true }
+      this.handlePresaleToggle(true)
+      const list = this.form.isSpecs
+        ? (this.form.skuParams.specItems || []).filter((item) => !!item.approve_status)
+        : [{ presale_stock: this.presaleData.presale_stock }]
+      for (let i = 0; i < list.length; i++) {
+        const raw = list[i].presale_stock
+        const stock = Number(raw)
+        if (
+          raw === '' ||
+          raw == null ||
+          isNaN(stock) ||
+          !Number.isInteger(stock) ||
+          stock < STOCK_MIN ||
+          stock > STOCK_MAX
+        ) {
+          return { valid: false, message: this.$t('presale.errSkuStock') }
+        }
+      }
+      return { valid: true }
+    },
+    buildPresaleParams() {
+      const form = this.$refs.presaleForm
+      if (form && typeof form.buildParams === 'function') {
+        return form.buildParams()
+      }
+      return { enabled: !!this.presaleData.enabled }
+    },
+    stripPresaleStock(item) {
+      const out = { ...item }
+      if (!this.presaleData.enabled) {
+        delete out.presale_stock
+      }
+      return out
+    },
     async onFormSubmit(action) {
       const { isSpecs } = this.form
       try {
         await this.$refs['form'].handleSubmit()
+        if (this.$refs.formTail) {
+          await this.$refs.formTail.handleSubmit()
+        }
         this.onFormSave(action)
       } catch (err) {
         console.error(err)
@@ -1481,6 +1643,20 @@ export default {
     },
 
     async onFormSave(action) {
+      if (this.presaleData.enabled) {
+        const presaleCheck = this.$refs.presaleForm
+          ? this.$refs.presaleForm.validate()
+          : { valid: true }
+        if (!presaleCheck.valid) {
+          this.$message({ type: 'error', message: presaleCheck.message })
+          return
+        }
+        const stockCheck = this.validatePresaleStock()
+        if (!stockCheck.valid) {
+          this.$message({ type: 'error', message: stockCheck.message })
+          return
+        }
+      }
       const { itemId } = this.$route.params
       const { is_new, supplier } = this.$route.query
       const {
@@ -1629,7 +1805,7 @@ export default {
               ?.map((item, index) => {
                 const { sku_id, is_default, price, cost_price, market_price } = item
                 const skuIds = sku_id.split('_')
-                return {
+                return this.stripPresaleStock({
                   ...item,
                   item_bn: is_new == 'true' ? '' : item.item_bn,
                   is_default: itemId ? index == 0 : is_default,
@@ -1649,14 +1825,14 @@ export default {
                     })
                     return resItemSpec
                   })
-                }
+                })
               })
           )
         }
       } else {
         params = {
           ...params,
-          ...specParams
+          ...this.stripPresaleStock(specParams)
         }
         if (is_new) {
           params = {
@@ -1693,6 +1869,8 @@ export default {
       } else {
         params.is_medicine = is_medicine
       }
+
+      params.presale = this.buildPresaleParams()
 
       this.submitLoading = true
       try {

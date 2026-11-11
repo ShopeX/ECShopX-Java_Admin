@@ -215,13 +215,17 @@
           />
         </template>
       </el-table-column>
-      <el-table-column :label="$t('20da51cd.bfd255')">
+      <el-table-column v-if="presaleEnabled" :label="$t('presale.skuStock')" width="130">
         <template slot-scope="scope">
           <el-input
-            v-model="scope.row.delivery_time"
-            :maxlength="60"
+            :value="scope.row.presale_stock"
+            type="number"
+            step="1"
+            min="0"
+            max="999999"
             size="mini"
-            :placeholder="$t('20da51cd.bfd255')"
+            :placeholder="$t('presale.skuStockPlaceholder')"
+            @input="(v) => setPresaleStock(scope.row, v)"
           />
         </template>
       </el-table-column>
@@ -342,13 +346,22 @@
           <el-input v-model="scope.row.start_num" type="number" min="0" size="mini" />
         </template>
       </el-table-column>
-      <el-table-column prop="delivery_time" :label="$t('20da51cd.bfd255')">
+      <el-table-column
+        v-if="presaleEnabled"
+        prop="presale_stock"
+        :label="$t('presale.skuStock')"
+        width="130"
+      >
         <template slot-scope="scope">
           <el-input
-            v-model="scope.row.delivery_time"
-            :maxlength="60"
+            :value="scope.row.presale_stock"
+            type="number"
+            step="1"
+            min="0"
+            max="999999"
             size="mini"
-            :placeholder="$t('20da51cd.bfd255')"
+            :placeholder="$t('presale.skuStockPlaceholder')"
+            @input="(v) => setPresaleStock(scope.row, v)"
           />
         </template>
       </el-table-column>
@@ -376,6 +389,7 @@
 <script>
 import { GOODS_TAX_RATE } from '@/consts'
 import { IS_SUPPLIER } from '@/utils'
+import { normalizePresaleStockInput } from '@/view/mall/goods/physical/presale'
 export default {
   name: 'SkuParams',
   props: {
@@ -404,6 +418,10 @@ export default {
       default: false
     },
     isPrescriptionApproved: {
+      type: Boolean,
+      default: false
+    },
+    presaleEnabled: {
       type: Boolean,
       default: false
     }
@@ -435,7 +453,7 @@ export default {
           volume: '',
           supplier_goods_bn: '',
           tax_rate: '',
-          delivery_time: ''
+          presale_stock: ''
         }
       ],
       statusOption,
@@ -463,6 +481,9 @@ export default {
     this.isFirstRender = true
   },
   methods: {
+    setPresaleStock(row, val) {
+      this.$set(row, 'presale_stock', normalizePresaleStockInput(val))
+    },
     renderRequire(h, { column }) {
       return h(
         'label',
@@ -611,7 +632,6 @@ export default {
             item_bn: item.item_bn ?? '',
             weight: item.weight ?? '',
             item_spec: item.item_spec || [],
-            delivery_time: item.delivery_time ?? '',
             volume: item.volume ?? '',
             price: isNaN(item.price / 100) ? '' : item.price / 100,
             cost_price: isNaN(item.cost_price / 100) ? '' : item.cost_price / 100,
@@ -620,7 +640,8 @@ export default {
             barcode: item.barcode ?? '',
             point_num: item.point_num ?? '',
             supplier_goods_bn: item.supplier_goods_bn ?? '',
-            tax_rate: item.tax_rate ?? ''
+            tax_rate: item.tax_rate ?? '',
+            presale_stock: item.presale_stock ?? ''
           }
         })
       }
@@ -670,7 +691,7 @@ export default {
             point_num: item.point_num ?? '',
             supplier_goods_bn: item.supplier_goods_bn ?? '',
             tax_rate: item.tax_rate ?? '',
-            delivery_time: item.delivery_time ?? '',
+            presale_stock: item.presale_stock ?? '',
             item_spec: item.item_spec || []
           })
         }
@@ -724,7 +745,7 @@ export default {
         point_num,
         supplier_goods_bn,
         tax_rate,
-        delivery_time
+        presale_stock
       } = this.bulkFilling[0]
 
       this.value.specItems.forEach((item) => {
@@ -742,7 +763,9 @@ export default {
         item.point_num = point_num
         item.supplier_goods_bn = supplier_goods_bn
         item.tax_rate = tax_rate
-        item.delivery_time = delivery_time
+        if (this.presaleEnabled) {
+          item.presale_stock = normalizePresaleStockInput(presale_stock)
+        }
       })
     },
     // 清除
@@ -767,7 +790,7 @@ export default {
         point_num: '',
         supplier_goods_bn: '',
         tax_rate: '',
-        delivery_time: ''
+        presale_stock: ''
       })
     }
   }

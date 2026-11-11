@@ -413,6 +413,7 @@ import { createTbAddForm } from './schema'
 import SpPageUpload from '@/components/sp-page-upload'
 import { createSetting } from '@shopex-ui/finder'
 import districtOptions from '@/mixins/districtOptions'
+import { presaleListTagKey } from './presale'
 
 export default {
   mixins: [districtOptions],
@@ -981,6 +982,7 @@ export default {
                 scope.row.pic ||
                 scope.row.image_url ||
                 ''
+              const presaleTagKey = presaleListTagKey(scope.row)
               return (
                 <div style='display: flex; align-items: flex-start; gap: 8px;'>
                   {h('SpImage', {
@@ -1019,6 +1021,16 @@ export default {
                         style='margin-left: 4px; cursor: default;'
                       >
                         {this.$t('d41d8cd9.a2f0c1')}
+                      </el-tag>
+                    )}
+                    {presaleTagKey && (
+                      <el-tag
+                        size='mini'
+                        effect='plain'
+                        type='warning'
+                        style='margin-left: 4px; cursor: default;'
+                      >
+                        {this.$t(presaleTagKey)}
                       </el-tag>
                     )}
                   </div>
