@@ -14,10 +14,10 @@ export const DEPOSIT_RATIO_OPTIONS = [10, 20, 30, 40, 50]
 /** 商品列表预售标签（Tailwind） */
 export const PRESALE_LIST_TAG_CLASS = 'ml-1 cursor-default'
 
-/** 列表行：is_presale + presale_flag（presale | deposit_presale） */
+/** 列表行：is_presale + presale_type（full | deposit） */
 export function presaleListTagKey(row) {
   if (!row?.is_presale) return null
-  return row.presale_flag === 'deposit_presale'
+  return row.presale_type === 'deposit'
     ? 'presale.listTagDeposit'
     : 'presale.listTagPresale'
 }

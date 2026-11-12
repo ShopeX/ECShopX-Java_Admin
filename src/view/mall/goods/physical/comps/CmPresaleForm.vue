@@ -5,6 +5,32 @@
 
 <style lang="scss" scoped>
 .comp-presale {
+  :deep(.presale-sku-stock-input) {
+    width: 150px;
+  }
+  :deep(.presale-ship-date-radio .el-radio__label),
+  :deep(.presale-tail-days-radio .el-radio__label),
+  :deep(.presale-deposit-ratio-radio .el-radio__label),
+  :deep(.presale-deposit-amount-radio .el-radio__label) {
+    padding-left: 8px;
+  }
+  :deep(.presale-deposit-ratio-select) {
+    width: 100px;
+  }
+  :deep(.presale-deposit-amount-input) {
+    width: 100px;
+    vertical-align: middle;
+  }
+  :deep(.presale-ship-date-picker) {
+    width: 200px;
+  }
+  :deep(.presale-ship-date-picker.el-input) {
+    width: 200px;
+  }
+  :deep(.presale-ship-days-input) {
+    width: 72px;
+    vertical-align: middle;
+  }
   :deep(.presale-form .el-form-item) {
     margin-bottom: 18px;
   }
@@ -91,32 +117,43 @@
           <!-- 定金：收取方式 -->
           <template v-if="isDeposit">
             <el-form-item :label="$t('presale.depositType')">
-              <el-radio-group v-model="value.deposit_mode">
-                <el-radio label="ratio">{{ $t('presale.byRatio') }}</el-radio>
-                <el-radio label="amount">{{ $t('presale.byAmount') }}</el-radio>
+              <el-radio-group v-model="value.deposit_mode" class="presale-deposit-mode-group">
+                <el-radio label="ratio" class="presale-deposit-ratio-radio">
+                  <span class="inline-flex flex-wrap items-center">
+                    {{ $t('presale.byRatio') }}
+                    <template v-if="value.deposit_mode === 'ratio'">
+                      <el-select
+                        v-model="value.deposit_ratio"
+                        class="presale-deposit-ratio-select mx-2"
+                        :placeholder="$t('presale.ratioPlaceholder')"
+                        @click.native.stop
+                        @mousedown.native.stop
+                      >
+                        <el-option v-for="r in ratioOptions" :key="r" :label="r + '%'" :value="r" />
+                      </el-select>
+                      <span class="text-[#606266]">{{ $t('presale.ratioUnit') }}</span>
+                    </template>
+                  </span>
+                </el-radio>
+                <el-radio label="amount" class="presale-deposit-amount-radio">
+                  <span class="inline-flex flex-wrap items-center">
+                    {{ $t('presale.byAmount') }}
+                    <template v-if="value.deposit_mode === 'amount'">
+                      <el-input
+                        v-model="depositAmountYuan"
+                        type="number"
+                        min="0"
+                        class="presale-deposit-amount-input mx-2 !w-[100px]"
+                        style="width: 100px"
+                        :placeholder="$t('presale.amountPlaceholder')"
+                        @click.native.stop
+                        @mousedown.native.stop
+                      />
+                      <span class="text-[#606266]">{{ $t('presale.amountUnit') }}</span>
+                    </template>
+                  </span>
+                </el-radio>
               </el-radio-group>
-
-              <span v-if="value.deposit_mode === 'ratio'" class="ml-3 inline-block">
-                <el-select
-                  v-model="value.deposit_ratio"
-                  class="w-[140px]"
-                  :placeholder="$t('presale.ratioPlaceholder')"
-                >
-                  <el-option v-for="r in ratioOptions" :key="r" :label="r + '%'" :value="r" />
-                </el-select>
-                <span class="mx-2 text-[#606266]">{{ $t('presale.ratioUnit') }}</span>
-              </span>
-
-              <span v-if="value.deposit_mode === 'amount'" class="ml-3 inline-block">
-                <el-input
-                  v-model="depositAmountYuan"
-                  type="number"
-                  min="0"
-                  class="w-40"
-                  :placeholder="$t('presale.amountPlaceholder')"
-                />
-                <span class="mx-2 text-[#606266]">{{ $t('presale.amountUnit') }}</span>
-              </span>
             </el-form-item>
 
             <el-form-item v-if="value.deposit_mode === 'amount'" label=" ">
@@ -164,30 +201,43 @@
 
           <!-- 发货时间 -->
           <el-form-item :label="$t('presale.shipTime')" required>
-            <el-radio-group v-model="value.ship_rule">
-              <el-radio label="specified_date">{{ $t('presale.shipByDate') }}</el-radio>
-              <el-radio v-if="isDeposit" label="tail_days">{{ $t('presale.balancePrefix') }}</el-radio>
+            <el-radio-group v-model="value.ship_rule" class="presale-ship-rule-group">
+              <el-radio label="specified_date" class="presale-ship-date-radio">
+                <span class="inline-flex flex-wrap items-center">
+                  {{ $t('presale.shipByDate') }}
+                  <el-date-picker
+                    v-if="value.ship_rule === 'specified_date'"
+                    v-model="shipDatePicker"
+                    type="datetime"
+                    value-format="yyyy-MM-dd HH:mm:ss"
+                    :default-time="'23:59:59'"
+                    :placeholder="$t('presale.shipDatePlaceholder')"
+                    :picker-options="shipDatePickerOptions"
+                    class="presale-ship-date-picker ml-2"
+                    @click.native.stop
+                    @mousedown.native.stop
+                  />
+                </span>
+              </el-radio>
+              <el-radio v-if="isDeposit" label="tail_days" class="presale-tail-days-radio">
+                <span class="inline-flex flex-wrap items-center">
+                  {{ $t('presale.balancePrefix') }}
+                  <template v-if="value.ship_rule === 'tail_days'">
+                    <el-input
+                      v-model="value.ship_days"
+                      type="number"
+                      min="1"
+                      max="90"
+                      class="presale-ship-days-input mx-1 !w-[72px]"
+                      style="width: 72px"
+                      @click.native.stop
+                      @mousedown.native.stop
+                    />
+                    {{ $t('presale.shipDaysUnit') }}
+                  </template>
+                </span>
+              </el-radio>
             </el-radio-group>
-            <span v-if="value.ship_rule === 'specified_date'" class="ml-2 inline-block">
-              <el-date-picker
-                v-model="shipDatePicker"
-                type="datetime"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                :default-time="'23:59:59'"
-                :placeholder="$t('presale.shipDatePlaceholder')"
-                :picker-options="shipDatePickerOptions"
-              />
-            </span>
-            <span v-if="isDeposit && value.ship_rule === 'tail_days'" class="ml-2 inline-block">
-              <el-input
-                v-model="value.ship_days"
-                type="number"
-                min="1"
-                max="90"
-                class="mx-2 w-[120px]"
-              />
-              <span>{{ $t('presale.shipDaysUnit') }}</span>
-            </span>
           </el-form-item>
 
           <!-- 预售结束后 -->
@@ -242,7 +292,8 @@
               step="1"
               min="0"
               max="999999"
-              class="w-[200px]"
+              class="presale-sku-stock-input !w-[120px]"
+              style="width: 150px"
               :placeholder="$t('presale.skuStockPlaceholder')"
               @input="onPresaleStockInput"
             />
@@ -267,7 +318,7 @@
 <script>
 import dayjs from 'dayjs'
 import { getGradeList } from '@/api/membercard'
-import { listVipGrade } from '@/api/member'
+import { listVipGrade } from '@/api/cardticket'
 import {
   DEPOSIT_RATIO_OPTIONS,
   PRESALE_MAX_DAYS,
