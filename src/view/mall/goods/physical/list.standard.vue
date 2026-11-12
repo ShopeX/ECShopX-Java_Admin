@@ -277,34 +277,39 @@
                 <div class="flex items-start gap-2">
                   <SpImage
                     :src="goodsListPic(scope.row)"
-                    :width="56"
-                    :height="56"
+                    :width="65"
+                    :height="65"
                     fit="cover"
                     class="shrink-0"
                   />
                   <div class="min-w-0 flex-1">
-                    <div class="goods-title">
-                      {{ scope.row.item_name }}
-                      <el-tag
-                        v-if="!scope.row.nospec"
-                        size="mini"
-                        effect="plain"
-                        type="primary"
-                        style="margin-left: 4px; cursor: default"
-                        @click="handleViewSkuInfo(scope.row)"
-                      >
-                        {{ $t('b7aea01d.7b1568') }}
-                        <i class="ecx-icon icon-sousuo" style="font-size: 12px; margin-left: 2px" />
-                      </el-tag>
+                    <div
+                      v-if="presaleListTagKey(scope.row) || !scope.row.nospec"
+                      class="goods-title-tags mb-1 leading-5"
+                    >
                       <el-tag
                         v-if="presaleListTagKey(scope.row)"
                         size="mini"
                         effect="plain"
                         type="warning"
-                        :class="PRESALE_LIST_TAG_CLASS"
+                        :class="[PRESALE_LIST_TAG_CLASS, 'mr-1']"
                       >
                         {{ $t(presaleListTagKey(scope.row)) }}
                       </el-tag>
+                      <el-tag
+                        v-if="!scope.row.nospec"
+                        size="mini"
+                        effect="plain"
+                        type="primary"
+                        class="cursor-default"
+                        @click="handleViewSkuInfo(scope.row)"
+                      >
+                        {{ $t('b7aea01d.7b1568') }}
+                        <i class="ecx-icon icon-sousuo" style="font-size: 12px; margin-left: 2px" />
+                      </el-tag>
+                    </div>
+                    <div class="goods-title">
+                      {{ scope.row.item_name }}
                     </div>
                     <div class="goods-code">
                       {{ $t('b7aea01d.2c8af9') }}{{ scope.row.goods_bn }}

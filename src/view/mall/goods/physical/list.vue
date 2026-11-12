@@ -983,57 +983,57 @@ export default {
                 scope.row.image_url ||
                 ''
               const presaleTagKey = presaleListTagKey(scope.row)
+              const showTagRow =
+                presaleTagKey || !scope.row.nospec || scope.row.is_gift == 1
               return (
                 <div style='display: flex; align-items: flex-start; gap: 8px;'>
                   {h('SpImage', {
                     props: {
                       src: pic,
-                      width: 56,
-                      height: 56,
+                      width: 65,
+                      height: 65,
                       fit: 'cover'
                     }
                   })}
                   <div style='flex: 1; min-width: 0;'>
-                  <div style='white-space: normal;'>
-                    {scope.row.itemName}
-                    {!scope.row.nospec && (
-                      <el-tag
-                        size='mini'
-                        effect='plain'
-                        type='primary'
-                        style='margin-left: 4px; cursor: default;'
-                        on-click={() => {
-                          this.handleViewSkuInfo(scope.row)
-                        }}
-                      >
-                        {this.$t('d41d8cd9.e8b3c6')}
-                        <i
-                          class='ecx-icon icon-sousuo'
-                          style='font-size: 12px; margin-left: 2px;'
-                        ></i>
-                      </el-tag>
-                    )}
-                    {scope.row.is_gift == 1 && (
-                      <el-tag
-                        size='mini'
-                        effect='plain'
-                        type='primary'
-                        style='margin-left: 4px; cursor: default;'
-                      >
-                        {this.$t('d41d8cd9.a2f0c1')}
-                      </el-tag>
-                    )}
-                    {presaleTagKey && (
-                      <el-tag
-                        size='mini'
-                        effect='plain'
-                        type='warning'
-                        class={PRESALE_LIST_TAG_CLASS}
-                      >
-                        {this.$t(presaleTagKey)}
-                      </el-tag>
-                    )}
-                  </div>
+                  {showTagRow && (
+                    <div style='margin-bottom: 4px; line-height: 20px;'>
+                      {presaleTagKey && (
+                        <el-tag
+                          size='mini'
+                          effect='plain'
+                          type='warning'
+                          class={PRESALE_LIST_TAG_CLASS}
+                          style='margin-right: 4px;'
+                        >
+                          {this.$t(presaleTagKey)}
+                        </el-tag>
+                      )}
+                      {!scope.row.nospec && (
+                        <el-tag
+                          size='mini'
+                          effect='plain'
+                          type='primary'
+                          style='margin-right: 4px; cursor: default;'
+                          on-click={() => {
+                            this.handleViewSkuInfo(scope.row)
+                          }}
+                        >
+                          {this.$t('d41d8cd9.e8b3c6')}
+                          <i
+                            class='ecx-icon icon-sousuo'
+                            style='font-size: 12px; margin-left: 2px;'
+                          ></i>
+                        </el-tag>
+                      )}
+                      {scope.row.is_gift == 1 && (
+                        <el-tag size='mini' effect='plain' type='primary' style='cursor: default;'>
+                          {this.$t('d41d8cd9.a2f0c1')}
+                        </el-tag>
+                      )}
+                    </div>
+                  )}
+                  <div style='white-space: normal;'>{scope.row.itemName}</div>
                   <div style='color: #666;'>
                     {`${this.$t('d41d8cd9.b1f6ae')}${scope.row.goods_bn}`}
                     <el-tooltip
