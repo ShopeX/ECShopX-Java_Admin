@@ -75,6 +75,20 @@ export function presalePickerToUnix(str) {
   return t.isValid() ? t.unix() : null
 }
 
+/** 指定发货日：仅年月日，存 unix（当日 23:59:59） */
+export function presaleUnixToDatePicker(unix) {
+  if (unix === '' || unix == null) return ''
+  const n = Number(unix)
+  if (Number.isNaN(n) || n <= 0) return ''
+  return dayjs.unix(n).format('YYYY-MM-DD')
+}
+
+export function presaleDateToUnix(dateStr) {
+  if (!dateStr) return null
+  const t = dayjs(dateStr).endOf('day')
+  return t.isValid() ? t.unix() : null
+}
+
 export function presaleDayjs(unix) {
   if (unix == null || unix === '') return null
   const n = Number(unix)

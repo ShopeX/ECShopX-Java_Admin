@@ -208,9 +208,8 @@
                   <el-date-picker
                     v-if="value.ship_rule === 'specified_date'"
                     v-model="shipDatePicker"
-                    type="datetime"
-                    value-format="yyyy-MM-dd HH:mm:ss"
-                    :default-time="'23:59:59'"
+                    type="date"
+                    value-format="yyyy-MM-dd"
                     :placeholder="$t('presale.shipDatePlaceholder')"
                     :picker-options="shipDatePickerOptions"
                     class="presale-ship-date-picker ml-2"
@@ -325,6 +324,8 @@ import {
   QUOTA_MAX,
   presaleUnixToPicker,
   presalePickerToUnix,
+  presaleUnixToDatePicker,
+  presaleDateToUnix,
   presaleDayjs,
   normalizePresaleStockInput,
   STOCK_MIN,
@@ -405,10 +406,10 @@ export default {
     },
     shipDatePicker: {
       get() {
-        return presaleUnixToPicker(this.value.ship_date)
+        return presaleUnixToDatePicker(this.value.ship_date)
       },
       set(val) {
-        this.$set(this.value, 'ship_date', presalePickerToUnix(val))
+        this.$set(this.value, 'ship_date', presaleDateToUnix(val))
       }
     },
     memberGradeList() {
