@@ -796,13 +796,13 @@ export default {
       this.memberLevelOptions = []
       this.presaleEndStatus = null
       this.pendingPresaleSkus = null
-      if (isNew || !detail) {
+      if (!detail) {
         this.presaleData = createPresaleData()
         return
       }
       const cfg = parsePresaleFromItemDetail(detail)
       this.presaleData = cfg.presale
-      this.presaleEndStatus = cfg.end_status
+      this.presaleEndStatus = isNew ? null : cfg.end_status
       this.memberLevelOptions = cfg.member_level_options
       this.pendingPresaleSkus = cfg.skus
     },

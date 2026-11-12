@@ -81,6 +81,10 @@ export function presaleDayjs(unix) {
   return Number.isNaN(n) ? null : dayjs.unix(n)
 }
 
+function parsePresaleEnabled(val) {
+  return val === true || val === 1 || val === '1' || val === 'true'
+}
+
 /** 后端 grade_ids 现网为 JSON 字符串，如 "[17,28]" */
 function parseGradeIds(raw) {
   if (Array.isArray(raw)) {
@@ -103,7 +107,7 @@ export function normalizePresaleConfig(source) {
   const { presale_stock: _stock, skus: _skus, member_level_options: _ml, ...config } = presale
   return createPresaleData({
     ...config,
-    enabled: !!config.enabled,
+    enabled: parsePresaleEnabled(config.enabled),
     deposit_refundable: !!config.deposit_refundable,
     limit_enabled: !!config.limit_enabled,
     special_user_only: !!config.special_user_only,
