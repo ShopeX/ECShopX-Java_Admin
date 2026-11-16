@@ -56,6 +56,7 @@ import BasePicker from './base'
 import PageMixin from '../mixins/page'
 import api from '@/api'
 import moment from 'moment'
+import { status_map } from '@/view/marketing/lottery/constants'
 
 export default {
   name: 'PickerLottery',
@@ -71,7 +72,13 @@ export default {
       return {
         columns: [
           { name: 'ID', key: 'id', width: '80' },
-          { name: t('cc842c50.39834b'), key: 'activity_name' }
+          { name: t('cc842c50.39834b'), key: 'activity_name' },
+          {
+            name: t('dd9b5a55.3fea7c'),
+            key: 'status',
+            width: '100',
+            formatter: (value) => status_map(t)[value] || '-'
+          }
         ]
       }
     }
