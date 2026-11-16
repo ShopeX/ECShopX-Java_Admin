@@ -178,7 +178,7 @@
                   controls-position="right"
                   :min="0"
                   :precision="2"
-                  @blur="updateGoodsSkuPrice(scope.row, 'market_price')"
+                  @change="updateGoodsSkuPrice(scope.row, 'market_price')"
                 />
               </template>
             </el-table-column>
@@ -190,7 +190,7 @@
                   controls-position="right"
                   :min="0"
                   :precision="2"
-                  @blur="updateGoodsSkuPrice(scope.row, 'price')"
+                  @change="updateGoodsSkuPrice(scope.row, 'price')"
                 />
               </template>
             </el-table-column>
@@ -202,7 +202,7 @@
                   controls-position="right"
                   :min="0"
                   :precision="2"
-                  @blur="updateGoodsSkuPrice(scope.row, 'cost_price')"
+                  @change="updateGoodsSkuPrice(scope.row, 'cost_price')"
                 />
               </template>
             </el-table-column>
@@ -1444,7 +1444,7 @@ export default {
         item_type: 'normal',
         operate_source: IS_SUPPLIER() ? 'supplier' : 'platform',
         ...this.searchParams,
-        item_source: IS_ADMIN() ? 'platform' : '',
+        item_source: IS_ADMIN() ? 'platform' : IS_DISTRIBUTOR() ? 'distributor' : '',
         created_time_start:
           this.searchParams.created_time.length > 0 ? this.searchParams.created_time[0] / 1000 : '',
         created_time_end:
@@ -1969,7 +1969,7 @@ export default {
     async exportItemsData() {
       const exportParams = {
         ...this.searchParams,
-        item_source: IS_ADMIN() ? 'platform' : '',
+        item_source: IS_ADMIN() ? 'platform' : IS_DISTRIBUTOR() ? 'distributor' : '',
       }
       if (this.selectionItems.length > 0) {
         exportParams['item_id'] = this.selectionItems.map((item) => item.item_id)
