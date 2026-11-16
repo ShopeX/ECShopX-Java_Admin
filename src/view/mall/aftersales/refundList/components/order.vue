@@ -7,6 +7,12 @@
 .sp-filter-form {
   margin-bottom: 16px;
 }
+.refund-list-actions {
+  white-space: nowrap;
+  .el-button + .el-button {
+    margin-left: 4px;
+  }
+}
 </style>
 
 <template>
@@ -80,23 +86,29 @@
         :data="tableList"
         :element-loading-text="$t('822436ab.f09b12')"
       >
-        <el-table-column :label="$t('822436ab.2b6bc0')" fixed="left">
+        <el-table-column
+          :label="$t('822436ab.2b6bc0')"
+          fixed="left"
+          min-width="150"
+          class-name="refund-list-actions-col"
+        >
           <template slot-scope="scope">
-            <el-button type="text" @click="handleDetail(scope.row)">
-              {{ $t('822436ab.f26225') }}
-            </el-button>
-            <el-button
-              v-if="
-                scope.row.refund_status == 'AUDIT_SUCCESS' &&
-                scope.row.refund_channel == 'offline' &&
-                (jstErpSetting?.is_open ? scope?.row?.progress != '8' : true)
-              "
-              style="color: #459ae9"
-              type="text"
-              @click="() => handleRefund(scope.row)"
-            >
-              {{ $t('822436ab.538b41') }}
-            </el-button>
+            <div class="refund-list-actions">
+              <el-button type="text" @click="handleDetail(scope.row)">
+                {{ $t('822436ab.f26225') }}
+              </el-button>
+              <el-button
+                v-if="
+                  scope.row.refund_status == 'AUDIT_SUCCESS' &&
+                  scope.row.refund_channel == 'offline' &&
+                  (jstErpSetting?.is_open ? scope?.row?.progress != '8' : true)
+                "
+                type="text"
+                @click="() => handleRefund(scope.row)"
+              >
+                {{ $t('822436ab.538b41') }}
+              </el-button>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="refund_bn" min-width="220" :label="$t('822436ab.b0612b')">
@@ -199,9 +211,11 @@
               </router-link>
               <el-tooltip effect="dark" :content="$t('822436ab.79d3ab')" placement="top-start">
                 <i
-                  v-clipboard:copy="scope.row.order_id"
+                  v-clipboard:copy="scope.row.order_id + ''"
                   v-clipboard:success="onCopySuccess"
                   class="el-icon-document-copy"
+                  style="cursor: pointer"
+                  @click.stop
                 />
               </el-tooltip>
             </div>
