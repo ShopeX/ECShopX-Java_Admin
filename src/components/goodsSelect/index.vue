@@ -165,6 +165,11 @@
         </template>
       </el-table-column>
       <el-table-column prop="itemId" :label="$t('8e248734.858526')" width="70" />
+      <el-table-column :label="$t('8e248734.3da767')" width="100" align="center">
+        <template slot-scope="scope">
+          <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
+        </template>
+      </el-table-column>
       <el-table-column prop="itemName" :label="$t('8e248734.1fd1d5')" />
       <el-table-column prop="item_spec_desc" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
@@ -222,6 +227,11 @@
         width="50"
       />
       <el-table-column prop="itemId" :label="$t('8e248734.858526')" width="70" />
+      <el-table-column :label="$t('8e248734.3da767')" width="100" align="center">
+        <template slot-scope="scope">
+          <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
+        </template>
+      </el-table-column>
       <el-table-column prop="itemName" :label="$t('8e248734.1fd1d5')" />
       <el-table-column prop="item_spec_desc" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
@@ -431,6 +441,11 @@ export default {
   },
 
   methods: {
+    itemPic(row) {
+      const pics = row?.pics
+      if (Array.isArray(pics) && pics.length) return pics[0]
+      return pics || ''
+    },
     async onOpen() {
       if (this.filter) {
         let filters = this.filter
