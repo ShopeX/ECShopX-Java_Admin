@@ -120,7 +120,14 @@
 </template>
 
 <script>
-import { isObject, isArray, isEmpty, getRegionNameById } from '@/utils'
+import {
+  isObject,
+  isArray,
+  isEmpty,
+  getRegionNameById,
+  normalizeRegionsId,
+  alignRegionsIdWithOptions
+} from '@/utils'
 import Pages from '@/utils/pages'
 import { loadMap } from '@/utils/load-map'
 import DaoDianZiti from './components/DaoDianZiti'
@@ -171,7 +178,7 @@ export default {
         banner: '',
         lng: '121.418211',
         lat: '31.175317',
-        regions_id: ['310000', '310100', '310104'],
+        regions_id: [],
         address: '',
         is_dada: false,
         is_self_delivery: true,
@@ -944,7 +951,10 @@ export default {
           banner: res.banner,
           lng: res.lng || 116.397128,
           lat: res.lat || 39.916527,
-          regions_id: res.regions_id,
+          regions_id: alignRegionsIdWithOptions(
+            normalizeRegionsId(res.regions_id),
+            this.regions
+          ),
           address: res.address,
           house_number: res.house_number,
           is_dada: res.is_dada == 1 || res.is_self_delivery,
@@ -963,15 +973,28 @@ export default {
           offline_aftersales: res.offline_aftersales == 1,
           offline_aftersales_other: res.offline_aftersales_other == 1,
           is_refund_freight: res.is_refund_freight == 1,
-          offline_aftersales_address: {
-            name: res.offline_aftersales_address.name,
-            regions_id: res.offline_aftersales_address.regions_id,
-            address: res.offline_aftersales_address.address,
-            area_code: offline_areaCode,
-            mobile: offline_mobile,
-            startTime: offline_startTime,
-            endTime: offline_endTime
-          },
+          offline_aftersales_address: isObject(res.offline_aftersales_address)
+            ? {
+                name: res.offline_aftersales_address.name,
+                regions_id: alignRegionsIdWithOptions(
+                  normalizeRegionsId(res.offline_aftersales_address.regions_id),
+                  this.regions
+                ),
+                address: res.offline_aftersales_address.address,
+                area_code: offline_areaCode,
+                mobile: offline_mobile,
+                startTime: offline_startTime,
+                endTime: offline_endTime
+              }
+            : {
+                name: '',
+                regions_id: [],
+                address: '',
+                area_code: '',
+                mobile: '',
+                startTime: '',
+                endTime: ''
+              },
           wdt_shop_no: res.wdt_shop_no,
           jst_shop_id: res.jst_shop_id,
           introduce: res.introduce
