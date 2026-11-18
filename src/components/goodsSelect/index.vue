@@ -6,7 +6,8 @@
 <template>
   <el-dialog
     class="store-dialog"
-    width="900px"
+    custom-class="goods-select-dialog"
+    width="80%"
     :title="$t('8e248734.43d1e2')"
     :visible.sync="showDialog"
     :close-on-click-modal="false"
@@ -24,8 +25,8 @@
         :is-change-store="isChangeStore"
         @change="handleStoreChange"
       />
-      <el-row :gutter="10">
-        <el-col :span="6">
+      <div class="goods-filter">
+        <div class="goods-filter__item">
           <el-input
             v-model="params.keywords"
             :placeholder="$t('8e248734.c205b4')"
@@ -34,8 +35,8 @@
           >
             <el-button slot="append" icon="el-icon-search" @click="searchByKey" />
           </el-input>
-        </el-col>
-        <el-col :span="5">
+        </div>
+        <div class="goods-filter__item">
           <el-select
             v-model="params.approve_status"
             :placeholder="$t('8e248734.599c08')"
@@ -50,8 +51,8 @@
               :value="item.value"
             />
           </el-select>
-        </el-col>
-        <el-col v-if="!setSearch" :span="5">
+        </div>
+        <div v-if="!setSearch" class="goods-filter__item">
           <el-select
             v-model="params.templates_id"
             clearable
@@ -65,9 +66,9 @@
               :value="item.template_id"
             />
           </el-select>
-        </el-col>
+        </div>
         <span v-if="setSearch" class="search-tips">{{ $t('8e248734.e9b60d') }}</span>
-        <el-col :span="6">
+        <div class="goods-filter__item">
           <el-select
             v-model="select_branch_value"
             :placeholder="$t('8e248734.41b90f')"
@@ -84,8 +85,8 @@
               :value="item.attribute_id"
             />
           </el-select>
-        </el-col>
-        <el-col :span="6" class="last-col">
+        </div>
+        <div class="goods-filter__item">
           <el-cascader
             v-model="select_category_value"
             :placeholder="$t('8e248734.8a805a')"
@@ -94,8 +95,8 @@
             clearable
             @change="searchByKey"
           />
-        </el-col>
-        <el-col :span="6" class="last-col">
+        </div>
+        <div class="goods-filter__item">
           <el-input
             v-model="params.goods_bn"
             :placeholder="$t('8e248734.18ea2a')"
@@ -104,8 +105,8 @@
           >
             <el-button slot="append" icon="el-icon-search" @click="searchByKey" />
           </el-input>
-        </el-col>
-        <el-col :span="6" class="last-col">
+        </div>
+        <div class="goods-filter__item">
           <el-input
             v-model="params.supplier_name"
             :placeholder="$t('8e248734.40b1be')"
@@ -114,8 +115,8 @@
           >
             <el-button slot="append" icon="el-icon-search" @click="searchByKey" />
           </el-input>
-        </el-col>
-        <el-col :span="5" class="last-col">
+        </div>
+        <div class="goods-filter__item">
           <el-select
             v-model="params.item_holder"
             :placeholder="$t('8e248734.2af133')"
@@ -130,8 +131,8 @@
               :value="item.value"
             />
           </el-select>
-        </el-col>
-        <el-col :span="5" class="last-col">
+        </div>
+        <div class="goods-filter__item">
           <el-select
             v-model="params.is_gift"
             :placeholder="$t('8e248734.674022')"
@@ -142,8 +143,8 @@
             <el-option :value="true" :label="$t('8e248734.0a60ac')" />
             <el-option :value="false" :label="$t('8e248734.c9744f')" />
           </el-select>
-        </el-col>
-      </el-row>
+        </div>
+      </div>
     </div>
     <el-table
       v-if="singleData"
@@ -170,15 +171,15 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" :label="$t('8e248734.1fd1d5')" />
-      <el-table-column prop="item_spec_desc" :label="$t('8e248734.ea887b')" />
+      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
         <template slot-scope="scope">
           {{ scope.row.is_gift == '1' ? $t('8e248734.0a60ac') : $t('8e248734.c9744f') }}
         </template>
       </el-table-column>
-      <el-table-column prop="supplier_name" :label="$t('8e248734.40b1be')" />
+      <el-table-column prop="supplier_name" min-width="110" :label="$t('8e248734.40b1be')" />
       <el-table-column :label="$t('8e248734.2af133')">
         <template slot-scope="scope">
           {{ itemSourceMap[scope.row.item_holder] }}
@@ -232,15 +233,15 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" :label="$t('8e248734.1fd1d5')" />
-      <el-table-column prop="item_spec_desc" :label="$t('8e248734.ea887b')" />
+      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
         <template slot-scope="scope">
           {{ scope.row.is_gift == '1' ? $t('8e248734.0a60ac') : $t('8e248734.c9744f') }}
         </template>
       </el-table-column>
-      <el-table-column prop="supplier_name" :label="$t('8e248734.40b1be')" width="120" />
+      <el-table-column prop="supplier_name" min-width="110" :label="$t('8e248734.40b1be')" />
       <el-table-column :label="$t('8e248734.2af133')">
         <template slot-scope="scope">
           {{ itemSourceMap[scope.row.item_holder] }}
@@ -922,7 +923,24 @@ export default {
 .search-tips {
   line-height: 40px;
 }
-.last-col {
-  margin-top: 8px;
+.goods-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  .goods-filter__item {
+    width: 100%;
+    min-width: 0;
+  }
+  .el-select,
+  .el-cascader {
+    width: 100%;
+  }
+}
+</style>
+
+<!-- 商品选择弹窗加宽后限制最大宽度，避免超宽屏下表格列被过度拉伸 -->
+<style type="text/css">
+.goods-select-dialog {
+  max-width: 1440px;
 }
 </style>
