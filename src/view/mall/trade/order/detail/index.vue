@@ -549,18 +549,6 @@
         </el-row>
       </el-card> -->
 
-      <div v-if="btnActions.length > 0" class="footer-container">
-        <el-button
-          v-for="(btn, index) in btnActions"
-          :key="`btn-item__${index}`"
-          type="primary"
-          plain
-          @click="handleAction(btn)"
-        >
-          {{ btn.name }}
-        </el-button>
-      </div>
-
       <!-- 修改物流 -->
       <SpDialog
         ref="expressRef"
@@ -577,10 +565,43 @@
         v-model="deliverGoodsDialog"
         class="dialog-delivery"
         width="1200px"
+        :confirm-status="confirmStatus"
         :title="$t('3cdfcea1.cfcc1e') + deliverGoodsForm.order_id + '】'"
         :form="deliverGoodsForm"
         :form-list="deliverGoodsFormList"
         @onSubmit="deliverGoodsSubmit"
+      />
+
+      <!-- 备注 -->
+      <SpDialog
+        ref="remarkDialogRef"
+        v-model="remarkDialog"
+        :title="`${$t('c95ea121.b1bfe2')}【${$t('c95ea121.4c117f')}:${remarkForm.orderId}】`"
+        :form="remarkForm"
+        :form-list="remarkFormList"
+        @onSubmit="onRemarkSubmit"
+      />
+
+      <!-- 取消订单 -->
+      <SpDialog
+        ref="cancelOrderDialogRef"
+        v-model="cancelOrderDialog"
+        class="dialog-cancelorder"
+        :title="`${$t('c95ea121.b21b5e')}【${$t('c95ea121.4c117f')}:${cancelOrderForm.order_id}】`"
+        :loading="cancelOrderForm.loading"
+        :form="cancelOrderForm"
+        :form-list="cancelOrderFormList"
+        @onSubmit="onCancelOrderSubmit"
+      />
+
+      <!-- 核销 -->
+      <SpDialog
+        ref="writeOffDialogRef"
+        v-model="writeOffDialog"
+        :title="`${$t('c95ea121.e7d31e')}【${$t('c95ea121.4c117f')}:${writeOffForm.order_id}】`"
+        :form="writeOffForm"
+        :form-list="writeOffFormList"
+        @onSubmit="writeOffSubmit"
       />
     </div>
   </SpPage>
@@ -597,10 +618,20 @@ import {
   GOOD_CATEGORY_MAP,
   OPEN_STATUS_ARR
 } from '@/consts'
-import { VERSION_STANDARD, VERSION_IN_PURCHASE, IS_SUPPLIER } from '@/utils'
+import {
+  VERSION_STANDARD,
+  VERSION_PLATFORM,
+  VERSION_IN_PURCHASE,
+  IS_SUPPLIER,
+  IS_ADMIN,
+  IS_DISTRIBUTOR,
+  getBasePath
+} from '@/utils'
+import CompReceiveInfo from '../../normalorders/components/comp-receiveInfo'
 import moment from 'moment'
 
 export default {
+  components: { CompReceiveInfo },
   data() {
     return {
       infoList: [
@@ -801,21 +832,55 @@ export default {
         delivery_code: ''
       },
       deliverGoodsDialog: false,
+      confirmStatus: false,
+      logisticsList: [],
+      jstErpSetting: {},
       deliverGoodsFormList: [
         {
-          label: this.$t('3cdfcea1.b01994'),
+          label: this.$t('c95ea121.084920'),
+          key: 'delivery_way',
+          type: 'radio',
+          disabled: true,
+          options: [
+            { label: '1', name: this.$t('c95ea121.705d54') },
+            { label: '2', name: this.$t('c95ea121.0e903e') }
+          ],
+          onChange: (e) => {
+            if (e == '1') {
+              this.deliverGoodsFormList[1].options = [
+                { label: 'batch', name: this.$t('c95ea121.afb426') },
+                { label: 'sep', name: this.$t('c95ea121.95d243') }
+              ]
+              this.deliverGoodsFormList[3].options = this.logisticsList.filter(
+                (item) => item.value != 'SELF_DELIVERY'
+              )
+              this.deliverGoodsForm.delivery_corp = ''
+            } else {
+              this.deliverGoodsFormList[1].options = [
+                { label: 'batch', name: this.$t('c95ea121.afb426') }
+              ]
+              this.deliverGoodsForm.delivery_type = 'batch'
+              this.deliverGoodsFormList[3].options = this.logisticsList.filter(
+                (item) => item.value == 'SELF_DELIVERY'
+              )
+              this.deliverGoodsForm.delivery_corp = 'SELF_DELIVERY'
+            }
+          }
+        },
+        {
+          label: this.$t('c95ea121.b01994'),
           key: 'delivery_type',
           type: 'radio',
           disabled: false,
           options: [
-            { label: 'batch', name: this.$t('3cdfcea1.afb426') },
-            { label: 'sep', name: this.$t('3cdfcea1.95d243') }
+            { label: 'batch', name: this.$t('c95ea121.afb426') },
+            { label: 'sep', name: this.$t('c95ea121.95d243') }
           ],
           onChange: (e) => {
             if (e == 'sep') {
-              this.deliverGoodsFormList[1].options[4].isShow = true
+              this.deliverGoodsFormList[2].options[7].isShow = true
             } else {
-              this.deliverGoodsFormList[1].options[4].isShow = false
+              this.deliverGoodsFormList[2].options[7].isShow = false
             }
           }
         },
@@ -824,57 +889,245 @@ export default {
           key: 'items',
           type: 'table',
           options: [
-            { title: this.$t('3cdfcea1.de5472'), key: 'item_name' },
-            { title: this.$t('3cdfcea1.0bf60b'), key: 'num', width: 60 },
-            { title: this.$t('3cdfcea1.745165'), key: 'delivery_item_num', width: 100 },
-            { title: this.$t('3cdfcea1.e95382'), key: 'price', width: 120 },
+            { title: this.$t('c95ea121.de5472'), key: 'item_name' },
             {
-              title: this.$t('3cdfcea1.4f5a46'),
+              title: this.$t('c95ea121.2af133'),
+              key: 'item_holder',
+              render: (row) => this.goodCategoryMap[row.item_holder]
+            },
+            {
+              title: this.$t('c95ea121.55c61d'),
+              key: 'supplier_name',
+              width: 100,
+              isShow: () => this.VERSION_STANDARD() || this.IS_ADMIN()
+            },
+            { title: this.$t('c95ea121.0bf60b'), key: 'num', width: 60 },
+            { title: this.$t('c95ea121.745165'), key: 'delivery_item_num', width: 100 },
+            {
+              title: this.$t('c95ea121.e95382'),
+              key: 'total_fee',
+              width: 120,
+              render: (row) => (row.total_fee / 100).toFixed(2)
+            },
+            {
+              title: this.$t('c95ea121.066804'),
+              key: 'cost_price',
+              width: 100,
+              render: (row) => row.cost_price / 100
+            },
+            {
+              title: this.$t('c95ea121.4f5a46'),
               key: 'item_num',
               width: 160,
-              render: (row, column, cell) => {
+              render: (row) => {
                 if (row.num - row.delivery_item_num == 0) {
                   return this.$t('3cdfcea1.fad522')
-                } else {
-                  return (
-                    <el-input-number
-                      size='mini'
-                      v-model={row.delivery_num}
-                      min={1}
-                      max={row.num - row.delivery_item_num}
-                      class='cel-input-num'
-                    ></el-input-number>
-                  )
                 }
+                return (
+                  <el-input-number
+                    size='mini'
+                    v-model={row.delivery_num}
+                    min={1}
+                    disabled={!IS_SUPPLIER() && row.supplier_id > 0}
+                    max={row.num - row.delivery_item_num}
+                  />
+                )
               },
               isShow: false
             }
           ]
         },
         {
-          label: this.$t('3cdfcea1.f3af96'),
+          label: this.$t('c95ea121.f3af96'),
           key: 'delivery_corp',
-          placeholder: this.$t('3cdfcea1.8367e8'),
+          placeholder: this.$t('c95ea121.8367e8'),
           type: 'select',
           options: [],
           required: true,
-          message: this.$t('3cdfcea1.281bad')
+          message: this.$t('c95ea121.281bad')
         },
         {
-          label: this.$t('3cdfcea1.0bb075'),
+          label: this.$t('c95ea121.0bb075'),
           key: 'delivery_code',
           type: 'input',
-          placeholder: this.$t('3cdfcea1.0e9f1e'),
+          placeholder: this.$t('c95ea121.0e9f1e'),
           required: true,
-          message: this.$t('3cdfcea1.281bad')
+          isShow: ({ key }, value) => value['delivery_way'] == '1',
+          message: this.$t('c95ea121.281bad')
+        },
+        {
+          label: this.$t('c95ea121.b7765e'),
+          key: 'self_delivery_operator_id',
+          placeholder: this.$t('c95ea121.531b32'),
+          type: 'select',
+          options: [],
+          required: true,
+          isShow: ({ key }, value) => value['delivery_way'] == '2',
+          message: this.$t('c95ea121.281bad'),
+          onChange: (e) => {
+            const targetItem =
+              this.deliverGoodsFormList[5].options.find((item) => item.operator_id == e) || {}
+            this.deliverGoodsForm.self_delivery_operator_mobile = targetItem.mobile
+            this.deliverGoodsForm.self_delivery_operator_staffno = targetItem.staff_no
+          }
+        },
+        {
+          label: this.$t('c95ea121.ec9c94'),
+          key: 'self_delivery_operator_mobile',
+          type: 'input',
+          display: 'inline',
+          placeholder: ' ',
+          isShow: ({ key }, value) => value['delivery_way'] == '2',
+          disabled: true
+        },
+        {
+          label: this.$t('c95ea121.fb92e9'),
+          key: 'self_delivery_operator_staffno',
+          display: 'inline',
+          type: 'input',
+          placeholder: ' ',
+          isShow: ({ key }, value) => value['delivery_way'] == '2',
+          disabled: true
+        },
+        {
+          label: this.$t('c95ea121.553e84'),
+          key: 'self_delivery_status',
+          placeholder: this.$t('c95ea121.99ad85'),
+          type: 'select',
+          options: [{ title: this.$t('c95ea121.739c91'), value: 'DELIVERING' }],
+          required: true,
+          isShow: ({ key }, value) => value['delivery_way'] == '2',
+          message: this.$t('c95ea121.281bad')
+        },
+        {
+          label: this.$t('c95ea121.6d9262'),
+          key: 'delivery_remark',
+          type: 'input',
+          isShow: ({ key }, value) => value['delivery_way'] == '2'
+        },
+        {
+          label: this.$t('c95ea121.b34dc8'),
+          key: 'delivery_pics',
+          isShow: ({ key }, value) => value['delivery_way'] == '2',
+          component: ({ key }, value) => <SpImagePicker v-model={value[key]} drag max={9} />,
+          tip: this.$t('c95ea121.6a7999')
         }
       ],
       deliverGoodsForm: {
         order_id: '',
+        receipt_type: '',
+        delivery_way: null,
         delivery_type: 'batch',
         delivery_corp: '',
         delivery_code: '',
         type: '',
+        items: [],
+        self_delivery_operator_id: '',
+        self_delivery_operator_mobile: '',
+        self_delivery_operator_staffno: '',
+        self_delivery_status: '',
+        delivery_remark: '',
+        delivery_pics: []
+      },
+      remarkDialog: false,
+      remarkFormList: [
+        {
+          label: this.$t('c95ea121.703f63'),
+          key: 'remark',
+          type: 'textarea',
+          maxlength: 150,
+          placeholder: this.$t('c95ea121.bd36b6'),
+          required: true,
+          message: this.$t('c95ea121.281bad')
+        }
+      ],
+      remarkForm: {
+        orderId: '',
+        is_distribution: 1,
+        remark: ''
+      },
+      cancelOrderDialog: false,
+      cancelOrderFormList: [
+        {
+          component: () => <div class='tip-bar'>{this.$t('c95ea121.ef5069')}</div>
+        },
+        {
+          label: '',
+          component: () => (
+            <CompReceiveInfo
+              orderId={this.cancelOrderForm.order_id}
+              on-onLoad={this.onLoadCancelOrderRef}
+            />
+          )
+        },
+        {
+          label: this.$t('c95ea121.27910a'),
+          key: 'cancel_reason',
+          placeholder: this.$t('c95ea121.bc4a11'),
+          type: 'select',
+          options: [
+            { title: this.$t('c95ea121.8f038a'), value: 1 },
+            { title: this.$t('c95ea121.5e58ba'), value: 2 },
+            { title: this.$t('c95ea121.151111'), value: 3 },
+            { title: this.$t('c95ea121.baa450'), value: 4 },
+            { title: this.$t('c95ea121.3013ee'), value: 5 },
+            { title: this.$t('c95ea121.e7197e'), value: 6 },
+            { title: this.$t('c95ea121.74c00b'), value: 7 },
+            { title: this.$t('c95ea121.16264a'), value: 8 },
+            { title: this.$t('c95ea121.13bea0'), value: 9 },
+            { title: this.$t('c95ea121.0e6c86'), value: 10 },
+            { title: this.$t('c95ea121.e21052'), value: 11 },
+            { title: this.$t('c95ea121.94490e'), value: 12 }
+          ],
+          required: true,
+          message: this.$t('c95ea121.281bad'),
+          onChange: (e) => {
+            this.cancelOrderFormList[3].isShow = e == 12
+          }
+        },
+        {
+          label: this.$t('c95ea121.748ea8'),
+          key: 'other_reason',
+          type: 'input',
+          placeholder: this.$t('c95ea121.c6af7d'),
+          isShow: false,
+          validator: (rule, value, callback) => {
+            if (this.cancelOrderForm.cancel_reason == 12 && !value) {
+              callback(new Error(this.$t('c95ea121.281bad')))
+            } else {
+              callback()
+            }
+          }
+        }
+      ],
+      cancelOrderForm: {
+        order_id: '',
+        buy_member: '',
+        buy_mobile: '',
+        receive_name: '',
+        receive_mobile: '',
+        receive_address: '',
+        loading: false,
+        cancel_reason: '',
+        other_reason: ''
+      },
+      writeOffDialog: false,
+      writeOffFormList: [
+        {
+          label: '',
+          key: 'items',
+          type: 'table',
+          options: [
+            { title: this.$t('c95ea121.de5472'), key: 'item_name' },
+            { title: this.$t('c95ea121.0bf60b'), key: 'num', width: 60 },
+            { title: this.$t('c95ea121.745165'), key: 'delivery_item_num', width: 100 },
+            { title: this.$t('c95ea121.e95382'), key: 'price', width: 120 }
+          ]
+        }
+      ],
+      writeOffForm: {
+        order_id: '',
+        pickupcode: '',
         items: []
       },
       btnActions: [],
@@ -944,6 +1197,8 @@ export default {
     })
     this.getDetail()
     this.getLogisticsList()
+    this.getJstErpSetting()
+    this.getPickupcodeSetting()
   },
   methods: {
     formatOrderMoney(amount, feeSymbol) {
@@ -989,6 +1244,12 @@ export default {
         orders_purchase_info,
         order_status,
         delivery_status,
+        cancel_status,
+        ziti_status,
+        can_apply_aftersales,
+        is_logistics,
+        order_holder,
+        distributor_remark,
         community_info,
         invoice, // 发票信息对象
         is_invoiced,
@@ -1266,26 +1527,91 @@ export default {
 
       const isDada = receipt_type == 'dada'
       const isLogistics = receipt_type == 'logistics'
+      const isSelfDelivery = receipt_type == 'merchant'
+      // 与订单列表（normalorders/list.vue）行级按钮保持一致；
+      // 供应商端登录沿用供应商订单列表的入口条件，保留原有的详情页发货能力
       let btnActions = []
-      // 供应商登录需处理店铺来源单（distributor_id>0），不能再要求 distributor_id==0
       if (
-        VERSION_STANDARD() ||
-        distributor_id == 0 ||
-        this.login_type == 'distributor' ||
+        receipt_type == 'ziti' ||
+        ((VERSION_STANDARD() || distributor_id == 0) && order_holder != 'supplier') ||
+        (this.login_type == 'distributor' && order_holder != 'supplier') ||
         this.login_type == 'supplier'
       ) {
+        // 发货
         if (
-          isLogistics &&
+          (isLogistics || is_logistics || isSelfDelivery) &&
           !isDada &&
           order_status == 'PAYED' &&
           delivery_status != 'DONE' &&
           receipt_type != 'ziti' &&
-          this.login_type == 'supplier'
+          cancel_status != 'WAIT_PROCESS' &&
+          !this.jstErpSetting?.is_open
         ) {
-          btnActions.push({ name: this.$t('3cdfcea1.045315'), key: 'deliverGoods' })
+          btnActions.push({ name: this.$t('c95ea121.045315'), key: 'deliverGoods' })
+        }
+        // 核销
+        if (order_status == 'PAYED' && receipt_type == 'ziti' && ziti_status == 'PENDING') {
+          btnActions.push({ name: this.$t('c95ea121.e7d31e'), key: 'writeOff' })
+        }
+        // 取消订单
+        if (
+          !isDada &&
+          cancel_status == 'NO_APPLY_CANCEL' &&
+          ['NOTPAY', 'PAYED'].includes(order_status) &&
+          ziti_status != 'DONE' &&
+          delivery_status != 'PARTAIL'
+        ) {
+          const isZitiCancelAllowed =
+            receipt_type != 'ziti' ||
+            (order_holder == 'distributor' && IS_DISTRIBUTOR()) ||
+            (IS_ADMIN() && order_holder != 'distributor')
+          if (isZitiCancelAllowed) {
+            btnActions.push({ name: this.$t('c95ea121.b21b5e'), key: 'cancel' })
+          }
+        }
+        btnActions.push({ name: this.$t('c95ea121.2432b5'), key: 'remark' })
+      } else if (order_holder == 'supplier') {
+        // 供应商订单有取消和备注
+        if (
+          !isDada &&
+          cancel_status == 'NO_APPLY_CANCEL' &&
+          ['NOTPAY', 'PAYED'].includes(order_status) &&
+          ziti_status != 'DONE' &&
+          delivery_status != 'PARTAIL'
+        ) {
+          btnActions.push({ name: this.$t('c95ea121.b21b5e'), key: 'cancel' })
+        }
+        btnActions.push({ name: this.$t('c95ea121.2432b5'), key: 'remark' })
+      }
+
+      // 申请售后
+      if (can_apply_aftersales == 1) {
+        if (VERSION_PLATFORM()) {
+          if ((IS_ADMIN() && distributor_id == 0) || IS_DISTRIBUTOR()) {
+            btnActions.push({ name: this.$t('c95ea121.45eb0c'), key: 'salesAfter' })
+          }
+        } else if (!VERSION_IN_PURCHASE()) {
+          btnActions.push({ name: this.$t('c95ea121.45eb0c'), key: 'salesAfter' })
         }
       }
-      this.btnActions = btnActions
+
+      // 日志（订单流程）入口，仅当前列表注册了 process 路由时展示
+      if (this.hasProcessLog()) {
+        btnActions.push({ name: this.$t('c95ea121.456d29'), key: 'process' })
+      }
+
+      // 按钮顺序：发货 → 核销 → 取消订单 → 申请售后 → 备注 → 日志
+      const actionOrder = [
+        'deliverGoods',
+        'writeOff',
+        'cancel',
+        'salesAfter',
+        'remark',
+        'process'
+      ]
+      this.btnActions = actionOrder
+        .map((key) => btnActions.find((btn) => btn.key === key))
+        .filter(Boolean)
       this.loading = false
     },
     modifyExpress({ orders_delivery_id }) {
@@ -1312,58 +1638,258 @@ export default {
         }
       })
       this.expressFormList[0].options = options
-      this.deliverGoodsFormList[2].options = options
+      this.logisticsList = [
+        ...options,
+        { title: this.$t('c95ea121.0e903e'), value: 'SELF_DELIVERY' }
+      ]
+      this.deliverGoodsFormList[3].options = this.logisticsList
     },
-    handleAction({ key }) {
-      const { order_id, items, delivery_type, delivery_status } = this.orderInfo
-      if (key == 'deliverGoods') {
-        // 已对接 OMS 时仅供应商端可发货，其余端不可操作
-        if (this.isBindOMS && !IS_SUPPLIER()) {
-          return this.$message.warning(this.$t('3cdfcea1.72b354'))
-        }
-        this.$refs['deliverGoodsDialogRef'].resetForm()
-        this.deliverGoodsForm.order_id = order_id
-        this.deliverGoodsForm.items = items.map((item) => {
+    async handleAction({ key }) {
+      const {
+        order_id,
+        items,
+        delivery_type,
+        delivery_status,
+        receipt_type,
+        order_status,
+        self_delivery_status,
+        self_delivery_operator_id,
+        self_delivery_operator_mobile,
+        distributor_id,
+        order_holder,
+        distributor_remark
+      } = this.orderInfo
+      if (key == 'remark') {
+        this.$refs['remarkDialogRef'].resetForm()
+        this.remarkForm.orderId = order_id
+        this.remarkForm.remark = distributor_remark || ''
+        this.remarkDialog = true
+      } else if (key == 'cancel') {
+        this.$refs['cancelOrderDialogRef'].resetForm()
+        this.cancelOrderFormList[0].isShow = order_status != 'PAYED'
+        this.cancelOrderForm.order_id = order_id
+        this.cancelOrderForm.cancel_reason = ''
+        this.cancelOrderForm.other_reason = ''
+        this.cancelOrderForm.loading = true
+        this.cancelOrderDialog = true
+      } else if (key == 'writeOff') {
+        this.$refs['writeOffDialogRef'].resetForm()
+        this.writeOffForm.order_id = order_id
+        this.writeOffForm.pickupcode = ''
+        this.writeOffForm.items = items.map((item) => {
           return {
             ...item,
             price: item.price / 100
           }
         })
+        this.writeOffDialog = true
+      } else if (key == 'deliverGoods') {
+        // 已对接 OMS 时仅供应商端可发货，其余端不可操作
+        if (this.isBindOMS && !IS_SUPPLIER()) {
+          return this.$message.warning(this.$t('3cdfcea1.72b354'))
+        }
+        await this.accountManagement(distributor_id)
+        this.$refs['deliverGoodsDialogRef'].resetForm()
+
+        // 发货方式与配送员回显，规则同订单列表
+        this.deliverGoodsForm.delivery_way = receipt_type == 'merchant' ? '2' : '1'
+        this.deliverGoodsFormList[1].options = [
+          { label: 'batch', name: this.$t('c95ea121.afb426') },
+          { label: 'sep', name: this.$t('c95ea121.95d243') }
+        ]
+        this.deliverGoodsFormList[3].options = this.logisticsList
+        const isSelfDeliveryAssigned = ['PACKAGED', 'RECEIVEORDER'].includes(self_delivery_status)
+        this.deliverGoodsForm.self_delivery_operator_id = isSelfDeliveryAssigned
+          ? self_delivery_operator_id
+          : ''
+        this.deliverGoodsForm.self_delivery_operator_mobile = isSelfDeliveryAssigned
+          ? self_delivery_operator_mobile
+          : ''
+        this.deliverGoodsForm.self_delivery_operator_staffno = isSelfDeliveryAssigned
+          ? this.deliverGoodsFormList[5].options.find(
+              (item) => item.operator_id == self_delivery_operator_id
+            )?.staff_no ?? ''
+          : ''
+        this.deliverGoodsForm.delivery_remark = ''
+        this.deliverGoodsForm.delivery_pics = []
+
+        this.deliverGoodsForm.order_id = order_id
+        this.deliverGoodsForm.receipt_type = receipt_type
+        this.deliverGoodsForm.items = items.map((item) => {
+          const row = {
+            ...item,
+            price: item.price / 100
+          }
+          // 非供应商端打开发货时，供应商商品行不可填数量
+          if (!IS_SUPPLIER() && Number(item.supplier_id) > 0) {
+            row.delivery_num = undefined
+          }
+          return row
+        })
         this.deliverGoodsForm.type = delivery_type
-        // 部分发货
-        if (delivery_status == 'PARTAIL') {
+        this.deliverGoodsForm.delivery_type = 'batch'
+        this.deliverGoodsForm.delivery_corp = ''
+        this.deliverGoodsForm.delivery_code = ''
+        // 部分发货：自营+供应商订单只能部分发货
+        if (delivery_status == 'PARTAIL' || order_holder == 'self_supplier') {
           this.deliverGoodsForm.delivery_type = 'sep'
-          this.deliverGoodsFormList[0].disabled = true
-          this.deliverGoodsFormList[1].options[4].isShow = true
+          this.deliverGoodsFormList[1].disabled = true
+          this.deliverGoodsFormList[2].options[7].isShow = true
         } else {
-          this.deliverGoodsFormList[0].disabled = false
-          this.deliverGoodsFormList[1].options[4].isShow = false
+          this.deliverGoodsFormList[1].disabled = false
+          this.deliverGoodsFormList[2].options[7].isShow = false
         }
         this.deliverGoodsDialog = true
+      } else if (key == 'salesAfter') {
+        const basePath = getBasePath()
+        this.$router.push({
+          path: `${
+            basePath ? `/${basePath}` : ''
+          }/order/order-manage/order-list/after-sale/${order_id}`
+        })
+      } else if (key == 'process') {
+        const listBasePath = this.listBasePath()
+        this.$router.push({
+          path: `${listBasePath}/process`,
+          query: { orderId: order_id, resource: this.resource || listBasePath }
+        })
       }
     },
+    // 当前详情页对应的列表路径（用于拼接 process 等兄弟路由）
+    listBasePath() {
+      const currentPath = this.$route.path || ''
+      if (/\/detail\/?$/.test(currentPath)) {
+        return currentPath.replace(/\/detail\/?$/, '')
+      }
+      return this.resource || ''
+    },
+    hasProcessLog() {
+      const listBasePath = this.listBasePath()
+      if (!listBasePath) return false
+      const { route } = this.$router.resolve({ path: `${listBasePath}/process` })
+      return !!(route && route.matched && route.matched.length)
+    },
+    onLoadCancelOrderRef() {
+      this.cancelOrderForm.loading = false
+    },
+    async onRemarkSubmit() {
+      await this.$api.order.remarks(this.remarkForm)
+      this.$message.success(this.$t('c95ea121.c75e91'))
+      this.remarkDialog = false
+      this.getDetail()
+    },
+    async onCancelOrderSubmit() {
+      const { order_id } = this.cancelOrderForm
+      await this.$api.trade.cancelOrderConfirm(order_id, this.cancelOrderForm)
+      this.cancelOrderDialog = false
+      this.$message.success(this.$t('c95ea121.c771bd'))
+      // 取消后订单可能已不在当前可读范围，兜底回列表
+      try {
+        await this.getDetail()
+      } catch (e) {
+        this.$router.back()
+      }
+    },
+    async writeOffSubmit() {
+      const { order_id } = this.writeOffForm
+      const { ziti_status } = await this.$api.trade.doWriteoff(order_id, this.writeOffForm)
+      if (ziti_status == 'DONE') {
+        this.$message.success(this.$t('c95ea121.b8ba0a'))
+      } else {
+        this.$message.error(this.$t('c95ea121.47c5ff'))
+      }
+      this.writeOffDialog = false
+      this.getDetail()
+    },
     async deliverGoodsSubmit() {
-      const { order_id, delivery_type, delivery_corp, delivery_code, type, items } =
-        this.deliverGoodsForm
-      const params = {
+      const {
         order_id,
         delivery_type,
         delivery_corp,
         delivery_code,
-        type
+        type,
+        items,
+        delivery_way,
+        self_delivery_operator_id,
+        self_delivery_status,
+        delivery_pics,
+        delivery_remark
+      } = this.deliverGoodsForm
+      let params = {}
+      if (delivery_way == '2') {
+        params = {
+          order_id,
+          delivery_type,
+          delivery_corp,
+          type,
+          self_delivery_operator_id,
+          self_delivery_status,
+          delivery_pics,
+          delivery_remark
+        }
+      } else {
+        params = {
+          order_id,
+          delivery_type,
+          delivery_corp,
+          delivery_code,
+          type
+        }
       }
-      // 拆单发货
+      // 拆单发货：非供应商端不得提交供应商商品行
       if (delivery_type == 'sep') {
-        params['sepInfo'] = JSON.stringify(items.filter((item) => item.delivery_num))
+        params['sepInfo'] = JSON.stringify(
+          items.filter(
+            (item) => item.delivery_num && (IS_SUPPLIER() || !(Number(item.supplier_id) > 0))
+          )
+        )
       }
+      this.confirmStatus = true
       const { delivery_status } = await this.$api.trade.delivery(params)
       this.deliverGoodsDialog = false
+      this.$nextTick(() => {
+        this.confirmStatus = false
+      })
       this.getDetail()
       if (delivery_status && delivery_status != 'PENDING') {
-        this.$message.success(this.$t('3cdfcea1.de3b52'))
+        this.$message.success(this.$t('c95ea121.de3b52'))
       } else {
-        this.$message.error(this.$t('3cdfcea1.2249c1'))
+        this.$message.error(this.$t('c95ea121.2249c1'))
       }
+    },
+    async accountManagement(distributor_id) {
+      const params = {
+        pageSize: 999,
+        page: 1,
+        finderId: 100,
+        operator_type: 'self_delivery_staff',
+        is_disable: 0
+      }
+      if (distributor_id == '0') {
+        params.staff_type = 'platform'
+      } else {
+        params.distributor_id = distributor_id
+      }
+      const res = await this.$api.trade.accountManagement(params)
+      res.list.forEach((ele) => {
+        ;(ele.value = ele.operator_id), (ele.title = ele.username)
+      })
+      this.deliverGoodsFormList[5].options = res.list
+    },
+    async getJstErpSetting() {
+      this.jstErpSetting = await this.$api.third.getJstErpSetting()
+    },
+    async getPickupcodeSetting() {
+      const { pickupcode_status } = await this.$api.company.getPickupcodeSetting()
+      if (!pickupcode_status) return
+      this.writeOffFormList.push({
+        label: this.$t('c95ea121.a5a7dd'),
+        key: 'pickupcode',
+        type: 'input',
+        placeholder: this.$t('c95ea121.ba231e'),
+        required: true,
+        message: this.$t('c95ea121.281bad')
+      })
     }
   }
 }
