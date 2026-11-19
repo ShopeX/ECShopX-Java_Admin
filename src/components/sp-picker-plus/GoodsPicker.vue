@@ -3,10 +3,9 @@
     <SpFormPlus
       ref="searchForm"
       v-model="searchParams"
-      class="sp-goods-picker__search -mt-[12px] !bg-white !px-0"
+      class="sp-goods-picker__search"
       :form-items="searchFormItems"
       form-type="searchForm"
-      label-position="top"
       @submit="onSearch"
       @reset="onReset"
     />
@@ -42,6 +41,13 @@ import SpFormPlus from '@/components/sp-form-plus'
 import SpTable from '@/components/sp-table'
 import { getCurrentCountryCode } from '@/i18n'
 
+const defaultSearchParams = () => ({
+  keywords: '',
+  approve_status: 'onsale',
+  brand_id: '',
+  category: ''
+})
+
 export default {
   name: 'GoodsPicker',
   components: {
@@ -60,16 +66,16 @@ export default {
     idKey: {
       type: String,
       default: 'item_id'
+    },
+    /** 固定合并进列表请求的查询参数（如 is_presale: 0） */
+    queryParams: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
     return {
-      searchParams: {
-        keywords: '',
-        approve_status: 'onsale',
-        brand_id: '',
-        category: ''
-      },
+      searchParams: defaultSearchParams(),
       selectedRow:
         !this.multiple && this.initialSelected && !Array.isArray(this.initialSelected)
           ? { ...this.initialSelected }
@@ -105,23 +111,26 @@ export default {
         : []
     },
     searchFormItems() {
+      const ph = this.$t('d41d8cd9.3e1b0a')
       return [
         {
           fieldName: 'keywords',
-          label: '商品名称',
+          label: this.$t('d41d8cd9.9d02ac'),
           component: 'input',
+          cellWidth: 1.3,
           componentProps: {
-            placeholder: '请输入商品名称',
+            placeholder: this.$t('d41d8cd9.7c5e2b'),
             clearable: true
           }
         },
         {
           fieldName: 'approve_status',
-          label: '销售状态',
+          label: this.$t('d41d8cd9.d2a6c3'),
           component: 'select',
+          cellWidth: 1.3,
           componentProps: {
             clearable: true,
-            placeholder: '请选择',
+            placeholder: ph,
             options: [
               { label: '在售', value: 'onsale' },
               { label: '下架', value: 'offsale' }
@@ -130,13 +139,14 @@ export default {
         },
         {
           fieldName: 'brand_id',
-          label: '品牌',
+          label: this.$t('d41d8cd9.4a8f15'),
           component: 'select',
+          cellWidth: 1.3,
           componentProps: {
             clearable: true,
             filterable: true,
             remote: true,
-            placeholder: '请选择品牌',
+            placeholder: this.$t('d41d8cd9.5b6c09'),
             remoteMethod: this.fetchBrands,
             options: this.brandList.map((item) => ({
               label: item.attribute_name,
@@ -146,11 +156,12 @@ export default {
         },
         {
           fieldName: 'category',
-          label: '分类',
+          label: this.$t('d41d8cd9.a52e1c'),
           component: 'cascader',
+          cellWidth: 1.3,
           componentProps: {
             clearable: true,
-            placeholder: '请选择分类',
+            placeholder: ph,
             options: this.categoryList,
             props: {
               value: 'category_id',
@@ -236,7 +247,8 @@ export default {
         audit_status: 'approved',
         is_sku: false,
         country_code: getCurrentCountryCode(),
-        category: Array.isArray(category) ? category[category.length - 1] : category
+        category: Array.isArray(category) ? category[category.length - 1] : category,
+        ...this.queryParams
       }
     },
     afterSearch(response) {
@@ -248,12 +260,7 @@ export default {
       this.$refs.table.refresh(true)
     },
     onReset() {
-      this.searchParams = {
-        keywords: '',
-        approve_status: 'onsale',
-        brand_id: '',
-        category: ''
-      }
+      this.searchParams = defaultSearchParams()
       this.$refs.table.refresh(true)
     },
     syncMultipleSelection(rows = []) {
@@ -317,9 +324,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.sp-goods-picker ::v-deep {
-  .sp-goods-picker__search.sp-form-plus--actions-bottom .sp-form-plus__wrapper {
-    grid-template-columns: repeat(4, minmax(180px, 1fr));
-  }
+.sp-goods-picker ::v-deep .sp-goods-picker__search {
+  margin-bottom: 12px;
 }
 </style>
