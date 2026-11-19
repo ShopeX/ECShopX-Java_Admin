@@ -11,6 +11,23 @@ export const STOCK_MAX = 999999
 export const PRESALE_STOCK_DEFAULT = 100
 export const DEPOSIT_RATIO_OPTIONS = [10, 20, 30, 40, 50]
 
+/** F-210 / ECX-10836：预售与赠品不可同时开启 */
+export const PRESALE_GIFT_CONFLICT_CODE = 'PRESALE_GIFT_CONFLICT'
+
+export function isGiftEnabled(val) {
+  return val === true || val === 1 || val === '1'
+}
+
+export function isPresaleGiftConflict(presaleEnabled, isGift) {
+  return !!presaleEnabled && isGiftEnabled(isGift)
+}
+
+export function isPresaleGiftConflictError(err) {
+  const payload = err?.data ?? err?.response?.data ?? err
+  const code = payload?.status_code ?? payload?.error_code ?? payload?.code
+  return code === PRESALE_GIFT_CONFLICT_CODE
+}
+
 /** 商品列表预售标签（Tailwind）；标签已单独成行，勿加左侧外边距 */
 export const PRESALE_LIST_TAG_CLASS = 'cursor-default'
 

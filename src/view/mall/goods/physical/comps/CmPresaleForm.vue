@@ -84,6 +84,9 @@
         <!-- 未开启 -->
         <div v-if="!value.enabled" class="text-sm leading-relaxed text-[#8390a5]">
           {{ $t('presale.offTip') }}
+          <div v-if="giftEnabled" class="mt-2 text-[#E6A23C]">
+            {{ $t('presale.hintGiftBlocksPresale') }}
+          </div>
         </div>
 
         <!-- 已开启 -->
@@ -371,6 +374,11 @@ export default {
     showSkuStock: {
       type: Boolean,
       default: false
+    },
+    /** 赠品已开启时禁止再开预售（F-210） */
+    giftEnabled: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -554,6 +562,12 @@ export default {
       }
     },
     handleEnabledChange(enabled) {
+      if (enabled && this.giftEnabled) {
+        this.$set(this.value, 'enabled', false)
+        this.$message.error(this.$t('presale.errGiftBlocksPresale'))
+        this.syncPresaleValue()
+        return
+      }
       if (enabled) {
         if (!this.value.presale_type) this.$set(this.value, 'presale_type', 'full')
         if (!this.value.ship_rule) this.$set(this.value, 'ship_rule', 'specified_date')

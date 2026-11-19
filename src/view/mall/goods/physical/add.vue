@@ -55,7 +55,11 @@
     </template>
     <template v-if="isEditor || selectedMainCategory.length > 0">
       <!-- 基础信息 -->
-      <CmBaseForm v-model="baseData" :is-cross="isCross" />
+      <CmBaseForm
+        v-model="baseData"
+        :is-cross="isCross"
+        :presale-enabled="presaleData.enabled"
+      />
 
       <!-- 商品参数 -->
 
@@ -91,6 +95,7 @@
             :disabled="presaleEndStatus === 'ended'"
             :member-level-options="memberLevelOptions"
             :show-sku-stock="skuData.nospec && presaleData.enabled"
+            :gift-enabled="giftSwitchOn"
             hide-section-head
             plain-panel
             @toggle="handlePresaleToggle"
@@ -196,7 +201,10 @@ import {
   STOCK_MIN,
   STOCK_MAX,
   parsePresaleFromItemDetail,
-  applyPresaleSkuStocks
+  applyPresaleSkuStocks,
+  isGiftEnabled,
+  isPresaleGiftConflict,
+  isPresaleGiftConflictError
 } from './presale'
 import { getOrigincountry, getTaxstrategyList } from '../../../../api/crossborder'
 import { getPointRule } from '../../../../api/promotions'
@@ -340,6 +348,9 @@ export default {
     //   const isNotAll = pics_create_qrcode.some(item => !item)
     //   return !isNotAll
     // }
+    giftSwitchOn() {
+      return isGiftEnabled(this.baseData.isGift)
+    }
   },
   watch: {
     selectedMainCategory: {
@@ -875,6 +886,12 @@ export default {
     async handleSave() {
       this.submitLoading = true
 
+      if (isPresaleGiftConflict(this.presaleData.enabled, this.baseData.isGift)) {
+        this.$message.error(this.$t('presale.errGiftConflictSave'))
+        this.submitLoading = false
+        return
+      }
+
       // 预售：前端即时校验（服务端仍会强校验并拒绝保存）
       if (this.presaleData.enabled) {
         const presaleCheck = this.$refs.presaleForm
@@ -1071,6 +1088,9 @@ export default {
             }
           })
         } catch (e) {
+          if (isPresaleGiftConflictError(e)) {
+            this.$message.error(this.$t('presale.errGiftConflictSave'))
+          }
           this.submitLoading = false
         }
       } else {
@@ -1088,6 +1108,9 @@ export default {
             }
           })
         } catch (e) {
+          if (isPresaleGiftConflictError(e)) {
+            this.$message.error(this.$t('presale.errGiftConflictSave'))
+          }
           this.submitLoading = false
         }
       }

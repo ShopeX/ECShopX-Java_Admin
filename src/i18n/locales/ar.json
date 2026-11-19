@@ -24185,5 +24185,10 @@
   "presale.errShipDateMax": "لا يمكن أن يتجاوز وقت الشحن 90 يومًا",
   "presale.errQuota": "أدخل حد شراء بين 1 و9999",
   "presale.errMember": "يرجى اختيار مستوى عضو واحد على الأقل",
-  "presale.errSkuStock": "أدخل مخزون البيع المسبق بين 0 و999999"
+  "presale.errSkuStock": "أدخل مخزون البيع المسبق بين 0 و999999",
+  "presale.errGiftBlocksPresale": "المنتج هدية. أوقف وضع الهدية قبل تفعيل البيع المسبق.",
+  "presale.errPresaleBlocksGift": "منتجات البيع المسبق لا يمكن أن تكون هدايا. أوقف البيع المسبق أولاً.",
+  "presale.errGiftConflictSave": "لا يمكن تفعيل البيع المسبق والهدية معاً. أوقف أحدهما قبل الحفظ.",
+  "presale.hintGiftBlocksPresale": "وضع الهدية مفعّل — أوقفه قبل تفعيل البيع المسبق.",
+  "presale.hintPresaleBlocksGift": "البيع المسبق مفعّل — أوقفه قبل تعيين المنتج كهدية."
 }

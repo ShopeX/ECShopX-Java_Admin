@@ -24263,5 +24263,10 @@
   "presale.errMember": "Select at least one member level",
   "presale.errSkuStock": "Enter presale stock between 0 and 999999",
   "presale.listTagPresale": "Presale",
-  "presale.listTagDeposit": "Deposit presale"
+  "presale.listTagDeposit": "Deposit presale",
+  "presale.errGiftBlocksPresale": "This product is marked as a gift. Turn off gift status before enabling presale.",
+  "presale.errPresaleBlocksGift": "Presale products cannot be gifts. Turn off presale first.",
+  "presale.errGiftConflictSave": "Presale and gift cannot both be enabled. Turn one off before saving.",
+  "presale.hintGiftBlocksPresale": "Gift is on — turn it off before enabling presale.",
+  "presale.hintPresaleBlocksGift": "Presale is on — turn it off before marking as a gift."
 }

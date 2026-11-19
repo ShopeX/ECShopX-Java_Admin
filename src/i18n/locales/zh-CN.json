@@ -24280,5 +24280,10 @@
   "presale.errMember": "请选择允许购买的会员等级",
   "presale.errSkuStock": "请输入 0-999999 的预售库存",
   "presale.listTagPresale": "预售",
-  "presale.listTagDeposit": "定金预售"
+  "presale.listTagDeposit": "定金预售",
+  "presale.errGiftBlocksPresale": "当前商品已开启赠品身份，请先关闭赠品身份后再开启预售",
+  "presale.errPresaleBlocksGift": "预售商品不支持设为赠品，请先关闭预售",
+  "presale.errGiftConflictSave": "预售与赠品不能同时开启，请关闭其中一项后保存",
+  "presale.hintGiftBlocksPresale": "已开启赠品身份，需先关闭赠品后才能开启预售",
+  "presale.hintPresaleBlocksGift": "已开启预售，需先关闭预售后才能设为赠品"
 }

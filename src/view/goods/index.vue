@@ -110,6 +110,7 @@
           :disabled="formReadonly || presaleEndStatus === 'ended'"
           :member-level-options="memberLevelOptions"
           :show-sku-stock="!form.isSpecs && presaleData.enabled"
+          :gift-enabled="giftSwitchOn"
           hide-section-head
           plain-panel
           @toggle="handlePresaleToggle"
@@ -150,7 +151,10 @@ import {
   STOCK_MIN,
   STOCK_MAX,
   parsePresaleFromItemDetail,
-  applyPresaleSkuStocks
+  applyPresaleSkuStocks,
+  isGiftEnabled,
+  isPresaleGiftConflict,
+  isPresaleGiftConflictError
 } from '@/view/mall/goods/physical/presale'
 import VideoPicker from '@/components/sp-picker-plus/VideoPicker.vue'
 import PdfMaterialsUpload from './components/PdfMaterialsUpload.vue'
@@ -611,8 +615,25 @@ export default {
         {
           label: this.$t('de022579.d017cc'),
           key: 'isGift',
-          type: 'switch',
-          tip: this.$t('de022579.66619b')
+          tip: this.$t('de022579.66619b'),
+          component: ({ key }, value) => (
+            <div>
+              <el-switch
+                v-model={value[key]}
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+                onChange={(val) => {
+                  if (isGiftEnabled(val) && this.presaleData.enabled) {
+                    this.$set(this.form, 'isGift', false)
+                    this.$message.error(this.$t('presale.errPresaleBlocksGift'))
+                  }
+                }}
+              />
+              {this.presaleData.enabled ? (
+                <div class="mt-1 text-sm text-[#E6A23C]">{this.$t('presale.hintPresaleBlocksGift')}</div>
+              ) : null}
+            </div>
+          )
         },
         {
           label: this.$t('de022579.392d49'),
@@ -990,6 +1011,9 @@ export default {
     formListAfterPresale() {
       const idx = this.formList.findIndex((item) => item.key === 'pcSeoSection')
       return idx > -1 ? this.formList.slice(idx) : []
+    },
+    giftSwitchOn() {
+      return isGiftEnabled(this.form.isGift)
     }
   },
   created() {
@@ -1648,6 +1672,10 @@ export default {
     },
 
     async onFormSave(action) {
+      if (isPresaleGiftConflict(this.presaleData.enabled, this.form.isGift)) {
+        this.$message.error(this.$t('presale.errGiftConflictSave'))
+        return
+      }
       if (this.presaleData.enabled) {
         const presaleCheck = this.$refs.presaleForm
           ? this.$refs.presaleForm.validate()
@@ -1897,6 +1925,9 @@ export default {
         this.$router.go(-1)
         setTimeout(() => parent?.onActivated?.(resetPage), 100)
       } catch (e) {
+        if (isPresaleGiftConflictError(e)) {
+          this.$message.error(this.$t('presale.errGiftConflictSave'))
+        }
         this.submitLoading = false
         console.log(e)
       }
