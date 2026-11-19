@@ -1855,6 +1855,7 @@ export default {
         }).then(async () => {
           await this.$api.trade.doBusinessReceipt(order_id)
           this.$message.success(this.$t('6648bb92.740ca1'))
+          this.fetchList()
         })
       } else if (key == 'orderSendBack') {
         this.$confirm(this.$t('6648bb92.f1557d'), this.$t('6648bb92.df2e45'), {
@@ -1864,6 +1865,7 @@ export default {
         }).then(async () => {
           await this.$api.trade.confirmBack(order_id)
           this.$message.success(this.$t('6648bb92.2ab3ab'))
+          this.fetchList()
         })
       } else if (key == 'refund') {
         this.$refs['refundRef'].resetForm()
@@ -2135,6 +2137,7 @@ export default {
         this.$message.error(this.$t('6648bb92.47c5ff'))
       }
       this.writeOffDialog = false
+      this.fetchList()
     },
     async refundSubmit() {
       const { order_id, check_cancel, shop_reject_reason } = this.refundForm
@@ -2151,6 +2154,7 @@ export default {
         this.$message.error(this.$t('6648bb92.f74090'))
       }
       this.refundDialog = false
+      this.fetchList()
     },
     async changePriceSubmit() {
       const { items, freightFee, order_id, pointFreightFee } = this.changePriceForm
