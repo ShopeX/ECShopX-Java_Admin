@@ -973,6 +973,7 @@ export default {
         }).then(async () => {
           await this.$api.trade.doBusinessReceipt(order_id)
           this.$message.success(this.$t('273931a4.740ca1'))
+          this.fetchList()
         })
       } else if (key == 'orderSendBack') {
         this.$confirm(this.$t('273931a4.f1557d'), this.$t('273931a4.df2e45'), {
@@ -982,6 +983,7 @@ export default {
         }).then(async () => {
           await this.$api.trade.confirmBack(order_id)
           this.$message.success(this.$t('273931a4.2ab3ab'))
+          this.fetchList()
         })
       } else if (key == 'refund') {
         this.$refs['refundRef'].resetForm()
@@ -1074,6 +1076,7 @@ export default {
         this.$message.error(this.$t('d41d8cd9.u9v0w1'))
       }
       this.writeOffDialog = false
+      this.fetchList()
     },
     async refundSubmit() {
       const { order_id, check_cancel, shop_reject_reason } = this.refundForm
@@ -1090,6 +1093,7 @@ export default {
         this.$message.error(this.$t('d41d8cd9.d8e9f0'))
       }
       this.refundDialog = false
+      this.fetchList()
     },
     exportInvoice() {
       let type = 'normal'

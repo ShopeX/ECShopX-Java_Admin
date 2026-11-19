@@ -278,6 +278,22 @@ export function normalizeRegionsId(raw) {
   return raw.map((item) => toRegionIdValue(item)).filter((v) => v !== '' && v != null)
 }
 
+/** 将 ID 路径映射为级联 options 上的 value（类型与节点一致，避免 el-cascader 不回显） */
+export function alignRegionsIdWithOptions(ids, district) {
+  if (!Array.isArray(ids) || !ids.length || !Array.isArray(district) || !district.length) {
+    return []
+  }
+  const result = []
+  let list = district
+  for (const id of ids) {
+    const node = list.find((item) => item.value == id)
+    if (!node) break
+    result.push(node.value)
+    list = node.children || []
+  }
+  return result
+}
+
 export function getRegionIdByName(region, district) {
   let result = []
   function getRegionValue(_district, index) {

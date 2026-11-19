@@ -209,9 +209,9 @@
       </el-row>
       <el-table v-loading="itemsLoading" :data="itemsList" style="width: 100%" border height="500">
         <el-table-column prop="itemName" :label="$t('cfc108c7.1fd1d5')" />
-        <el-table-column :label="$t('cfc108c7.0f088d')">
+        <el-table-column :label="$t('cfc108c7.0f088d')" width="100" align="center">
           <template slot-scope="scope">
-            <img width="20" :src="wximageurl + scope.row.pics[0]" />
+            <SpImage :src="groupGoodsPic(scope.row)" :width="52" :height="52" />
           </template>
         </el-table-column>
         <el-table-column prop="price" :label="$t('cfc108c7.e29575')" :formatter="priceformatter" />
@@ -345,6 +345,12 @@ export default {
     this.getCurrencyInfo()
   },
   methods: {
+    groupGoodsPic(row) {
+      const pic = row?.pics?.[0]
+      if (!pic) return ''
+      if (/^https?:\/\//i.test(pic)) return pic
+      return `${this.wximageurl}${pic}`
+    },
     submitItemsAction(formName) {
       const that = this
       if (this.specRows.length > 0) {
