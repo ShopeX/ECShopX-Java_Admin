@@ -136,6 +136,20 @@ const routes = [
         component: () => import('@/views/settings/systemConfig/languageSetting.vue')
       },
       {
+        name: `systemConfigMcpSetting`,
+        path: 'system-config/mcp-setting',
+        meta: {
+          aliasName: 'mcpsetting',
+          icon: 'icon-products',
+          title: 'MCP 设置',
+          permissions: [
+            'setting.systemsetting.mcpsetting',
+            'setting.systemsetting.publicsetting'
+          ]
+        },
+        component: () => import('@/views/settings/systemConfig/mcpSetting.vue')
+      },
+      {
         name: `systemConfigMailService`,
         path: 'system-config/mail-service',
         meta: {

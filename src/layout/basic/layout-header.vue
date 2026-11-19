@@ -22,9 +22,45 @@
       <div class="text-[#B3B3B3] text-[13px] mx-2">|</div>
       <!-- <SpIcon class="p-2" button radius name="translate" :size="16" @click="handleSystemInfo" /> -->
 
+      <button type="button" class="enable-mcp-entry" @click="mcpDialogVisible = true">
+        <svg
+          class="enable-mcp-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M6.34533 14.6667C6.0187 13.6015 5.52593 12.8074 4.86703 12.2844C3.87867 11.4999 2.30828 11.9875 1.72819 11.1783C1.14811 10.3691 2.13461 8.88107 2.48078 8.00303C2.82695 7.12503 1.15393 6.81457 1.34925 6.5653C1.47947 6.39913 2.3249 5.9196 3.88557 5.12673C4.329 2.59785 5.96693 1.33341 8.7994 1.33341C13.048 1.33341 14.6667 4.9354 14.6667 7.22637C14.6667 9.51737 12.7067 11.9855 9.9147 12.5176C9.66503 12.8812 10.0251 13.5976 10.9949 14.6667"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            d="M6.4999 4.83337C6.28213 5.67813 6.34693 6.2713 6.6943 6.61287C7.04167 6.95447 7.6337 7.17783 8.4704 7.283C8.28057 8.37257 8.51203 8.88373 9.16473 8.81647C9.81747 8.7492 10.2096 8.478 10.3413 8.0028C11.3614 8.2895 11.9143 8.04957 11.9999 7.283C12.1284 6.13313 11.5083 5.21587 11.2541 5.21587C10.9999 5.21587 10.3413 5.18493 10.3413 4.83337C10.3413 4.48177 9.57197 4.28313 8.87763 4.28313C8.1833 4.28313 8.60117 3.8151 7.64773 4.00003C7.0121 4.1233 6.6295 4.40107 6.4999 4.83337Z"
+            stroke="currentColor"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10.1667 8.50007C9.82777 8.71043 9.3626 9.06017 9.16673 9.3334C8.6771 10.0166 8.27993 10.4325 8.19303 10.8694"
+            stroke="currentColor"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>启用MCP服务</span>
+      </button>
+
+      <div class="text-[#B3B3B3] text-[13px] mx-2">|</div>
+
       <SpLanguage>
         <span class="text-[13px] ml-1">{{ currentLang }}</span>
       </SpLanguage>
+
+      <EnableMcpDialog :visible.sync="mcpDialogVisible" />
 
       <div class="text-[#B3B3B3] text-[13px] mx-2">|</div>
 
@@ -88,16 +124,19 @@ import SYSTEM_CONFIG from '@/config'
 import ChangePassword from './components/change-password.vue'
 import config from '../../../package.json'
 import MenuSearch from './components/menu-search.vue'
+import EnableMcpDialog from './components/enable-mcp-dialog.vue'
 
 export default {
   name: 'LayoutHeader',
   components: {
-    MenuSearch
+    MenuSearch,
+    EnableMcpDialog
   },
   data() {
     return {
       systemInfo: [],
-      currentLang: ''
+      currentLang: '',
+      mcpDialogVisible: false
     }
   },
   computed: {
@@ -215,4 +254,29 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.enable-mcp-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #555;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.enable-mcp-entry:hover {
+  background: #f5f5f5;
+}
+.enable-mcp-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: #555;
+  overflow: visible;
+}
+</style>
