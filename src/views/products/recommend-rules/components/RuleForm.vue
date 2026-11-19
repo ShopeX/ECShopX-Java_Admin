@@ -98,7 +98,8 @@ const ProductRelationField = {
         props: {
           multiple: true,
           idKey: 'goods_id',
-          initialSelected: toPickerInitialSelected(this.data[key])
+          initialSelected: toPickerInitialSelected(this.data[key]),
+          queryParams: { is_presale: 0 }
         }
       })
       if (result) this.update(key, result.map(normalizeItem))
