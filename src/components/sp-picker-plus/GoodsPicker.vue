@@ -60,6 +60,11 @@ export default {
     idKey: {
       type: String,
       default: 'item_id'
+    },
+    /** 固定合并进列表请求的查询参数（如 is_presale: 0） */
+    queryParams: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
@@ -236,7 +241,8 @@ export default {
         audit_status: 'approved',
         is_sku: false,
         country_code: getCurrentCountryCode(),
-        category: Array.isArray(category) ? category[category.length - 1] : category
+        category: Array.isArray(category) ? category[category.length - 1] : category,
+        ...this.queryParams
       }
     },
     afterSearch(response) {
