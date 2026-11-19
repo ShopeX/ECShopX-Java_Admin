@@ -685,12 +685,6 @@ export default {
           type: 'text'
         },
         {
-          label: this.$t('c95ea121.f3a901'),
-          key: 'other_reason',
-          type: 'text',
-          isShow: () => this.isOtherCancelReason(this.refundForm.reason)
-        },
-        {
           label: this.$t('c95ea121.9eb71d'),
           key: 'check_cancel',
           type: 'radio',
@@ -732,7 +726,6 @@ export default {
         refundPrice: '',
         payType: '',
         reason: '',
-        other_reason: '',
         check_cancel: '1',
         shop_reject_reason: ''
       },
@@ -1207,12 +1200,6 @@ export default {
     })
   },
   methods: {
-    /** 取消原因是否为「客户其他原因」(选项值 12) */
-    isOtherCancelReason(reason) {
-      if (reason == 12) return true
-      const otherLabel = this.$t('c95ea121.94490e')
-      return reason === otherLabel || (typeof reason === 'string' && reason.includes('其他'))
-    },
     onSearchFormInput(val) {
       Object.assign(this.params, val)
     },
@@ -1706,8 +1693,7 @@ export default {
           total_fee,
           pay_type,
           pay_channel,
-          cancel_reason,
-          other_reason
+          cancel_reason
         } = await this.$api.trade.getCancelOrderInfo(order_id, { order_type: 'normal' })
         this.refundForm = {
           ...this.refundForm,
@@ -1718,10 +1704,7 @@ export default {
           process: REFUND_PROCESS[progress],
           refundPrice: `${fee_symbol}${total_fee / 100}`,
           payType: pay_channel ? PAY_TYPE[pay_channel] : PAY_TYPE[pay_type],
-          reason: cancel_reason,
-          other_reason: this.isOtherCancelReason(cancel_reason)
-            ? other_reason || this.$t('c95ea121.d81bb2')
-            : ''
+          reason: cancel_reason
         }
       } else if (key == 'waitInvoice') {
         this.$confirm(this.$t('c95ea121.23d4a7'), this.$t('c95ea121.02d981'), {
