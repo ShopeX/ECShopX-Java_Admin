@@ -29,7 +29,12 @@
             :span="6"
           >
             <span class="card-panel__label">{{ item.label }}</span>
-            <span class="card-panel__value">{{ getFiledValue(item.field) }}</span>
+            <span v-if="item.field === 'presaleTypeTxt'" class="card-panel__value">
+              <el-tag v-if="getFiledValue(item.field)" type="warning" size="small">
+                {{ getFiledValue(item.field) }}
+              </el-tag>
+            </span>
+            <span v-else class="card-panel__value">{{ getFiledValue(item.field) }}</span>
           </el-col>
         </el-row>
       </el-card>
@@ -267,6 +272,24 @@
           </el-table>
         </div>
       </el-card>
+      <el-card
+        v-if="presalePaySection && presalePaySection.nodes && presalePaySection.nodes.length"
+        class="el-card--normal"
+      >
+        <div slot="header">{{ $t('presale.orderPaySectionTitle') }}</div>
+        <el-table :data="presalePaySection.nodes" border>
+          <el-table-column :label="$t('presale.orderPayPhaseCol')" prop="phaseText" min-width="100" />
+          <el-table-column :label="$t('presale.orderPayAmountCol')" prop="amountText" min-width="120" />
+          <el-table-column :label="$t('presale.orderPayStatusCol')" prop="payStatusText" min-width="120" />
+        </el-table>
+        <el-row v-if="presalePaySection.shipDateText" class="card-panel">
+          <el-col :span="24" class="card-panel-item">
+            <span class="card-panel__label">{{ $t('presale.orderShipDateLabel') }}</span>
+            <span class="card-panel__value">{{ presalePaySection.shipDateText }}</span>
+          </el-col>
+        </el-row>
+      </el-card>
+
       <el-card
         v-if="orderInfo && orderInfo._order_class != 'excard' && !IS_SUPPLIER()"
         class="el-card--normal"
@@ -628,12 +651,18 @@ import {
   getBasePath
 } from '@/utils'
 import CompReceiveInfo from '../../normalorders/components/comp-receiveInfo'
+import {
+  formatPresalePaySection,
+  presaleProgressLabel,
+  presaleTypeLabel
+} from '@/view/mall/trade/order/presale-display'
 import moment from 'moment'
 
 export default {
   components: { CompReceiveInfo },
   data() {
     return {
+      presalePaySection: null,
       infoList: [
         { label: this.$t('3cdfcea1.43c297'), field: 'create_time', is_show: true },
         { label: this.$t('3cdfcea1.90d17e'), field: 'order_id', is_show: true },
@@ -690,7 +719,9 @@ export default {
           field: 'employee_purchase_activity_id',
           is_show: true
         },
-        { label: this.$t('3cdfcea1.16f2bc'), field: 'distributor_name', is_show: true }
+        { label: this.$t('3cdfcea1.16f2bc'), field: 'distributor_name', is_show: true },
+        { label: this.$t('presale.orderTypeLabel'), field: 'presaleTypeTxt', is_show: false },
+        { label: this.$t('presale.orderNodeLabel'), field: 'presaleNodeTxt', is_show: false }
       ],
       payList: [
         { label: this.$t('3cdfcea1.e850e7'), field: 'tradeId', is_show: true },
@@ -1174,7 +1205,6 @@ export default {
     this.isBindOMS = result
   },
   mounted() {
-    console.log(this.infoList)
     const { orderId, resource, user_id } = this.$route.query
     if (orderId) {
       this.order_id = orderId
@@ -1221,9 +1251,10 @@ export default {
     },
     async getDetail() {
       this.loading = true
-      const { orderInfo, distributor, profit, tradeInfo } = await this.$api.trade.getOrderDetail(
-        this.order_id
-      )
+      const detailRes = await this.$api.trade.getOrderDetail(this.order_id)
+      const { orderInfo, distributor, profit, tradeInfo, presaleDetail: presaleDetailTop } =
+        detailRes || {}
+      const presaleDetailRaw = presaleDetailTop
       const { username, vipgrade, gradeInfo } = await this.$api.member.getMember({
         user_id: orderInfo.user_id
       })
@@ -1316,11 +1347,31 @@ export default {
 
       const feeSymbol = orderInfo.fee_symbol || '¥'
 
+      const $t = (key) => this.$t(key)
+      const presalePaySection = formatPresalePaySection(presaleDetailRaw, feeSymbol, $t)
+      this.presalePaySection = presalePaySection
+      const showPresaleBasic = presaleDetailRaw?.is_presale === true
+      const presaleTypeTxt = presaleTypeLabel(presaleDetailRaw?.presale_type, $t)
+      const presaleNodeTxt = presaleProgressLabel(presaleDetailRaw?.progress?.current, $t)
+      const showPresaleNode = showPresaleBasic && presaleDetailRaw?.presale_type === 'deposit'
+      this.infoList = this.infoList.map((el) => {
+        if (el.field === 'presaleTypeTxt') {
+          return { ...el, is_show: showPresaleBasic }
+        }
+        if (el.field === 'presaleNodeTxt') {
+          return { ...el, is_show: showPresaleNode }
+        }
+        return el
+      })
+
       this.orderInfo = {
         ...orderInfo,
         create_time: create_time ? moment(create_time * 1000).format('YYYY-MM-DD HH:mm:ss') : '',
         order_class: `${fd ? this.$t(fd.title) : this.$t('3cdfcea1.7a83f9')}${crossOrderTxt}`,
         _order_class: orderInfo.order_class,
+        presaleDetail: presaleDetailRaw,
+        presaleTypeTxt,
+        presaleNodeTxt,
         invoice_status:
           OPEN_STATUS_ARR.find((el) => el.value === orderInfo.invoice_status)?.title || '',
         receiptTypeTxt,
