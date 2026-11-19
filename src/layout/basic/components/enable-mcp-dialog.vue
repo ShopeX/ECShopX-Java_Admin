@@ -62,7 +62,6 @@
 
       <div class="footer-actions">
         <a
-          v-if="tutorialUrl"
           class="tutorial-link"
           :href="tutorialUrl"
           target="_blank"
@@ -70,7 +69,6 @@
         >
           查看教程
         </a>
-        <span v-else class="tutorial-link is-disabled">查看教程</span>
         <el-button type="primary" class="copy-btn" @click="copyCommand">复制指令</el-button>
       </div>
     </div>
@@ -80,6 +78,8 @@
 <script>
 import { getMcpSetting } from '@/api/mcp'
 import agentSprite from '@/assets/images/mcp/agent-sprite.png'
+
+const DEFAULT_TUTORIAL_URL = 'https://doc.shopex.cn/ecshopx/docs/readme.html'
 
 /** Figma 19:919：原图 sprite + 百分比定位，避免整行导出二次缩放发糊 */
 const AGENT_ICONS = [
@@ -104,7 +104,7 @@ export default {
   data() {
     return {
       mcpUrl: '',
-      tutorialUrl: '',
+      tutorialUrl: DEFAULT_TUTORIAL_URL,
       loading: false,
       agentSprite,
       agentIcons: AGENT_ICONS
@@ -121,7 +121,7 @@ export default {
     },
     commandText() {
       const url = this.mcpUrl || `${window.location.origin}/api/mcp`
-      return `请帮我连接这个 MCP 服务：${url}。安装完成后，`
+      return `请帮我连接这个 MCP 服务：${url}。安装完成后，通过可用的浏览器打开授权页面，让我完成登录和授权。如果无法自动打开浏览器，请把授权链接发给我。授权成功后，告诉我这个MCP能做什么。`
     }
   },
   watch: {
@@ -139,9 +139,10 @@ export default {
         const res = await getMcpSetting()
         const data = res?.data?.data != null ? res.data.data : res?.data ?? res ?? {}
         this.mcpUrl = data.mcp_url || `${window.location.origin}/api/mcp`
-        this.tutorialUrl = data.tutorial_url || ''
+        this.tutorialUrl = data.tutorial_url || DEFAULT_TUTORIAL_URL
       } catch (e) {
         this.mcpUrl = `${window.location.origin}/api/mcp`
+        this.tutorialUrl = DEFAULT_TUTORIAL_URL
       } finally {
         this.loading = false
       }
@@ -284,10 +285,6 @@ export default {
   font-weight: 500;
   color: #0068ff;
   text-decoration: none;
-}
-.tutorial-link.is-disabled {
-  color: #a3a6a9;
-  cursor: default;
 }
 .copy-btn {
   min-width: 88px;
