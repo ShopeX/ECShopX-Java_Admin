@@ -87,6 +87,21 @@ export default {
     },
     resetForm() {
       this.$refs['form'] && this.$refs['form'].resetForm()
+    },
+    // 校验失败时给出可见提示，避免「点确定没反应」
+    onConfirm() {
+      const formRef = this.$refs['form']
+      if (!formRef || typeof formRef.handleSubmit !== 'function') return
+      const result = formRef.handleSubmit()
+      if (result && typeof result.catch === 'function') {
+        result.catch((errFields) => {
+          const firstField = errFields && Object.keys(errFields)[0]
+          const firstError = firstField && errFields[firstField] && errFields[firstField][0]
+          if (firstError && firstError.message) {
+            this.$message.warning(firstError.message)
+          }
+        })
+      }
     }
   },
   render() {
@@ -131,9 +146,7 @@ export default {
             <el-button
               loading={confirmStatus}
               type='primary'
-              onClick={() => {
-                this.$refs['form'].handleSubmit()
-              }}
+              onClick={this.onConfirm}
             >
               {confirmText}
             </el-button>

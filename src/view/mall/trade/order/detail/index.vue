@@ -1172,6 +1172,13 @@ export default {
   computed: {
     ...mapGetters(['login_type'])
   },
+  watch: {
+    // 快递/自配送切换时同步发货弹窗的选项与必填项，规则与订单列表一致：
+    // 隐藏的配送员、配送状态不能继续作为必填项，否则快递发货会被静默拦截
+    'deliverGoodsForm.delivery_way'(way) {
+      this.syncDeliverGoodsFieldsByWay(way)
+    }
+  },
   async created() {
     const { result } = await this.$api.trade.isBindOMS()
     this.isBindOMS = result
@@ -1768,11 +1775,6 @@ export default {
 
         // 发货方式与配送员回显，规则同订单列表
         this.deliverGoodsForm.delivery_way = receipt_type == 'merchant' ? '2' : '1'
-        this.deliverGoodsFormList[1].options = [
-          { label: 'batch', name: this.$t('c95ea121.afb426') },
-          { label: 'sep', name: this.$t('c95ea121.95d243') }
-        ]
-        this.deliverGoodsFormList[3].options = this.logisticsList
         const isSelfDeliveryAssigned = ['PACKAGED', 'RECEIVEORDER'].includes(self_delivery_status)
         this.deliverGoodsForm.self_delivery_operator_id = isSelfDeliveryAssigned
           ? self_delivery_operator_id
@@ -1814,6 +1816,8 @@ export default {
           this.deliverGoodsFormList[1].disabled = false
           this.deliverGoodsFormList[2].options[7].isShow = false
         }
+        // 配送方式未变化时 watch 不会触发，这里显式同步选项与必填项
+        this.syncDeliverGoodsFieldsByWay(this.deliverGoodsForm.delivery_way)
         this.deliverGoodsDialog = true
       } else if (key == 'salesAfter') {
         const basePath = getBasePath()
@@ -1930,6 +1934,28 @@ export default {
         this.$message.success(this.$t('c95ea121.de3b52'))
       } else {
         this.$message.error(this.$t('c95ea121.2249c1'))
+      }
+    },
+    // 按配送方式同步选项与必填项（delivery_type 由 handleAction 按是否部分发货决定，这里不改）
+    syncDeliverGoodsFieldsByWay(way) {
+      const formList = this.deliverGoodsFormList
+      if (way == '1') {
+        formList[1].options = [
+          { label: 'batch', name: this.$t('c95ea121.afb426') },
+          { label: 'sep', name: this.$t('c95ea121.95d243') }
+        ]
+        formList[3].options = this.logisticsList.filter((item) => item.value != 'SELF_DELIVERY')
+        this.deliverGoodsForm.delivery_corp = ''
+        formList[4].required = true
+        formList[5].required = false
+        formList[8].required = false
+      } else if (way == '2') {
+        formList[1].options = [{ label: 'batch', name: this.$t('c95ea121.afb426') }]
+        formList[3].options = this.logisticsList.filter((item) => item.value == 'SELF_DELIVERY')
+        this.deliverGoodsForm.delivery_corp = 'SELF_DELIVERY'
+        formList[4].required = false
+        formList[5].required = true
+        formList[8].required = true
       }
     },
     async accountManagement(distributor_id) {
