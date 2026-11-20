@@ -414,6 +414,7 @@ import SpPageUpload from '@/components/sp-page-upload'
 import { createSetting } from '@shopex-ui/finder'
 import districtOptions from '@/mixins/districtOptions'
 import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
+import { buildPresaleQuery } from './presale-filter'
 
 export default {
   mixins: [districtOptions],
@@ -534,7 +535,9 @@ export default {
         operator_name: '',
         cat_id: '',
         created_time: [],
-        main_cat_id: null
+        main_cat_id: null,
+        // ECX-11139 是否预售：null 全部 / 1 是 / 0 否
+        is_presale: null
       },
       auditStatusMap: {
         1: this.$t('dc9cefd6.97a81d'),
@@ -1383,6 +1386,21 @@ export default {
             ]
           }
         },
+        // 是否是预售（ECX-11139）
+        {
+          fieldName: 'is_presale',
+          label: this.$t('presale.filterLabel'),
+          component: 'select',
+          cellWidth: 1.3,
+          componentProps: {
+            clearable: true,
+            placeholder: this.$t('d41d8cd9.3e1b0a'),
+            options: [
+              { label: this.$t('presale.filterYes'), value: 1 },
+              { label: this.$t('presale.filterNo'), value: 0 }
+            ]
+          }
+        },
         // 商品产地
         {
           fieldName: 'regions_id',
@@ -1463,6 +1481,8 @@ export default {
           this.searchParams.created_time.length > 0 ? this.searchParams.created_time[1] / 1000 : ''
       }
       delete params.created_time
+      // ECX-11139：选择「全部」时不向接口传 is_presale
+      params = buildPresaleQuery(params)
       if (Array.isArray(params.main_cat_id)) {
         params.main_cat_id = params.main_cat_id.filter(
           (item) => item != null && item != undefined && item != ''

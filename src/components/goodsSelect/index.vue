@@ -144,6 +144,18 @@
             <el-option :value="false" :label="$t('8e248734.c9744f')" />
           </el-select>
         </div>
+        <div class="goods-filter__item">
+          <el-select
+            v-model="params.is_presale"
+            :placeholder="$t('presale.filterLabel')"
+            clearable
+            :disabled="presale ? setSearch : presale"
+            @change="searchByKey"
+          >
+            <el-option :value="1" :label="$t('presale.filterYes')" />
+            <el-option :value="0" :label="$t('presale.filterNo')" />
+          </el-select>
+        </div>
       </div>
     </div>
     <el-table
@@ -299,6 +311,7 @@ import { getShippingTemplatesList } from '@/api/shipping'
 import { getDefaultCurrency } from '@/api/company'
 import { getDistributorItems } from '@/api/marketing'
 import { GOOD_CATEGORY_MAP } from '../../consts'
+import { buildPresaleQuery, pickerPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
 
 export default {
   components: {
@@ -377,6 +390,11 @@ export default {
     gift: {
       type: Boolean,
       default: true
+    },
+    /** ECX-11139：是否允许选择预售商品；false 时筛选固定为「否」（仅非预售商品） */
+    presale: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -401,6 +419,7 @@ export default {
         is_sku: false,
         audit_status: 'approved',
         is_gift: '',
+        is_presale: pickerPresaleQuery(!this.presale),
         supplier_name: '',
         item_holder: '',
         goods_bn: ''
@@ -604,6 +623,8 @@ export default {
         if (this.unwantedGift) {
           delete param.is_gift
         }
+        // ECX-11139：选择「全部」时不向接口传 is_presale
+        param = buildPresaleQuery(param)
         param.brand_id = this.select_branch_value
         const category = [...this.select_category_value]
         param.category = category.pop()

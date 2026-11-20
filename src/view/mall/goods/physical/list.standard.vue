@@ -184,6 +184,12 @@
             <el-option :value="false" :label="$t('b7aea01d.c9744f')" />
           </el-select>
         </SpFilterFormItem>
+        <SpFilterFormItem prop="is_presale" :label="$t('presale.filterLabel') + ':'">
+          <el-select v-model="params.is_presale" clearable :placeholder="$t('b7aea01d.708c9d')">
+            <el-option :value="1" :label="$t('presale.filterYes')" />
+            <el-option :value="0" :label="$t('presale.filterNo')" />
+          </el-select>
+        </SpFilterFormItem>
         <SpFilterFormItem prop="regions_id" :label="$t('b7aea01d.efcb2d')">
           <el-cascader
             v-model="params.regions_id"
@@ -945,6 +951,7 @@ import GoodsSelect from './comps/goodsSelect'
 import skuFinder from './comps/skuFinder'
 import { uploadWdtErpItems } from '@/api/goods'
 import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
+import { buildPresaleQuery } from './presale-filter'
 
 export default {
   components: {
@@ -1057,7 +1064,6 @@ export default {
         delivery_data_type: '',
         tag_id: '',
         tax_rate_code: '',
-        is_gift: undefined,
         type: 0,
         barcode: '',
         distributor_id: 0,
@@ -1069,7 +1075,9 @@ export default {
         supplier_name: '',
         category: '',
         item_holder: '',
-        is_gift: ''
+        is_gift: '',
+        // ECX-11139 是否预售：null 全部 / 1 是 / 0 否
+        is_presale: null
       },
       goodCategoryMap: GOOD_CATEGORY_MAP,
       goodCategory: GOOD_CATEGORY,
@@ -1880,6 +1888,8 @@ export default {
         ...this.params,
         distributor_id: this.shopId
       }
+      // ECX-11139：选择「全部」时不向接口传 is_presale
+      params = buildPresaleQuery(params)
       // const { list, total_count, warning_store } = await this.$api.goods.getItemsList(params)
       const { list, total_count, warning_store } = await this.$api.marketing.getDistributorItems(
         params

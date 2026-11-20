@@ -24222,5 +24222,8 @@
   "presale.errShipDateMax": "発送時間は 90 日を超えられません",
   "presale.errQuota": "1〜9999 の購入制限数を入力してください",
   "presale.errMember": "購入可能な会員等級を選択してください",
-  "presale.errSkuStock": "0〜999999 の予約在庫を入力してください"
+  "presale.errSkuStock": "0〜999999 の予約在庫を入力してください",
+  "presale.filterLabel": "予約販売商品",
+  "presale.filterYes": "はい",
+  "presale.filterNo": "いいえ"
 }

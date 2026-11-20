@@ -24222,5 +24222,8 @@
   "presale.errShipDateMax": "Время отправки не может превышать 90 дней",
   "presale.errQuota": "Введите лимит покупки от 1 до 9999",
   "presale.errMember": "Выберите хотя бы один уровень участника",
-  "presale.errSkuStock": "Введите запас предзаказа от 0 до 999999"
+  "presale.errSkuStock": "Введите запас предзаказа от 0 до 999999",
+  "presale.filterLabel": "Товар предзаказа",
+  "presale.filterYes": "Да",
+  "presale.filterNo": "Нет"
 }

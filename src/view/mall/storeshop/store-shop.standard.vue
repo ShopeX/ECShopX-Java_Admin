@@ -123,6 +123,8 @@ import { createSetting } from '@shopex-ui/finder'
 import { getFileBlob } from '@/api/common'
 import skuFinder from './comps/skuFinder'
 import { mapGetters } from 'vuex'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from '@/view/mall/goods/physical/presale'
+import { buildPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
 export default {
   components: {
     skuFinder
@@ -160,7 +162,9 @@ export default {
         barcode: '',
         supplier_name: '',
         approve_status: '',
-        brand_id: ''
+        brand_id: '',
+        // ECX-11139 是否预售：null 全部 / 1 是 / 0 否
+        is_presale: null
       },
       goodsBranchList: [],
       goodsBranchParams: {
@@ -307,6 +311,20 @@ export default {
               value: item.value
             }))
           }
+        },
+        {
+          fieldName: 'is_presale',
+          label: this.$t('presale.filterLabel'),
+          component: 'select',
+          cellWidth: 1.3,
+          componentProps: {
+            clearable: true,
+            placeholder: this.$t('8c556aa3.708c9d'),
+            options: [
+              { label: this.$t('presale.filterYes'), value: 1 },
+              { label: this.$t('presale.filterNo'), value: 0 }
+            ]
+          }
         }
       ]
     },
@@ -387,6 +405,16 @@ export default {
                   })}
                   <div style='flex: 1; min-width: 0;'>
                     <div style='white-space: normal;'>{title}</div>
+                    {vm.presaleListTagKey(row) ? (
+                      <el-tag
+                        size='mini'
+                        effect='plain'
+                        type='warning'
+                        class={PRESALE_LIST_TAG_CLASS}
+                      >
+                        {vm.$t(vm.presaleListTagKey(row))}
+                      </el-tag>
+                    ) : null}
                     {row.goods_bn ? (
                       <div style='color: #666;'>
                         {`${vm.$t('d41d8cd9.b1f6ae')}${row.goods_bn}`}
@@ -574,6 +602,7 @@ export default {
     this.getGoodsBranchList()
   },
   methods: {
+    presaleListTagKey,
     onSearch() {
       this.$refs.finder.refresh(true)
     },
@@ -614,7 +643,8 @@ export default {
         is_can_sale: this.activeTab == 'second' ? true : this.activeTab == 'third' ? false : '_all'
       }
       delete params.is_sku
-      return params
+      // ECX-11139：选择「全部」时不向接口传 is_presale
+      return buildPresaleQuery(params)
     },
     afterSearch({ data }) {
       data.data.list.forEach((item) => {
