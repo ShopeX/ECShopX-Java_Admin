@@ -634,6 +634,7 @@
 import { mapGetters } from 'vuex'
 import {
   ORDER_TYPE,
+  ORDER_CATEGORY,
   DISTRIBUTION_TYPE,
   PROFIT_TYPE,
   PAY_TYPE,
@@ -643,9 +644,11 @@ import {
 } from '@/consts'
 import {
   VERSION_STANDARD,
-  VERSION_PLATFORM,
   VERSION_IN_PURCHASE,
   IS_SUPPLIER,
+  isOfflineOrder,
+  appendOfflineOrderMark,
+  VERSION_PLATFORM,
   IS_ADMIN,
   IS_DISTRIBUTOR,
   getBasePath
@@ -1200,6 +1203,13 @@ export default {
   computed: {
     ...mapGetters(['login_type'])
   },
+  watch: {
+    // 快递/自配送切换时同步发货弹窗的选项与必填项，规则与订单列表一致：
+    // 隐藏的配送员、配送状态不能继续作为必填项，否则快递发货会被静默拦截
+    'deliverGoodsForm.delivery_way'(way) {
+      this.syncDeliverGoodsFieldsByWay(way)
+    }
+  },
   async created() {
     const { result } = await this.$api.trade.isBindOMS()
     this.isBindOMS = result
@@ -1248,6 +1258,63 @@ export default {
       const i18nFields = ['payTypeTxt', 'tradeStateTxt', 'invoice_status', 'profit_type']
       if (i18nFields.includes(key) && v) return this.$t(v)
       return v
+    },
+    /** 展示「名称 (ID)」，对齐 Figma 销售门店/导购 */
+    formatNameWithId(name, id) {
+      const hasName = name !== null && name !== undefined && name !== ''
+      const hasId = id !== null && id !== undefined && id !== '' && id !== 0 && id !== '0'
+      if (hasName && hasId) return `${name} (${id})`
+      if (hasName) return String(name)
+      if (hasId) return String(id)
+      return ''
+    },
+    /**
+     * 销售门店：
+     * - 导购订单：导购所属门店
+     * - POS 线下单：订单门店信息
+     * - 其他：沿用导购门店信息（有则展示）
+     */
+    resolveSalesShopLabel(orderInfo, distributor = {}) {
+      const guideShop = orderInfo?.sale_salesman_distributor_info
+      const hasGuideShop = !!(guideShop && (guideShop.name || guideShop.distributor_id || guideShop.shop_id))
+      const isGuideOrder = !!(
+        orderInfo?.order_source === 'salesperson' ||
+        orderInfo?.salesman_id ||
+        orderInfo?.salespersonInfo
+      )
+
+      if (isGuideOrder && hasGuideShop) {
+        return this.formatNameWithId(
+          guideShop.name,
+          guideShop.distributor_id ?? guideShop.shop_id ?? orderInfo.sale_salesman_distributor_id
+        )
+      }
+
+      if (isOfflineOrder(orderInfo)) {
+        return this.formatNameWithId(
+          distributor.name || distributor.store_name || orderInfo.distributor_name,
+          orderInfo.distributor_id || distributor.distributor_id || distributor.shop_id
+        )
+      }
+
+      if (hasGuideShop) {
+        return this.formatNameWithId(
+          guideShop.name,
+          guideShop.distributor_id ?? guideShop.shop_id ?? orderInfo.sale_salesman_distributor_id
+        )
+      }
+
+      return guideShop?.name || ''
+    },
+    /**
+     * 销售导购：POS/导购订单展示导购姓名(ID)
+     */
+    resolveSalesGuideLabel(orderInfo = {}) {
+      const sp = orderInfo.salespersonInfo || {}
+      const name = sp.salesman_name || sp.name || orderInfo.salesman_name
+      const id =
+        sp.salesperson_id || sp.salesman_id || orderInfo.salesman_id || sp.work_userid
+      return this.formatNameWithId(name, id)
     },
     async getDetail() {
       this.loading = true
@@ -1326,6 +1393,20 @@ export default {
         crossOrderTxt = this.$t('3cdfcea1.d89979')
       }
 
+      // 默认展示订单种类；POS 线下单展示归属 +「（线下）」
+      let orderClassTxt = `${fd ? this.$t(fd.title) : this.$t('3cdfcea1.7a83f9')}${crossOrderTxt}`
+      if (isOfflineOrder(orderInfo)) {
+        let holderLabel = ''
+        if (orderInfo.order_holder === 'supplier') {
+          holderLabel = this.$t('b64cb62b.185202')
+        } else {
+          holderLabel =
+            ORDER_CATEGORY.find((item) => item.value == orderInfo.order_holder)?.title ||
+            this.$t('b64cb62b.aae16d')
+        }
+        orderClassTxt = appendOfflineOrderMark(holderLabel, orderInfo)
+      }
+
       const fdReceiptType = DISTRIBUTION_TYPE.find((k) => k.value == receipt_type)
       let receiptTypeTxt = this.$t('3cdfcea1.249bfe')
       if (fdReceiptType) {
@@ -1367,7 +1448,7 @@ export default {
       this.orderInfo = {
         ...orderInfo,
         create_time: create_time ? moment(create_time * 1000).format('YYYY-MM-DD HH:mm:ss') : '',
-        order_class: `${fd ? this.$t(fd.title) : this.$t('3cdfcea1.7a83f9')}${crossOrderTxt}`,
+        order_class: orderClassTxt,
         _order_class: orderInfo.order_class,
         presaleDetail: presaleDetailRaw,
         presaleTypeTxt,
@@ -1545,8 +1626,9 @@ export default {
           ? moment(prescription_data.audit_time * 1000).format('YYYY-MM-DD HH:mm:ss')
           : '',
         dst_file_path: prescription_data.dst_file_path,
-        sale_salesman_distributor_id: orderInfo?.sale_salesman_distributor_info?.name,
-        salesman_mobile: orderInfo?.salespersonInfo?.work_userid
+        // Figma：销售门店 / 销售导购（POS 填充门店；导购单用导购所属门店与导购信息）
+        sale_salesman_distributor_id: this.resolveSalesShopLabel(orderInfo, distributor),
+        salesman_mobile: this.resolveSalesGuideLabel(orderInfo)
       }
 
       this.deliveryLog = this.orderInfo?.app_info?.delivery_log
@@ -1744,11 +1826,6 @@ export default {
 
         // 发货方式与配送员回显，规则同订单列表
         this.deliverGoodsForm.delivery_way = receipt_type == 'merchant' ? '2' : '1'
-        this.deliverGoodsFormList[1].options = [
-          { label: 'batch', name: this.$t('c95ea121.afb426') },
-          { label: 'sep', name: this.$t('c95ea121.95d243') }
-        ]
-        this.deliverGoodsFormList[3].options = this.logisticsList
         const isSelfDeliveryAssigned = ['PACKAGED', 'RECEIVEORDER'].includes(self_delivery_status)
         this.deliverGoodsForm.self_delivery_operator_id = isSelfDeliveryAssigned
           ? self_delivery_operator_id
@@ -1790,6 +1867,8 @@ export default {
           this.deliverGoodsFormList[1].disabled = false
           this.deliverGoodsFormList[2].options[7].isShow = false
         }
+        // 配送方式未变化时 watch 不会触发，这里显式同步选项与必填项
+        this.syncDeliverGoodsFieldsByWay(this.deliverGoodsForm.delivery_way)
         this.deliverGoodsDialog = true
       } else if (key == 'salesAfter') {
         const basePath = getBasePath()
@@ -1906,6 +1985,28 @@ export default {
         this.$message.success(this.$t('c95ea121.de3b52'))
       } else {
         this.$message.error(this.$t('c95ea121.2249c1'))
+      }
+    },
+    // 按配送方式同步选项与必填项（delivery_type 由 handleAction 按是否部分发货决定，这里不改）
+    syncDeliverGoodsFieldsByWay(way) {
+      const formList = this.deliverGoodsFormList
+      if (way == '1') {
+        formList[1].options = [
+          { label: 'batch', name: this.$t('c95ea121.afb426') },
+          { label: 'sep', name: this.$t('c95ea121.95d243') }
+        ]
+        formList[3].options = this.logisticsList.filter((item) => item.value != 'SELF_DELIVERY')
+        this.deliverGoodsForm.delivery_corp = ''
+        formList[4].required = true
+        formList[5].required = false
+        formList[8].required = false
+      } else if (way == '2') {
+        formList[1].options = [{ label: 'batch', name: this.$t('c95ea121.afb426') }]
+        formList[3].options = this.logisticsList.filter((item) => item.value == 'SELF_DELIVERY')
+        this.deliverGoodsForm.delivery_corp = 'SELF_DELIVERY'
+        formList[4].required = false
+        formList[5].required = true
+        formList[8].required = true
       }
     },
     async accountManagement(distributor_id) {

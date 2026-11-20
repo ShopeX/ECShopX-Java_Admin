@@ -253,6 +253,35 @@ const routes = [
         ]
       },
       {
+        // ECX-11127：POS 订单列表（复用自营订单列表页，接口参数 is_online_order=0 区分）
+        name: 'posOrderList',
+        path: 'pos/orders',
+        meta: {
+          aliasName: 'pos_orders',
+          icon: 'pay-circle',
+          title: i18n.t('c15892aa.07166e'),
+          permissions: ['applications.pos.pos_orders']
+        },
+        component: () => import('@/view/mall/marketing/distributionOrders'),
+        children: [
+          {
+            path: 'detail/:itemId?',
+            component: () => import('@/view/mall/trade/order/detail'),
+            meta: {
+              footerFixed: true
+            }
+          },
+          {
+            path: 'process/:itemId?',
+            component: () => import('@/view/mall/trade/order/process')
+          },
+          {
+            path: 'after-sale/:id?',
+            component: () => import('@/view/mall/trade/order/afterSale')
+          }
+        ]
+      },
+      {
         name: 'guideAssistantWeChatSettings',
         path: 'guide-assistant/wechat-settings',
         meta: {

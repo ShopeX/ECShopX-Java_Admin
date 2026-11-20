@@ -27,7 +27,7 @@
         :show-selection="false"
         :show-process="false"
         detail-label="2345face.f26225"
-        :detail-resource="isSelfOrderList ? $route.path : '/mall/trade/normalorders'"
+        :detail-resource="detailResource"
         :get-distribution-type="getDistributionType"
         :get-order-category-name="getOrderCategoryName"
         @action="handleAction"
@@ -144,6 +144,15 @@ export default {
     isSelfOrderList() {
       return this.$route.meta?.aliasName === 'tradenormalshoporders'
     },
+    /** POS 应用下订单列表：与自营列表同页，靠接口参数区分 */
+    isPosOrderList() {
+      return this.$route.meta?.aliasName === 'pos_orders'
+    },
+    detailResource() {
+      return this.isSelfOrderList || this.isPosOrderList
+        ? this.$route.path
+        : '/mall/trade/normalorders'
+    },
     searchFormItems() {
       return [
         {
@@ -172,9 +181,10 @@ export default {
           componentProps: {
             clearable: true,
             placeholder: this.$t('2345face.249ee7'),
-            options: this.isSelfOrderList
-              ? LOCAL_ORDER_TYPE.filter((item) => item.value !== 'employee_purchase')
-              : LOCAL_ORDER_TYPE
+            options:
+              this.isSelfOrderList || this.isPosOrderList
+                ? LOCAL_ORDER_TYPE.filter((item) => item.value !== 'employee_purchase')
+                : LOCAL_ORDER_TYPE
           }
         },
         {
@@ -200,11 +210,16 @@ export default {
         order_type: 'normal'
       }
 
-      if (this.isSelfOrderList) {
-        // 自营订单：仅线上店铺订单，对齐旧 shopList 筛选
+      if (this.isPosOrderList) {
+        // POS 订单：与自营列表同 UI，固定查线下/收银单 is_online_order=0
+        _params.order_class_exclude = 'drug,pointsmall,employee_purchase'
+        _params.is_online_order = 0
+      } else if (this.isSelfOrderList) {
+        // 自营订单：仅线上店铺订单，固定 is_online_order=1
         _params.order_class_exclude = 'drug,pointsmall,employee_purchase'
         _params.order_holder = 'self,self_supplier'
         _params.distributor_id = 0
+        _params.is_online_order = 1
       } else {
         _params.order_class_exclude = 'community'
         _params.is_distribution = 1

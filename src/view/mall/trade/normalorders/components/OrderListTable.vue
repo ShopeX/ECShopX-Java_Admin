@@ -143,7 +143,8 @@
               <span class="buyer-label">{{ $t('b64cb62b.f7f68c') }}</span>
               <span class="buyer-name">{{ getBuyerName(row) }}</span>
             </div>
-            <div class="buyer-receiver">
+            <!-- POS 线下单无收货人信息 -->
+            <div v-if="!isOfflineOrder(row)" class="buyer-receiver">
               <span class="buyer-label">{{ $t('b64cb62b.5721ab') }}</span>
               <span class="buyer-receiver__value">
                 {{ row.receiver_name || '-' }}
@@ -154,6 +155,7 @@
         </div>
 
         <div class="col col--delivery">
+          <!-- POS 线下单无配送方式 -->
           <span class="delivery-text">{{ getDeliveryLabel(row) }}</span>
         </div>
 
@@ -184,6 +186,7 @@
 <script>
 import { PAY_TYPE } from '@/consts'
 import { presaleOrderStatusText, presaleTypeMsg } from '@/view/mall/trade/order/presale-display'
+import { appendOfflineOrderMark, isOfflineOrder } from '@/utils'
 
 const HEADER_ACTION_KEYS = ['remark']
 const PRIMARY_ACTION_KEYS = [
@@ -195,6 +198,8 @@ const PRIMARY_ACTION_KEYS = [
 ]
 // 发货、自提核销固定靠前
 const FRONT_ACTION_KEYS = ['deliverGoods', 'writeOff']
+// POS 线下订单售后仅能在 POS 端申请，后台列表隐藏「申请售后」
+const OFFLINE_HIDDEN_ACTION_KEYS = ['salesAfter']
 
 export default {
   name: 'OrderListTable',
@@ -299,18 +304,24 @@ export default {
       }
       return []
     },
+    isOfflineOrder,
     getDeliveryLabel(row) {
+      // POS 线下单无配送方式 → 展示 --
+      if (isOfflineOrder(row)) return '--'
       return this.getDistributionType(row) || '-'
     },
     getBuyerName(row) {
       return row.username || row.nickname || row.member_uname || '-'
     },
     getOrderHolderLabel(row) {
+      let label = ''
       if (row.order_holder === 'supplier') {
-        return this.$t('b64cb62b.185202')
+        label = this.$t('b64cb62b.185202')
+      } else {
+        const category = this.getOrderCategoryName(row.order_holder)
+        label = category || this.$t('b64cb62b.aae16d')
       }
-      const category = this.getOrderCategoryName(row.order_holder)
-      return category || this.$t('b64cb62b.aae16d')
+      return appendOfflineOrderMark(label, row)
     },
     getItemShipLabel(item) {
       if (item.delivery_status === 'PENDING' && item.delivery_item_num > 0 && item.delivery_item_num < item.num) { // 现在子订单没有部分发货的状态 只能通过delivery_item_num判断
@@ -325,7 +336,12 @@ export default {
       return (row.actionBtns || []).some((btn) => btn.key === key)
     },
     visibleActions(row) {
-      const list = (row.actionBtns || []).filter((btn) => !HEADER_ACTION_KEYS.includes(btn.key))
+      const list = (row.actionBtns || []).filter((btn) => {
+        if (HEADER_ACTION_KEYS.includes(btn.key)) return false
+        // POS 线下订单申请售后仅能在 POS 端申请
+        if (isOfflineOrder(row) && OFFLINE_HIDDEN_ACTION_KEYS.includes(btn.key)) return false
+        return true
+      })
       const front = FRONT_ACTION_KEYS.map((key) => list.find((btn) => btn.key === key)).filter(
         Boolean
       )

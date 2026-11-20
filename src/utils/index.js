@@ -396,6 +396,20 @@ export function getSourceFromNameByValue(list, value) {
   return sourceFromName
 }
 
+/**
+ * POS/线下收银订单识别（ECX-11127）
+ * 仅认对接字段 is_online_order：0 线下收银，1 线上；与 source_from=dianwu（店务渠道）无关
+ */
+export function isOfflineOrder(order = {}) {
+  return order?.is_online_order === 0 || order?.is_online_order === '0'
+}
+
+/** POS 线下订单：在归属文案后追加「（线下）」 */
+export function appendOfflineOrderMark(label, order) {
+  if (!label || !isOfflineOrder(order)) return label || ''
+  return `${label}（${i18n.t('eac538c8.75ab31')}）`
+}
+
 // 递归处理字段
 export const transformTree = (tree, obj = {}) => {
   if (!tree || tree.length === 0) {
