@@ -43,9 +43,10 @@ export function normalizeProductTabBlockSettings(settings = {}) {
   nextSettings.product_ids = Array.isArray(nextSettings.product_ids)
     ? nextSettings.product_ids.filter(Boolean)
     : []
+  const productIdSet = new Set(nextSettings.product_ids.map((id) => String(id)))
   nextSettings.product_snapshots = Array.isArray(nextSettings.product_snapshots)
     ? nextSettings.product_snapshots.filter((product) =>
-        nextSettings.product_ids.includes(product?.item_id)
+        productIdSet.has(String(product?.item_id))
       )
     : []
   nextSettings.limit = Number.isFinite(Number(nextSettings.limit))
