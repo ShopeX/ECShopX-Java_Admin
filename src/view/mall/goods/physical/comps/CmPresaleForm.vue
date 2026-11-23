@@ -304,17 +304,6 @@
             </div>
           </el-form-item>
         </el-form>
-
-        <!-- 底部说明（放在 el-form 外，避免与表单项叠层抢点击） -->
-        <template v-if="value.enabled">
-          <div class="mt-3 text-sm leading-relaxed text-[#909399]">{{ $t('presale.footerTip1') }}</div>
-          <div class="mt-2 text-sm leading-relaxed text-[#909399]">
-            {{ $t('presale.footerTip2') }}
-            <span class="cursor-default select-none text-[#7047ff] active:opacity-75">
-              {{ $t('presale.footerLink') }}
-            </span>
-          </div>
-        </template>
       </div>
     </div>
   </div>
