@@ -24189,6 +24189,7 @@
   "presale.footerLink": "設定最長預約天數",
   "presale.skuStock": "預售庫存",
   "presale.skuStockPlaceholder": "0-999999",
+  "presale.skuStockHint": "下單扣庫存；未支付取消、付款後取消、售後，訂單退款完成庫存返還",
   "presale.errMode": "請選擇預售方式",
   "presale.errFullTime": "請選擇全款支付時間",
   "presale.errTimeOrder": "時間關係不正確，請檢查開始時間與結束時間",

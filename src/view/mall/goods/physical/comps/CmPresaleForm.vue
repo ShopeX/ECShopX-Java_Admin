@@ -288,17 +288,20 @@
           </el-form-item>
 
           <el-form-item v-if="showSkuStock" :label="$t('presale.skuStock')" required>
-            <el-input
-              :value="value.presale_stock"
-              type="number"
-              step="1"
-              min="0"
-              max="999999"
-              class="presale-sku-stock-input !w-[120px]"
-              style="width: 150px"
-              :placeholder="$t('presale.skuStockPlaceholder')"
-              @input="onPresaleStockInput"
-            />
+            <div class="flex flex-wrap items-center gap-2">
+              <el-input
+                :value="value.presale_stock"
+                type="number"
+                step="1"
+                min="0"
+                max="999999"
+                class="presale-sku-stock-input shrink-0 !w-[120px]"
+                style="width: 150px"
+                :placeholder="$t('presale.skuStockPlaceholder')"
+                @input="onPresaleStockInput"
+              />
+              <span class="text-sm leading-relaxed text-[#909399]">{{ $t('presale.skuStockHint') }}</span>
+            </div>
           </el-form-item>
         </el-form>
 

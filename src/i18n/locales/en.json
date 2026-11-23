@@ -24248,6 +24248,7 @@
   "presale.footerLink": "Set maximum appointment days",
   "presale.skuStock": "Presale stock",
   "presale.skuStockPlaceholder": "0-999999",
+  "presale.skuStockHint": "Stock is deducted when an order is placed. It is restored when an unpaid order is cancelled, a paid order is cancelled, after-sales is processed, or the refund is completed.",
   "presale.errMode": "Please select a presale type",
   "presale.errFullTime": "Please select the full payment window",
   "presale.errTimeOrder": "Invalid time range, please check start and end time",

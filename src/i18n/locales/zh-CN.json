@@ -24265,6 +24265,7 @@
   "presale.footerLink": "设置最长预约天数",
   "presale.skuStock": "预售库存",
   "presale.skuStockPlaceholder": "0-999999",
+  "presale.skuStockHint": "下单扣库存；未支付取消、付款后取消、售后，订单退款完成库存返还",
   "presale.errMode": "请选择预售方式",
   "presale.errFullTime": "请选择全款支付时间",
   "presale.errTimeOrder": "时间关系不正确，请检查开始时间与结束时间",
