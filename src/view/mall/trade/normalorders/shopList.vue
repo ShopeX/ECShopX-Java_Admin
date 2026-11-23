@@ -233,6 +233,7 @@
                 <span v-if="scope.row.order_class == 'normal'">{{ $t('8906cb64.e7978e') }}</span>
                 <span v-if="scope.row.order_class == 'groups'">{{ $t('8906cb64.9b251e') }}</span>
                 <span v-if="scope.row.order_class == 'seckill'">{{ $t('8906cb64.ee8bc9') }}</span>
+                <span v-if="scope.row.order_class == 'presale'">{{ $t('presale.orderClassLabel') }}</span>
                 <span v-if="scope.row.order_class == 'community'">{{ $t('8906cb64.1ad244') }}</span>
               </template>
             </el-table-column>
@@ -906,6 +907,7 @@ export default {
         { name: this.$t('8906cb64.dbb4d8'), value: '' },
         { name: this.$t('8906cb64.9b251e'), value: 'groups' },
         { name: this.$t('8906cb64.ee8bc9'), value: 'seckill' },
+        { name: this.$t('presale.orderClassLabel'), value: 'presale' },
         { name: this.$t('8906cb64.1ad244'), value: 'community' },
         { name: this.$t('8906cb64.7762db'), value: 'shopguide' }
       ],

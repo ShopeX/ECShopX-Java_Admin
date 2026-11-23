@@ -24225,6 +24225,7 @@
   "presale.errMember": "購入可能な会員等級を選択してください",
   "presale.errSkuStock": "0〜999999 の予約在庫を入力してください",
   "presale.filterLabel": "予約販売商品",
+  "presale.orderClassLabel": "予約販売注文",
   "presale.filterYes": "はい",
   "presale.filterNo": "いいえ"
 }

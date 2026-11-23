@@ -24281,6 +24281,7 @@
   "presale.errMember": "请选择允许购买的会员等级",
   "presale.errSkuStock": "请输入 0-999999 的预售库存",
   "presale.filterLabel": "预售商品",
+  "presale.orderClassLabel": "预售订单",
   "presale.filterYes": "是",
   "presale.filterNo": "否",
   "presale.listTagPresale": "预售",
