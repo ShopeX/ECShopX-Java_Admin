@@ -368,7 +368,8 @@ export default {
     },
     limitCount: {
       type: Number,
-      default: 100
+      // 0 或负数表示不限制；显式传入正整数时仍按上限拦截
+      default: 0
     },
     setSearch: {
       type: Boolean,
@@ -586,7 +587,7 @@ export default {
       this.$emit('closeStoreDialog')
     },
     saveStoreAction() {
-      if (this.selectRows.length > this.limitCount) {
+      if (this.limitCount > 0 && this.selectRows.length > this.limitCount) {
         this.$message.error(
           this.$t('8e248734.111738') + this.limitCount + this.$t('8e248734.199f06')
         )
