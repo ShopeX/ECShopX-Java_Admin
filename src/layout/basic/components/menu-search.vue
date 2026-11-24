@@ -6,12 +6,12 @@
 <template>
   <div>
     <div
-      class="flex items-center gap-2 px-3 py-1 cursor-pointer bg-gray-100 hover:bg-gray-50 rounded-xl border border-gray-200 hover:border-gray-300 transition-all duration-200"
+      class="flex items-center gap-2 min-w-[180px] px-3 py-1 cursor-pointer bg-gray-100 hover:bg-gray-50 rounded-xl border border-gray-200 hover:border-gray-300 transition-all duration-200"
       @click="openSearchDialog"
     >
       <Search theme="outline" :size="14" fill="#333" />
-      <span class="text-gray-600">{{ $t('37d406b5.e5f71f') }}</span>
-      <span class="px-2 py-1 bg-white rounded-l-md rounded-r-xl text-gray-700 font-medium">
+      <span class="text-gray-600 whitespace-nowrap">{{ $t('37d406b5.e5f71f') }}</span>
+      <span class="ml-auto shrink-0 px-2 py-1 bg-white rounded-l-md rounded-r-xl text-gray-700 font-medium">
         <span v-if="isMac">⌘K</span>
         <span v-else>Ctrl+K</span>
       </span>
