@@ -57,6 +57,7 @@
               style="width: 100px"
             />
             {{ $t('f7e8bd69.49f897') }}
+            <span class="settlement-limit-hint">{{ $t('f7e8bd69.3f8a2c') }}</span>
           </el-form-item>
           <el-form-item :label="$t('f7e8bd69.a5da9e')">
             <div class="line">
@@ -717,6 +718,12 @@ export default {
 .pagination {
   margin-top: 30px;
   text-align: center;
+}
+.settlement-limit-hint {
+  margin-left: 12px;
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.5;
 }
 .frm-tips {
   background: #f4f4f5;
