@@ -115,27 +115,6 @@ const routes = [
         ]
       },
       {
-        name: 'shippingTemplates',
-        path: 'shipping-templates',
-        component: () => import('@/view/mall/trade/shipping/templates'),
-        meta: {
-          aliasName: 'shippingtemplates',
-          icon: 'icon-shipping',
-          title: '8bb379e9.416fd4',
-          permissions: ['order.shippingtemplates']
-        },
-        children: [
-          {
-            path: 'editor/:templatesId?',
-            component: () => import('@/view/mall/trade/shipping/add'),
-            meta: {
-              title: '8bb379e9.ccbd27',
-              hidden: true
-            }
-          }
-        ]
-      },
-      {
         name: 'logistics',
         path: 'logistics',
         component: () => import('@/views/settings/deliverySettings/logistics/index'),
