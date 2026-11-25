@@ -148,6 +148,40 @@ const routes = [
         ]
       }
     ]
+  },
+  {
+    component: BasicLayout,
+    meta: {
+      aliasName: 'entity',
+      icon: 'commodity',
+      keepAlive: true,
+      title: '5051a3c8.9897d8'
+    },
+    name: 'shopadminEntity',
+    path: '/shopadmin/entity',
+    children: [
+      {
+        name: 'shippingTemplates',
+        path: 'shippingtemplates',
+        component: () => import('@/view/mall/trade/shipping/templates'),
+        meta: {
+          aliasName: 'shippingtemplates',
+          icon: 'icon-shipping',
+          title: '8bb379e9.416fd4',
+          permissions: ['entity.shippingtemplates']
+        },
+        children: [
+          {
+            path: 'editor/:templatesId?',
+            component: () => import('@/view/mall/trade/shipping/add'),
+            meta: {
+              title: '8bb379e9.ccbd27',
+              hidden: true
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
 
