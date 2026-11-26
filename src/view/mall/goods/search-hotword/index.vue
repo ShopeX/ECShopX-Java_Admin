@@ -17,7 +17,9 @@
     />
 
     <div class="action-container mb-3">
-      <el-button type="primary" icon="el-icon-plus" @click="openDialog()">添加热词</el-button>
+      <el-button type="primary" icon="el-icon-plus" @click="openDialog()">
+        {{ $t(K.addHotword) }}
+      </el-button>
     </div>
 
     <SpTable
@@ -36,8 +38,8 @@
       :value="{ title: dialogTitle }"
       :close-on-click-modal="false"
       width="600px"
-      :button-cancel="{ text: '取消' }"
-      :button-confirm="{ text: '保存' }"
+      :button-cancel="{ text: $t('d6ce3fc7.625fb2') }"
+      :button-confirm="{ text: $t(K.save) }"
       @close="closeDialog"
       @confirm="onDialogConfirm"
     >
@@ -49,31 +51,31 @@
           :rules="rules"
           label-width="100px"
         >
-          <el-form-item label="热词文案" prop="content">
+          <el-form-item :label="$t(K.hotwordContent)" prop="content">
             <el-input
               v-model="form.content"
               class="field-control"
-              placeholder="请输入热词，不超过 100 字"
+              :placeholder="$t(K.contentPlaceholder)"
               maxlength="100"
               show-word-limit
             />
           </el-form-item>
 
-          <el-form-item label="展示形态" prop="type">
+          <el-form-item :label="$t(K.displayType)" prop="type">
             <el-radio-group v-model="form.type">
-              <el-radio label="text">文案</el-radio>
-              <el-radio label="image">图片</el-radio>
+              <el-radio label="text">{{ $t(K.typeText) }}</el-radio>
+              <el-radio label="image">{{ $t(K.typeImage) }}</el-radio>
             </el-radio-group>
           </el-form-item>
 
           <template v-if="form.type === 'text'">
-            <el-form-item label="文案颜色" prop="text_color" class="color-form-item">
+            <el-form-item :label="$t(K.textColor)" prop="text_color" class="color-form-item">
               <el-color-picker v-model="form.text_color" size="small" />
             </el-form-item>
-            <el-form-item label="背景颜色" prop="background_color" class="color-form-item">
+            <el-form-item :label="$t(K.bgColor)" prop="background_color" class="color-form-item">
               <el-color-picker v-model="form.background_color" size="small" />
             </el-form-item>
-            <el-form-item label="图标">
+            <el-form-item :label="$t(K.icon)">
               <div class="upload-row">
                 <el-image
                   v-if="form.icon_url"
@@ -87,15 +89,17 @@
                   accept=".gif,.png,.jpg,.jpeg"
                   :http-request="(opt) => onUpload(opt, 'icon_url')"
                 >
-                  <el-button size="small" type="primary" plain>上传图标</el-button>
+                  <el-button size="small" type="primary" plain>{{ $t(K.uploadIcon) }}</el-button>
                 </el-upload>
-                <el-button v-if="form.icon_url" type="text" @click="form.icon_url = ''">清除</el-button>
+                <el-button v-if="form.icon_url" type="text" @click="form.icon_url = ''">
+                  {{ $t(K.clear) }}
+                </el-button>
               </div>
-              <p class="field-tip">可选；需 gif/png/jpg，小于 5MB</p>
+              <p class="field-tip">{{ $t(K.iconTip) }}</p>
             </el-form-item>
           </template>
 
-          <el-form-item v-else label="热词图片" prop="image_url">
+          <el-form-item v-else :label="$t(K.hotwordImage)" prop="image_url">
             <div class="upload-row">
               <el-image
                 v-if="form.image_url"
@@ -109,44 +113,44 @@
                 accept=".gif,.png,.jpg,.jpeg"
                 :http-request="(opt) => onUpload(opt, 'image_url')"
               >
-                <el-button size="small" type="primary">上传图片</el-button>
+                <el-button size="small" type="primary">{{ $t(K.uploadImage) }}</el-button>
               </el-upload>
             </div>
-            <p class="field-tip">图片形态必填；需 gif/png/jpg，小于 5MB</p>
+            <p class="field-tip">{{ $t(K.imageRequiredTip) }}</p>
           </el-form-item>
 
-          <el-form-item label="排序" prop="sort">
+          <el-form-item :label="$t(K.sort)" prop="sort">
             <el-input-number v-model="form.sort" :min="0" :max="999999" />
-            <span class="field-tip ml-2">数值越大越靠前</span>
+            <span class="field-tip ml-2">{{ $t(K.sortTip) }}</span>
           </el-form-item>
 
-          <el-form-item label="展示时间" prop="timeRange">
+          <el-form-item :label="$t(K.displayTime)" prop="timeRange">
             <el-date-picker
               v-model="form.timeRange"
               type="datetimerange"
               value-format="yyyy-MM-dd HH:mm:ss"
-              start-placeholder="开始时间"
-              end-placeholder="结束时间"
+              :start-placeholder="$t(K.startTime)"
+              :end-placeholder="$t(K.endTime)"
               :default-time="['00:00:00', '23:59:59']"
               class="field-datetime-range"
             />
           </el-form-item>
 
-          <el-form-item label="展示渠道" prop="channel" class="channel-form-item">
+          <el-form-item :label="$t(K.displayChannel)" prop="channel" class="channel-form-item">
             <el-radio-group v-model="form.channel" class="channel-radio-group" @change="onChannelChange">
-              <el-radio label="mobile">移动商城</el-radio>
-              <el-radio label="pc">PC商城</el-radio>
+              <el-radio label="mobile">{{ $t(K.channelMobile) }}</el-radio>
+              <el-radio label="pc">{{ $t(K.channelPc) }}</el-radio>
             </el-radio-group>
           </el-form-item>
 
-          <el-form-item label="跳转链接" class="link-form-item">
+          <el-form-item :label="$t(K.jumpLink)" class="link-form-item">
             <div class="field-path">
               <SpPathSelector
                 v-model="form.linkSelector"
                 :platform="pathSelectorPlatform"
               />
             </div>
-            <p class="field-tip">不配置时，前台点击热词将按词面搜索</p>
+            <p class="field-tip">{{ $t(K.jumpLinkTip) }}</p>
           </el-form-item>
         </el-form>
       </template>
@@ -166,26 +170,7 @@ import {
   uploadHotwordImage
 } from '@/api/searchHotword'
 import { decodeMemberTaskPath, encodeMemberTaskPath } from '@/view/marketing/member-task/path-value'
-
-const CHANNEL_LABEL = {
-  mobile: '移动商城',
-  pc: 'PC商城'
-}
-
-const CHANNEL_FILTER_OPTIONS = [
-  { label: CHANNEL_LABEL.mobile, value: 'mobile' },
-  { label: CHANNEL_LABEL.pc, value: 'pc' }
-]
-
-const STATUS_FILTER_OPTIONS = [
-  { label: '未开始', value: 0 },
-  { label: '生效中', value: 1 },
-  { label: '已结束', value: 2 }
-]
-
-function formatChannelText(value) {
-  return CHANNEL_LABEL[value] || value
-}
+import { K } from './i18n-keys'
 
 function jumpPageToLinkSelector(jump_page) {
   if (jump_page == null || jump_page === '') return null
@@ -222,14 +207,8 @@ export default {
   name: 'SearchHotword',
   components: { SpFormPlus, SpTable, SpDialogPlus, SpPathSelector },
   data() {
-    const validateImage = (rule, value, callback) => {
-      if (this.form.type === 'image' && !(value || '').trim()) {
-        callback(new Error('请上传热词图片'))
-      } else {
-        callback()
-      }
-    }
     return {
+      K,
       filters: {
         content: '',
         channel: '',
@@ -238,56 +217,78 @@ export default {
       },
       appliedFilter: {},
       dialogVisible: false,
-      dialogTitle: '添加热词',
-      form: defaultForm(),
-      rules: {
-        content: [{ required: true, message: '请输入热词文案', trigger: 'blur' }],
-        type: [{ required: true, message: '请选择形态', trigger: 'change' }],
-        timeRange: [{ required: true, message: '请选择展示时间', trigger: 'change', type: 'array' }],
-        channel: [{ required: true, message: '请选择展示渠道', trigger: 'change' }],
-        image_url: [{ validator: validateImage, trigger: 'change' }]
-      }
+      dialogTitle: '',
+      form: defaultForm()
     }
   },
   computed: {
+    rules() {
+      const validateImage = (rule, value, callback) => {
+        if (this.form.type === 'image' && !(value || '').trim()) {
+          callback(new Error(this.$t(K.ruleUploadImage)))
+        } else {
+          callback()
+        }
+      }
+      return {
+        content: [{ required: true, message: this.$t(K.ruleContent), trigger: 'blur' }],
+        type: [{ required: true, message: this.$t(K.ruleType), trigger: 'change' }],
+        timeRange: [{ required: true, message: this.$t(K.ruleDisplayTime), trigger: 'change', type: 'array' }],
+        channel: [{ required: true, message: this.$t(K.ruleChannel), trigger: 'change' }],
+        image_url: [{ validator: validateImage, trigger: 'change' }]
+      }
+    },
+    channelFilterOptions() {
+      return [
+        { label: this.$t(K.channelMobile), value: 'mobile' },
+        { label: this.$t(K.channelPc), value: 'pc' }
+      ]
+    },
+    statusFilterOptions() {
+      return [
+        { label: this.$t(K.statusNotStarted), value: 0 },
+        { label: this.$t(K.statusActive), value: 1 },
+        { label: this.$t(K.statusEnded), value: 2 }
+      ]
+    },
     searchFormItems() {
       return [
         {
           fieldName: 'content',
-          label: '热词',
+          label: this.$t(K.hotword),
           component: 'input',
-          componentProps: { clearable: true, placeholder: '热词关键字' }
+          componentProps: { clearable: true, placeholder: this.$t(K.hotwordKeyword) }
         },
         {
           fieldName: 'channel',
-          label: '渠道',
+          label: this.$t(K.channel),
           component: 'select',
           componentProps: {
             clearable: true,
-            placeholder: '全部',
-            options: CHANNEL_FILTER_OPTIONS
+            placeholder: this.$t(K.all),
+            options: this.channelFilterOptions
           }
         },
         {
           fieldName: 'status',
-          label: '状态',
+          label: this.$t(K.status),
           component: 'select',
           componentProps: {
             clearable: true,
-            placeholder: '全部',
-            options: STATUS_FILTER_OPTIONS
+            placeholder: this.$t(K.all),
+            options: this.statusFilterOptions
           }
         },
         {
           fieldName: 'timeRange',
-          label: '展示时间',
+          label: this.$t(K.displayTime),
           cellWidth: 2,
           component: 'datetimepicker',
           componentProps: {
             type: 'datetimerange',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            startPlaceholder: '开始时间',
-            endPlaceholder: '结束时间',
+            startPlaceholder: this.$t(K.startTime),
+            endPlaceholder: this.$t(K.endTime),
             defaultTime: ['00:00:00', '23:59:59']
           }
         }
@@ -299,21 +300,30 @@ export default {
     tableColumns() {
       const vm = this
       return [
-        { key: 'content', label: '热词', minWidth: 140, showOverflowTooltip: true },
-        { key: 'type', label: '形态', width: 80 },
+        { key: 'content', label: vm.$t(K.hotword), minWidth: 140, showOverflowTooltip: true },
+        {
+          key: 'type',
+          label: vm.$t(K.displayForm),
+          width: 80,
+          formatter: (value) => {
+            if (value === 'text') return vm.$t(K.typeText)
+            if (value === 'image') return vm.$t(K.typeImage)
+            return value
+          }
+        },
         {
           key: 'channel',
-          label: '渠道',
+          label: vm.$t(K.channel),
           width: 110,
-          formatter: (value) => formatChannelText(value)
+          formatter: (value) => vm.formatChannelText(value)
         },
-        { key: 'sort', label: '排序', width: 80 },
-        { key: 'start_time_text', label: '展示开始', minWidth: 160 },
-        { key: 'end_time_text', label: '展示结束', minWidth: 160 },
-        { key: 'status_name', label: '状态', width: 90 },
+        { key: 'sort', label: vm.$t(K.sort), width: 80 },
+        { key: 'start_time_text', label: vm.$t(K.displayStart), minWidth: 160 },
+        { key: 'end_time_text', label: vm.$t(K.displayEnd), minWidth: 160 },
+        { key: 'status_name', label: vm.$t(K.status), width: 90 },
         {
           key: 'actions',
-          label: '操作',
+          label: vm.$t(K.actions),
           width: 140,
           fixed: 'right',
           render: {
@@ -327,7 +337,7 @@ export default {
                     props: { type: 'text' },
                     on: { click: () => vm.openDialog(row) }
                   },
-                  '编辑'
+                  vm.$t(K.edit)
                 ),
                 h(
                   'el-button',
@@ -336,7 +346,7 @@ export default {
                     class: 'text-danger',
                     on: { click: () => vm.confirmDelete(row) }
                   },
-                  '删除'
+                  vm.$t(K.remove)
                 )
               ])
             }
@@ -349,6 +359,13 @@ export default {
     }
   },
   methods: {
+    formatChannelText(value) {
+      const map = {
+        mobile: this.$t(K.channelMobile),
+        pc: this.$t(K.channelPc)
+      }
+      return map[value] || value
+    },
     onSearch() {
       const params = {}
       if (this.filters.content) params.content = this.filters.content
@@ -368,14 +385,14 @@ export default {
     },
     openDialog(row) {
       if (row && row.id) {
-        this.dialogTitle = '编辑热词'
+        this.dialogTitle = this.$t(K.editHotword)
         getHotwordDetail(row.id)
           .then((res) => {
             this.fillForm(res.data.data)
             this.dialogVisible = true
           })
       } else {
-        this.dialogTitle = '添加热词'
+        this.dialogTitle = this.$t(K.addHotword)
         this.form = defaultForm()
         this.dialogVisible = true
         this.$nextTick(() => this.$refs.formRef && this.$refs.formRef.clearValidate())
@@ -427,7 +444,7 @@ export default {
         if (this.form.id) payload.id = this.form.id
         saveHotword(payload)
           .then(() => {
-            this.$message.success('保存成功')
+            this.$message.success(this.$t(K.saveSuccess))
             this.dialogVisible = false
             this.form = defaultForm()
             this.$refs.table && this.$refs.table.refresh(!!payload.id)
@@ -436,12 +453,12 @@ export default {
       })
     },
     confirmDelete(row) {
-      this.$confirm(`确定删除热词「${row.content}」？`, '提示', {
+      this.$confirm(this.$t(K.deleteConfirm, { content: row.content }), this.$t(K.tip), {
         type: 'warning'
       })
         .then(() => removeHotword(row.id))
         .then(() => {
-          this.$message.success('删除成功')
+          this.$message.success(this.$t(K.deleteSuccess))
           this.$refs.table.refresh(false)
         })
         .catch(() => {})
@@ -458,21 +475,21 @@ export default {
       if (!file) return
       const sizeMb = file.size / 1024 / 1024
       if (sizeMb >= 5) {
-        this.$message.warning('图片须小于 5MB')
+        this.$message.warning(this.$t(K.imageSizeLimit))
         return
       }
       try {
         const res = await uploadHotwordImage(file)
         const url = res.data?.data?.url
         if (!url) {
-          this.$message.error('上传失败')
+          this.$message.error(this.$t(K.uploadFailed))
           return
         }
         this.form[field] = url
         if (field === 'image_url') {
           this.$refs.formRef && this.$refs.formRef.validateField('image_url')
         }
-        this.$message.success('上传成功')
+        this.$message.success(this.$t(K.uploadSuccess))
       } catch (e) {
         /* request 拦截 */
       }

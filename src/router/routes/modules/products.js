@@ -203,7 +203,7 @@ const routes = [
         component: () => import('@/view/mall/goods/search-hotword/index'),
         meta: {
           aliasName: 'searchhotword',
-          title: '搜索热词',
+          title: i18n.t('2c432cc1.6fd6e4'),
           permissions: ['entity.goodsbase.searchhotword']
         }
       },
