@@ -40,29 +40,13 @@
                   >
                     <div class="priority-block">
                       <p class="priority-tip">数字越小，优先级越高；仅对已勾选的库存来源排序。</p>
-                      <el-table :data="onlinePriorityRows" class="rule-table">
-                        <el-table-column label="优先级" width="110" prop="rank" />
-                        <el-table-column label="库存来源" width="220" prop="label" />
-                        <el-table-column label="使用规则" width="350" prop="ruleText" />
-                        <el-table-column label="调整顺序" min-width="160">
-                          <template slot-scope="scope">
-                            <el-button
-                              size="mini"
-                              class="order-btn"
-                              :disabled="scope.$index === 0"
-                              @click="moveOnlineSource(scope.$index, -1)"
-                              >上移</el-button
-                            >
-                            <el-button
-                              size="mini"
-                              class="order-btn"
-                              :disabled="scope.$index === onlinePriorityRows.length - 1"
-                              @click="moveOnlineSource(scope.$index, 1)"
-                              >下移</el-button
-                            >
-                          </template>
-                        </el-table-column>
-                      </el-table>
+                      <SpTable
+                        :data="onlinePriorityRows"
+                        :columns="priorityTableColumns"
+                        :show-pager="false"
+                        row-key="key"
+                        class="rule-table"
+                      />
                     </div>
                   </el-form-item>
                 </el-form>
@@ -104,7 +88,7 @@
             </div>
           </el-tab-pane>
 
-          <el-tab-pane label="按店铺&商品配置" name="override">
+          <el-tab-pane label="按店铺&商品配置" name="override" lazy>
             <el-form :inline="true" :model="overrideQuery" class="search-form" size="small">
               <el-form-item label="门店名称">
                 <el-input
@@ -117,7 +101,7 @@
                 <el-input v-model="overrideQuery.store_bn" clearable placeholder="请输入门店编号" />
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" @click="loadOverrideList">查询</el-button>
+                <el-button type="primary" @click="refreshOverrideTable">查询</el-button>
                 <el-button @click="resetOverrideQuery">重置</el-button>
               </el-form-item>
               <el-form-item class="fr">
@@ -125,80 +109,32 @@
               </el-form-item>
             </el-form>
 
-            <el-table
-              v-loading="overrideLoading"
-              :data="overrideList"
-              border
+            <SpTable
+              ref="overrideTable"
               class="mt-4 data-table"
-            >
-              <el-table-column type="selection" width="48" />
-              <el-table-column
-                label="规则名称"
-                prop="rule_name"
-                min-width="140"
-                show-overflow-tooltip
-              />
-              <el-table-column label="适用门店" min-width="120">
-                <template slot-scope="scope">
-                  <span>{{ scope.row.store_count || 0 }}个门店</span>
-                  <el-button type="text" @click="openStoresDialog(scope.row)">查看</el-button>
-                </template>
-              </el-table-column>
-              <el-table-column label="适用商品" min-width="120">
-                <template slot-scope="scope">
-                  <span>{{ scope.row.product_scope_label }}</span>
-                  <el-button
-                    v-if="scope.row.goods_scope !== 'all'"
-                    type="text"
-                    @click="openProductsDialog(scope.row)"
-                    >查看</el-button
-                  >
-                </template>
-              </el-table-column>
-              <el-table-column
-                label="线上可售库存"
-                min-width="160"
-                :formatter="(row) => channelSummary(row.online)"
-              />
-              <el-table-column
-                label="线下可售库存"
-                min-width="160"
-                :formatter="(row) => channelSummary(row.offline)"
-              />
-              <el-table-column label="操作" width="120" fixed="right">
-                <template slot-scope="scope">
-                  <el-button type="text" @click="openRuleDialog(scope.row)">编辑</el-button>
-                  <el-button type="text" class="text-danger" @click="removeOverride(scope.row)"
-                    >删除</el-button
-                  >
-                </template>
-              </el-table-column>
-            </el-table>
-
-            <div class="pagination-wrap">
-              <el-pagination
-                background
-                layout="total, sizes, prev, pager, next, jumper"
-                :current-page.sync="overridePage.page"
-                :page-size.sync="overridePage.page_size"
-                :page-sizes="[10, 20, 50]"
-                :total="overridePage.total"
-                @size-change="loadOverrideList"
-                @current-change="loadOverrideList"
-              />
-            </div>
+              url="/goods/inventory-rule/override/list"
+              row-key="rule_id"
+              selection-mode="multiple"
+              :page-size="10"
+              :page-sizes="[10, 20, 50]"
+              :params="overrideTableParams"
+              :hooks="overrideTableHooks"
+              :columns="overrideTableColumns"
+            />
           </el-tab-pane>
         </el-tabs>
       </div>
 
-      <!-- 添加/编辑规则 -->
-      <el-dialog
-        :title="ruleDialogTitle"
-        :visible.sync="ruleDialogVisible"
+      <SpDialogPlus
+        :is-show="ruleDialogVisible"
+        :value="{ title: ruleDialogTitle }"
         width="720px"
-        :close-on-click-modal="false"
-        @closed="resetRuleForm"
+        :button-cancel="{ text: '取消' }"
+        :button-confirm="{ text: '保存规则' }"
+        @close="onRuleDialogClose"
+        @confirm="onRuleDialogConfirm"
       >
+        <template slot="body">
         <el-form ref="ruleFormRef" :model="ruleForm" :rules="ruleRules" label-width="130px">
           <el-form-item label="规则名称" prop="rule_name">
             <el-input v-model="ruleForm.rule_name" placeholder="请输入规则名称" maxlength="64" />
@@ -258,11 +194,8 @@
             >
           </el-form-item>
         </el-form>
-        <span slot="footer">
-          <el-button @click="ruleDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="ruleSaving" @click="submitRule">保存规则</el-button>
-        </span>
-      </el-dialog>
+        </template>
+      </SpDialogPlus>
 
       <GoodsSelect
         :items-visible="goodsSelectVisible"
@@ -272,48 +205,54 @@
         @chooseStore="onGoodsChosen"
       />
 
-      <!-- 参与门店 -->
-      <el-dialog title="参与门店" :visible.sync="storesDialogVisible" width="800px">
-        <el-table :data="storesDialogList" border max-height="400">
-          <el-table-column label="门店名称" prop="name" min-width="160" />
-          <el-table-column label="门店编码" prop="shop_code" width="120" />
-          <el-table-column label="门店状态" prop="status_label" width="120" />
-        </el-table>
-        <el-pagination
-          v-if="storesDialogRow"
-          class="mt-4 text-right"
-          background
-          small
-          layout="total, prev, pager, next"
-          :page-size="10"
-          :total="storesDialogRow.store_count || storesDialogList.length"
-        />
-      </el-dialog>
-
-      <!-- 适用商品 -->
-      <el-dialog title="适用商品" :visible.sync="productsDialogVisible" width="880px">
-        <el-form :inline="true" size="small" class="mb-2">
-          <el-form-item label="商品名称">
-            <el-input v-model="productFilter.keywords" clearable placeholder="请输入商品名称" />
-          </el-form-item>
-          <el-form-item label="商品编码">
-            <el-input v-model="productFilter.item_bn" clearable placeholder="请输入商品编码" />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="filterProductsDialog">查询</el-button>
-          </el-form-item>
-        </el-form>
-        <el-table :data="productsDialogFiltered" border max-height="400">
-          <el-table-column
-            label="商品名称"
-            prop="item_name"
-            min-width="200"
-            show-overflow-tooltip
+      <SpDialogPlus
+        :is-show="storesDialogVisible"
+        :value="{ title: '参与门店' }"
+        width="800px"
+        :button-confirm="{ visible: false }"
+        :button-cancel="{ text: '关闭' }"
+        @close="storesDialogVisible = false"
+      >
+        <template slot="body">
+          <SpTable
+            :data="storesDialogList"
+            :columns="storesDialogColumns"
+            :show-pager="false"
+            row-key="shop_code"
+            max-height="400"
           />
-          <el-table-column label="商品规格" prop="spec_info" min-width="120" />
-          <el-table-column label="商品编码" prop="item_bn" width="120" />
-        </el-table>
-      </el-dialog>
+        </template>
+      </SpDialogPlus>
+
+      <SpDialogPlus
+        :is-show="productsDialogVisible"
+        :value="{ title: '适用商品' }"
+        width="880px"
+        :button-confirm="{ visible: false }"
+        :button-cancel="{ text: '关闭' }"
+        @close="productsDialogVisible = false"
+      >
+        <template slot="body">
+          <el-form :inline="true" size="small" class="mb-2">
+            <el-form-item label="商品名称">
+              <el-input v-model="productFilter.keywords" clearable placeholder="请输入商品名称" />
+            </el-form-item>
+            <el-form-item label="商品编码">
+              <el-input v-model="productFilter.item_bn" clearable placeholder="请输入商品编码" />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="filterProductsDialog">查询</el-button>
+            </el-form-item>
+          </el-form>
+          <SpTable
+            :data="productsDialogFiltered"
+            :columns="productsDialogColumns"
+            :show-pager="false"
+            row-key="item_bn"
+            max-height="400"
+          />
+        </template>
+      </SpDialogPlus>
     </template>
   </SpPage>
 </template>
@@ -321,6 +260,8 @@
 <script>
 import { VERSION_STANDARD } from '@/utils'
 import GoodsSelect from '@/components/goodsSelect'
+import SpTable from '@/components/sp-table'
+import SpDialogPlus from '@/components/sp-dialog-plus/main.vue'
 
 const SOURCE_LABEL = { store: '门店库存', warehouse: '仓库库存' }
 
@@ -343,6 +284,7 @@ function defaultGlobalForm() {
 function defaultRuleForm() {
   return {
     rule_id: null,
+    config_version: null,
     rule_name: '',
     distributor_ids: [],
     goods_scope: 'custom',
@@ -352,22 +294,49 @@ function defaultRuleForm() {
   }
 }
 
+function priorityToSourceOrder(priority, useStore, useWarehouse) {
+  if (!useStore && !useWarehouse) return []
+  if (!useStore) return ['warehouse']
+  if (!useWarehouse) return ['store']
+  return priority === 'warehouse_first' ? ['warehouse', 'store'] : ['store', 'warehouse']
+}
+
+function sourceOrderToPriority(order) {
+  if (!order?.length) return 'store_first'
+  return order[0] === 'warehouse' ? 'warehouse_first' : 'store_first'
+}
+
+function isFlatGlobalRule(data) {
+  return data && typeof data.online_store_enabled === 'boolean'
+}
+
+function channelSummaryFromFlat(prefix, row) {
+  if (!row) return '-'
+  const useStore = row[`${prefix}_store_enabled`]
+  const useWarehouse = row[`${prefix}_warehouse_enabled`]
+  const parts = []
+  if (useStore) parts.push('门店库存')
+  if (useWarehouse) parts.push('仓库库存')
+  let text = parts.join(' & ')
+  const priority = row[`${prefix}_priority`]
+  if (parts.length === 2 && priority) {
+    text += priority === 'warehouse_first' ? '（仓库优先）' : '（门店优先）'
+  }
+  return text || '-'
+}
+
 export default {
   name: 'InventorySourceRuleSettings',
-  components: { GoodsSelect },
+  components: { GoodsSelect, SpTable, SpDialogPlus },
   data() {
     return {
       activeTab: 'global',
       globalLoading: false,
       globalSaving: false,
       globalForm: defaultGlobalForm(),
-      overrideLoading: false,
-      overrideList: [],
       overrideQuery: { store_name: '', store_bn: '' },
-      overridePage: { page: 1, page_size: 10, total: 0 },
       storeOptions: [],
       ruleDialogVisible: false,
-      ruleSaving: false,
       ruleForm: defaultRuleForm(),
       ruleRules: {
         rule_name: [{ required: true, message: '请输入规则名称', trigger: 'blur' }],
@@ -410,6 +379,193 @@ export default {
         const bnOk = !item_bn || (row.item_bn || '').includes(item_bn)
         return nameOk && bnOk
       })
+    },
+    overrideTableParams() {
+      return {}
+    },
+    overrideTableHooks() {
+      const vm = this
+      return {
+        beforeSearch(params) {
+          return {
+            ...params,
+            store_name: vm.overrideQuery.store_name || undefined,
+            store_bn: vm.overrideQuery.store_bn || undefined
+          }
+        },
+        afterSearch(response) {
+          const payload = response?.data?.data || {}
+          const source = payload.list || payload.rows || []
+          const rows = source.map((row) => vm.normalizeOverrideRow(row))
+          return {
+            ...response,
+            data: {
+              ...response.data,
+              data: {
+                list: rows,
+                total_count: payload.total_count ?? payload.total ?? 0
+              }
+            }
+          }
+        }
+      }
+    },
+    priorityTableColumns() {
+      const vm = this
+      return [
+        { key: 'rank', label: '优先级', width: 110 },
+        { key: 'label', label: '库存来源', width: 220 },
+        { key: 'ruleText', label: '使用规则', width: 350 },
+        {
+          key: 'order',
+          label: '调整顺序',
+          minWidth: 160,
+          render: {
+            functional: true,
+            render(h, ctx) {
+              const index = ctx.props.index
+              const total = vm.onlinePriorityRows.length
+              return h('div', [
+                h(
+                  'el-button',
+                  {
+                    props: { size: 'mini', disabled: index === 0 },
+                    class: 'order-btn',
+                    on: { click: () => vm.moveOnlineSource(index, -1) }
+                  },
+                  '上移'
+                ),
+                h(
+                  'el-button',
+                  {
+                    props: { size: 'mini', disabled: index === total - 1 },
+                    class: 'order-btn',
+                    on: { click: () => vm.moveOnlineSource(index, 1) }
+                  },
+                  '下移'
+                )
+              ])
+            }
+          }
+        }
+      ]
+    },
+    overrideTableColumns() {
+      const vm = this
+      return [
+        {
+          key: 'rule_name',
+          label: '规则名称',
+          minWidth: 140,
+          showOverflowTooltip: true
+        },
+        {
+          key: 'store_count',
+          label: '适用门店',
+          minWidth: 120,
+          render: {
+            functional: true,
+            render(h, ctx) {
+              const row = ctx.props.row
+              return h('span', [
+                `${row.store_count || 0}个门店 `,
+                h(
+                  'el-button',
+                  {
+                    props: { type: 'text' },
+                    on: { click: () => vm.openStoresDialog(row) }
+                  },
+                  '查看'
+                )
+              ])
+            }
+          }
+        },
+        {
+          key: 'product_scope_label',
+          label: '适用商品',
+          minWidth: 120,
+          render: {
+            functional: true,
+            render(h, ctx) {
+              const row = ctx.props.row
+              const children = [row.product_scope_label]
+              if (row.goods_scope !== 'all') {
+                children.push(
+                  h(
+                    'el-button',
+                    {
+                      props: { type: 'text' },
+                      on: { click: () => vm.openProductsDialog(row) }
+                    },
+                    '查看'
+                  )
+                )
+              }
+              return h('span', children)
+            }
+          }
+        },
+        {
+          key: 'online_summary',
+          label: '线上可售库存',
+          minWidth: 160,
+          formatter: (_, row) =>
+            row.online ? vm.channelSummary(row.online) : channelSummaryFromFlat('online', row)
+        },
+        {
+          key: 'offline_summary',
+          label: '线下可售库存',
+          minWidth: 160,
+          formatter: (_, row) =>
+            row.offline ? vm.channelSummary(row.offline) : channelSummaryFromFlat('offline', row)
+        },
+        {
+          key: 'actions',
+          label: '操作',
+          width: 120,
+          fixed: 'right',
+          render: {
+            functional: true,
+            render(h, ctx) {
+              const row = ctx.props.row
+              return h('div', [
+                h(
+                  'el-button',
+                  {
+                    props: { type: 'text' },
+                    on: { click: () => vm.openRuleDialog(row) }
+                  },
+                  '编辑'
+                ),
+                h(
+                  'el-button',
+                  {
+                    props: { type: 'text' },
+                    class: 'text-danger',
+                    on: { click: () => vm.removeOverride(row) }
+                  },
+                  '删除'
+                )
+              ])
+            }
+          }
+        }
+      ]
+    },
+    storesDialogColumns() {
+      return [
+        { key: 'name', label: '门店名称', minWidth: 160 },
+        { key: 'shop_code', label: '门店编码', width: 120 },
+        { key: 'status_label', label: '门店状态', width: 120 }
+      ]
+    },
+    productsDialogColumns() {
+      return [
+        { key: 'item_name', label: '商品名称', minWidth: 200, showOverflowTooltip: true },
+        { key: 'spec_info', label: '商品规格', minWidth: 120 },
+        { key: 'item_bn', label: '商品编码', width: 120 }
+      ]
     }
   },
   watch: {
@@ -421,17 +577,43 @@ export default {
     },
     'globalForm.offline.use_warehouse'(v) {
       this.syncGlobalSourceOrder('offline', true, v)
+    },
+    activeTab(tab) {
+      if (VERSION_STANDARD()) {
+        this.loadTabData(tab)
+      }
     }
   },
   created() {
     if (VERSION_STANDARD()) {
-      this.bootstrap()
+      this.loadTabData(this.activeTab)
     }
   },
   methods: {
     VERSION_STANDARD,
-    async bootstrap() {
-      await Promise.all([this.loadStores(), this.loadGlobal(), this.loadOverrideList()])
+    loadTabData(tab) {
+      if (tab === 'global') {
+        this.loadGlobal()
+        return
+      }
+      if (tab === 'override') {
+        if (!this.storeOptions.length) {
+          this.loadStores()
+        }
+        this.refreshOverrideTable()
+      }
+    },
+    refreshOverrideTable() {
+      this.$nextTick(() => {
+        this.$refs.overrideTable?.refresh(true)
+      })
+    },
+    onRuleDialogClose() {
+      this.ruleDialogVisible = false
+      this.resetRuleForm()
+    },
+    onRuleDialogConfirm(done) {
+      this.submitRule(done)
     },
     buildPriorityRows(order) {
       return (order || []).map((key, index) => ({
@@ -495,11 +677,11 @@ export default {
       this.globalLoading = true
       try {
         const data = await this.$api.inventorySourceRule.getGlobalInventorySourceRule()
-        if (data && (data.online || data.offline)) {
+        if (data && (isFlatGlobalRule(data) || data.online || data.offline)) {
           this.globalForm = this.normalizeGlobalFromApi(data)
         }
       } catch (e) {
-        this.$message.warning('全局规则接口未就绪，已展示默认配置')
+        this.$message.warning('全局规则加载失败，已展示默认配置')
         this.globalForm = defaultGlobalForm()
       } finally {
         this.globalLoading = false
@@ -507,7 +689,23 @@ export default {
     },
     normalizeGlobalFromApi(data) {
       const form = defaultGlobalForm()
-      form.version = data.version
+      if (isFlatGlobalRule(data)) {
+        form.version = data.config_version ?? null
+        form.online.use_store = !!data.online_store_enabled
+        form.online.use_warehouse = !!data.online_warehouse_enabled
+        form.online.source_order = priorityToSourceOrder(
+          data.online_priority,
+          form.online.use_store,
+          form.online.use_warehouse
+        )
+        form.offline.use_store = true
+        form.offline.use_warehouse = !!data.offline_warehouse_enabled
+        form.offline.source_order = form.offline.use_warehouse
+          ? ['store', 'warehouse']
+          : ['store']
+        return form
+      }
+      form.version = data.version ?? data.config_version ?? null
       ;['online', 'offline'].forEach((ch) => {
         if (!data[ch]) return
         form[ch].use_store = !!data[ch].use_store
@@ -528,26 +726,18 @@ export default {
       if (!online.use_store && !online.use_warehouse) {
         return null
       }
-      const priorityFromOrder = (order) =>
-        order[0] === 'warehouse' ? 'warehouse_first' : 'store_first'
+      const onlinePriority = this.onlineBothEnabled
+        ? sourceOrderToPriority(online.source_order)
+        : online.use_warehouse
+        ? 'warehouse_first'
+        : 'store_first'
       return {
-        version,
-        online: {
-          use_store: online.use_store,
-          use_warehouse: online.use_warehouse,
-          source_order: online.source_order,
-          priority: this.onlineBothEnabled
-            ? priorityFromOrder(online.source_order)
-            : online.use_warehouse
-            ? 'warehouse_first'
-            : 'store_first'
-        },
-        offline: {
-          use_store: true,
-          use_warehouse: offline.use_warehouse,
-          source_order: offline.use_warehouse ? ['store', 'warehouse'] : ['store'],
-          priority: 'store_first'
-        }
+        config_version: version,
+        online_store_enabled: online.use_store,
+        online_warehouse_enabled: online.use_warehouse,
+        online_priority: this.onlineBothEnabled ? onlinePriority : undefined,
+        offline_store_enabled: true,
+        offline_warehouse_enabled: offline.use_warehouse
       }
     },
     async saveGlobal() {
@@ -558,61 +748,99 @@ export default {
       }
       this.globalSaving = true
       try {
-        await this.$api.inventorySourceRule.saveGlobalInventorySourceRule(payload)
+        const res = await this.$api.inventorySourceRule.saveGlobalInventorySourceRule(payload)
+        this.globalForm.version = res?.config_version ?? this.globalForm.version
         this.$message.success('库存规则保存成功')
         await this.loadGlobal()
       } catch (e) {
-        const msg = e?.message || '保存失败，请稍后重试'
+        const msg =
+          e?.response?.data?.message ||
+          e?.response?.data?.data?.message ||
+          e?.message ||
+          '保存失败，请稍后重试'
         this.$message.error(msg)
+        if (String(msg).includes('刷新')) {
+          await this.loadGlobal()
+        }
       } finally {
         this.globalSaving = false
       }
     },
-    async loadOverrideList() {
-      this.overrideLoading = true
-      try {
-        const data = await this.$api.inventorySourceRule.listInventorySourceOverrideRules({
-          page: this.overridePage.page,
-          page_size: this.overridePage.page_size,
-          ...this.overrideQuery
-        })
-        const list = data?.list || data?.items || (Array.isArray(data) ? data : [])
-        this.overrideList = list.map((row) => this.normalizeOverrideRow(row))
-        this.overridePage.total = data?.total ?? list.length
-      } catch (e) {
-        this.overrideList = []
-        this.overridePage.total = 0
-      } finally {
-        this.overrideLoading = false
-      }
-    },
     normalizeOverrideRow(row) {
-      const goodsScope = row.goods_scope || (row.item_ids?.length ? 'custom' : 'all')
+      const itemCount = row.item_count ?? row.goods_count ?? row.item_ids?.length ?? 0
+      const allItems =
+        row.is_all_items === true ||
+        row.goods_scope === 'all' ||
+        (row.is_all_items !== false && itemCount === 0 && !row.item_ids?.length)
+      const goodsScope = allItems ? 'all' : 'custom'
       return {
         ...row,
+        rule_id: row.rule_id ?? row.id,
         goods_scope: goodsScope,
-        product_scope_label:
-          goodsScope === 'all'
-            ? '全部商品'
-            : `${row.item_ids?.length || row.goods_count || 0}个商品`,
-        store_count: row.store_count || row.distributor_ids?.length || 0
+        product_scope_label: goodsScope === 'all' ? '全部商品' : `${itemCount}个商品`,
+        store_count: row.distributor_count ?? row.store_count ?? row.distributor_ids?.length ?? 0
+      }
+    },
+    ruleFormFromApi(detail) {
+      const allItems =
+        detail.is_all_items === true ||
+        (detail.goods_scope === 'all' && !(detail.item_ids || []).length)
+      const useStore = !!detail.online_store_enabled
+      const useWarehouse = !!detail.online_warehouse_enabled
+      return {
+        rule_id: detail.rule_id ?? detail.id,
+        config_version: detail.config_version ?? null,
+        rule_name: detail.rule_name || '',
+        distributor_ids: (detail.distributor_ids || []).map(String),
+        goods_scope: allItems ? 'all' : 'custom',
+        item_ids: [...(detail.item_ids || [])],
+        online: {
+          use_store: useStore,
+          use_warehouse: useWarehouse,
+          priority: detail.online_priority || 'store_first'
+        },
+        offline: {
+          use_store: true,
+          use_warehouse: !!detail.offline_warehouse_enabled
+        }
+      }
+    },
+    buildOverrideSavePayload() {
+      const { ruleForm } = this
+      const both = ruleForm.online.use_store && ruleForm.online.use_warehouse
+      return {
+        rule_id: ruleForm.rule_id || undefined,
+        config_version: ruleForm.config_version,
+        rule_name: ruleForm.rule_name,
+        distributor_ids: ruleForm.distributor_ids.map((id) => Number(id)),
+        item_ids: ruleForm.goods_scope === 'all' ? [] : ruleForm.item_ids,
+        online_store_enabled: ruleForm.online.use_store,
+        online_warehouse_enabled: ruleForm.online.use_warehouse,
+        online_priority: both ? ruleForm.online.priority : undefined,
+        offline_store_enabled: true,
+        offline_warehouse_enabled: ruleForm.offline.use_warehouse
       }
     },
     resetOverrideQuery() {
       this.overrideQuery = { store_name: '', store_bn: '' }
-      this.overridePage.page = 1
-      this.loadOverrideList()
+      this.refreshOverrideTable()
     },
-    openRuleDialog(row) {
+    async openRuleDialog(row) {
       if (row) {
-        this.ruleForm = {
-          rule_id: row.rule_id || row.id,
-          rule_name: row.rule_name,
-          distributor_ids: (row.distributor_ids || []).map(String),
-          goods_scope: row.goods_scope || 'custom',
-          item_ids: [...(row.item_ids || [])],
-          online: { ...defaultRuleForm().online, ...row.online },
-          offline: { use_store: true, use_warehouse: !!row.offline?.use_warehouse }
+        const ruleId = row.rule_id || row.id
+        try {
+          const detail = await this.$api.inventorySourceRule.getInventoryRuleOverrideDetail({
+            rule_id: ruleId
+          })
+          this.ruleForm = this.ruleFormFromApi(detail)
+        } catch (e) {
+          this.ruleForm = {
+            ...defaultRuleForm(),
+            rule_id: ruleId,
+            rule_name: row.rule_name,
+            goods_scope: row.goods_scope || 'custom'
+          }
+          this.$message.warning('规则详情加载失败，部分字段需重新选择')
         }
       } else {
         this.ruleForm = defaultRuleForm()
@@ -632,9 +860,12 @@ export default {
       this.ruleForm.item_ids = (items || []).map((i) => i.item_id)
       this.goodsSelectVisible = false
     },
-    submitRule() {
+    submitRule(done) {
       this.$refs.ruleFormRef.validate(async (valid) => {
-        if (!valid) return
+        if (!valid) {
+          done?.()
+          return
+        }
         if (!this.ruleForm.online.use_store && !this.ruleForm.online.use_warehouse) {
           this.$message.error('线上渠道至少选择一种库存来源')
           return
@@ -643,19 +874,23 @@ export default {
           this.$message.error('请选择指定商品')
           return
         }
-        this.ruleSaving = true
         try {
-          const payload = {
-            ...this.ruleForm,
-            offline: { use_store: true, use_warehouse: this.ruleForm.offline.use_warehouse },
-            item_ids: this.ruleForm.goods_scope === 'all' ? [] : this.ruleForm.item_ids
+          const payload = this.buildOverrideSavePayload()
+          const res = await this.$api.inventorySourceRule.saveInventorySourceOverrideRule(payload)
+          if (res?.deleted) {
+            this.$message.success('规则已删除，相关商品恢复全局配置')
+          } else {
+            this.$message.success('保存成功')
           }
-          await this.$api.inventorySourceRule.saveInventorySourceOverrideRule(payload)
-          this.$message.success('保存成功')
           this.ruleDialogVisible = false
-          this.loadOverrideList()
+          this.resetRuleForm()
+          this.refreshOverrideTable()
         } catch (e) {
-          const msg = e?.response?.data?.message || e?.message || '保存失败'
+          const msg =
+            e?.response?.data?.message ||
+            e?.response?.data?.data?.message ||
+            e?.message ||
+            '保存失败'
           if (
             String(msg).includes('重复') ||
             e?.response?.data?.code === 'inventory_rule_duplicate'
@@ -664,8 +899,11 @@ export default {
           } else {
             this.$message.error(msg)
           }
+          if (String(msg).includes('刷新') && this.ruleForm.rule_id) {
+            await this.openRuleDialog({ rule_id: this.ruleForm.rule_id })
+          }
         } finally {
-          this.ruleSaving = false
+          done?.()
         }
       })
     },
@@ -675,7 +913,7 @@ export default {
         const id = row.rule_id || row.id
         await this.$api.inventorySourceRule.deleteInventorySourceOverrideRule(id)
         this.$message.success('已删除')
-        this.loadOverrideList()
+        this.refreshOverrideTable()
       } catch (e) {
         if (e !== 'cancel') {
           this.$message.error('删除失败')

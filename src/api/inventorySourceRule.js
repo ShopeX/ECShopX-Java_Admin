@@ -2,63 +2,77 @@
  * Copyright © ShopeX （http://www.shopex.cn）. All rights reserved.
  * See LICENSE file for license details.
  *
- * ECX-11182 库存规则 API 预留（path 待 ECX-11183 / 11185 确认，见 ECX-11182-inventory-source-rules.md）
- * 标准版 B2C 使用；BBC 不接。页面侧直接用 VERSION_STANDARD() 判断即可。
+ * 库存规则 Admin（Apifox ECX-JAVA /api/v1/goods/inventory-rule/*）
+ * 目录 100457582 全局；100457583 门店+商品覆盖
  */
 import { fetch } from './request'
 
-/** ECX-11183 全局规则 */
+/** 100457582 — 店铺全局库存规则读取 */
 export function getGlobalInventorySourceRule(query) {
   return fetch({
-    url: '/inventory/source-rules/global',
+    url: '/goods/inventory-rule/global',
     method: 'get',
     params: query,
     showError: false
   })
 }
 
+/** 100457582 — 店铺全局库存规则保存 */
 export function saveGlobalInventorySourceRule(params) {
   return fetch({
-    url: '/inventory/source-rules/global',
-    method: 'put',
-    params,
-    showError: false
-  })
-}
-
-/** ECX-11185 门店+商品覆盖（path/方法待定） */
-export function saveInventorySourceOverrideRule(params) {
-  return fetch({
-    url: '/inventory/source-rules/overrides',
+    url: '/goods/inventory-rule/global',
     method: 'post',
     params,
     showError: false
   })
 }
 
-export function restoreInventorySourceOverrideRule(params) {
-  return fetch({
-    url: '/inventory/source-rules/overrides/restore',
-    method: 'post',
-    params,
-    showError: false
-  })
-}
-
+/** 100457583 — 门店商品库存规则列表 */
 export function listInventorySourceOverrideRules(query) {
   return fetch({
-    url: '/inventory/source-rules/overrides',
+    url: '/goods/inventory-rule/override/list',
     method: 'get',
     params: query,
     showError: false
   })
 }
 
+/** 100457583 — 门店商品库存规则详情 */
+export function getInventoryRuleOverrideDetail(query) {
+  return fetch({
+    url: '/goods/inventory-rule/override/detail',
+    method: 'get',
+    params: query,
+    showError: false
+  })
+}
+
+/** 100457583 — 门店商品库存规则保存（新建/编辑） */
+export function saveInventorySourceOverrideRule(params) {
+  return fetch({
+    url: '/goods/inventory-rule/override/save',
+    method: 'post',
+    params,
+    showError: false
+  })
+}
+
+/** 100457583 — 删除门店商品库存规则 */
 export function deleteInventorySourceOverrideRule(ruleId, params) {
   return fetch({
-    url: `/inventory/source-rules/overrides/${ruleId}`,
+    url: `/goods/inventory-rule/override/${ruleId}`,
     method: 'delete',
     params,
+    showError: false
+  })
+}
+
+/** 100457583 — 门店商品生效库存规则（联调/调试） */
+export function getEffectiveInventoryRule(query) {
+  return fetch({
+    url: '/goods/inventory-rule/override/effective',
+    method: 'get',
+    params: query,
     showError: false
   })
 }
