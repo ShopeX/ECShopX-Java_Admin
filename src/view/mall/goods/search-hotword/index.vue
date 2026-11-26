@@ -18,7 +18,7 @@
 
     <div class="action-container mb-3">
       <el-button type="primary" icon="el-icon-plus" @click="openDialog()">
-        {{ $t(K.addHotword) }}
+        {{ $t('deac84b6.b66807') }}
       </el-button>
     </div>
 
@@ -39,7 +39,7 @@
       :close-on-click-modal="false"
       width="600px"
       :button-cancel="{ text: $t('d6ce3fc7.625fb2') }"
-      :button-confirm="{ text: $t(K.save) }"
+      :button-confirm="{ text: $t('deac84b6.be5fbb') }"
       @close="closeDialog"
       @confirm="onDialogConfirm"
     >
@@ -51,31 +51,31 @@
           :rules="rules"
           label-width="100px"
         >
-          <el-form-item :label="$t(K.hotwordContent)" prop="content">
+          <el-form-item :label="$t('deac84b6.bf1734')" prop="content">
             <el-input
               v-model="form.content"
               class="field-control"
-              :placeholder="$t(K.contentPlaceholder)"
+              :placeholder="$t('deac84b6.f7a5ae')"
               maxlength="100"
               show-word-limit
             />
           </el-form-item>
 
-          <el-form-item :label="$t(K.displayType)" prop="type">
+          <el-form-item :label="$t('deac84b6.58c568')" prop="type">
             <el-radio-group v-model="form.type">
-              <el-radio label="text">{{ $t(K.typeText) }}</el-radio>
-              <el-radio label="image">{{ $t(K.typeImage) }}</el-radio>
+              <el-radio label="text">{{ $t('deac84b6.f4b06b') }}</el-radio>
+              <el-radio label="image">{{ $t('deac84b6.20def7') }}</el-radio>
             </el-radio-group>
           </el-form-item>
 
           <template v-if="form.type === 'text'">
-            <el-form-item :label="$t(K.textColor)" prop="text_color" class="color-form-item">
+            <el-form-item :label="$t('deac84b6.467411')" prop="text_color" class="color-form-item">
               <el-color-picker v-model="form.text_color" size="small" />
             </el-form-item>
-            <el-form-item :label="$t(K.bgColor)" prop="background_color" class="color-form-item">
+            <el-form-item :label="$t('deac84b6.4573a7')" prop="background_color" class="color-form-item">
               <el-color-picker v-model="form.background_color" size="small" />
             </el-form-item>
-            <el-form-item :label="$t(K.icon)">
+            <el-form-item :label="$t('deac84b6.5ef69f')">
               <div class="upload-row">
                 <el-image
                   v-if="form.icon_url"
@@ -89,17 +89,17 @@
                   accept=".gif,.png,.jpg,.jpeg"
                   :http-request="(opt) => onUpload(opt, 'icon_url')"
                 >
-                  <el-button size="small" type="primary" plain>{{ $t(K.uploadIcon) }}</el-button>
+                  <el-button size="small" type="primary" plain>{{ $t('deac84b6.d825ba') }}</el-button>
                 </el-upload>
                 <el-button v-if="form.icon_url" type="text" @click="form.icon_url = ''">
-                  {{ $t(K.clear) }}
+                  {{ $t('deac84b6.4403fc') }}
                 </el-button>
               </div>
-              <p class="field-tip">{{ $t(K.iconTip) }}</p>
+              <p class="field-tip">{{ $t('deac84b6.a88baa') }}</p>
             </el-form-item>
           </template>
 
-          <el-form-item v-else :label="$t(K.hotwordImage)" prop="image_url">
+          <el-form-item v-else :label="$t('deac84b6.b0a4a0')" prop="image_url">
             <div class="upload-row">
               <el-image
                 v-if="form.image_url"
@@ -113,44 +113,44 @@
                 accept=".gif,.png,.jpg,.jpeg"
                 :http-request="(opt) => onUpload(opt, 'image_url')"
               >
-                <el-button size="small" type="primary">{{ $t(K.uploadImage) }}</el-button>
+                <el-button size="small" type="primary">{{ $t('deac84b6.ce6855') }}</el-button>
               </el-upload>
             </div>
-            <p class="field-tip">{{ $t(K.imageRequiredTip) }}</p>
+            <p class="field-tip">{{ $t('deac84b6.ed550e') }}</p>
           </el-form-item>
 
-          <el-form-item :label="$t(K.sort)" prop="sort">
+          <el-form-item :label="$t('deac84b6.c360e9')" prop="sort">
             <el-input-number v-model="form.sort" :min="0" :max="999999" />
-            <span class="field-tip ml-2">{{ $t(K.sortTip) }}</span>
+            <span class="field-tip ml-2">{{ $t('deac84b6.c9846f') }}</span>
           </el-form-item>
 
-          <el-form-item :label="$t(K.displayTime)" prop="timeRange">
+          <el-form-item :label="$t('deac84b6.438907')" prop="timeRange">
             <el-date-picker
               v-model="form.timeRange"
               type="datetimerange"
               value-format="yyyy-MM-dd HH:mm:ss"
-              :start-placeholder="$t(K.startTime)"
-              :end-placeholder="$t(K.endTime)"
+              :start-placeholder="$t('deac84b6.592c59')"
+              :end-placeholder="$t('deac84b6.f78277')"
               :default-time="['00:00:00', '23:59:59']"
               class="field-datetime-range"
             />
           </el-form-item>
 
-          <el-form-item :label="$t(K.displayChannel)" prop="channel" class="channel-form-item">
+          <el-form-item :label="$t('deac84b6.faf914')" prop="channel" class="channel-form-item">
             <el-radio-group v-model="form.channel" class="channel-radio-group" @change="onChannelChange">
-              <el-radio label="mobile">{{ $t(K.channelMobile) }}</el-radio>
-              <el-radio label="pc">{{ $t(K.channelPc) }}</el-radio>
+              <el-radio label="mobile">{{ $t('deac84b6.40f82e') }}</el-radio>
+              <el-radio label="pc">{{ $t('deac84b6.3d02cc') }}</el-radio>
             </el-radio-group>
           </el-form-item>
 
-          <el-form-item :label="$t(K.jumpLink)" class="link-form-item">
+          <el-form-item :label="$t('deac84b6.dec2eb')" class="link-form-item">
             <div class="field-path">
               <SpPathSelector
                 v-model="form.linkSelector"
                 :platform="pathSelectorPlatform"
               />
             </div>
-            <p class="field-tip">{{ $t(K.jumpLinkTip) }}</p>
+            <p class="field-tip">{{ $t('deac84b6.81313d') }}</p>
           </el-form-item>
         </el-form>
       </template>
@@ -170,7 +170,6 @@ import {
   uploadHotwordImage
 } from '@/api/searchHotword'
 import { decodeMemberTaskPath, encodeMemberTaskPath } from '@/view/marketing/member-task/path-value'
-import { K } from './i18n-keys'
 
 function jumpPageToLinkSelector(jump_page) {
   if (jump_page == null || jump_page === '') return null
@@ -208,7 +207,6 @@ export default {
   components: { SpFormPlus, SpTable, SpDialogPlus, SpPathSelector },
   data() {
     return {
-      K,
       filters: {
         content: '',
         channel: '',
@@ -225,70 +223,70 @@ export default {
     rules() {
       const validateImage = (rule, value, callback) => {
         if (this.form.type === 'image' && !(value || '').trim()) {
-          callback(new Error(this.$t(K.ruleUploadImage)))
+          callback(new Error(this.$t('deac84b6.e73fd5')))
         } else {
           callback()
         }
       }
       return {
-        content: [{ required: true, message: this.$t(K.ruleContent), trigger: 'blur' }],
-        type: [{ required: true, message: this.$t(K.ruleType), trigger: 'change' }],
-        timeRange: [{ required: true, message: this.$t(K.ruleDisplayTime), trigger: 'change', type: 'array' }],
-        channel: [{ required: true, message: this.$t(K.ruleChannel), trigger: 'change' }],
+        content: [{ required: true, message: this.$t('deac84b6.39fcdf'), trigger: 'blur' }],
+        type: [{ required: true, message: this.$t('deac84b6.7ca066'), trigger: 'change' }],
+        timeRange: [{ required: true, message: this.$t('deac84b6.dde02e'), trigger: 'change', type: 'array' }],
+        channel: [{ required: true, message: this.$t('deac84b6.20f81a'), trigger: 'change' }],
         image_url: [{ validator: validateImage, trigger: 'change' }]
       }
     },
     channelFilterOptions() {
       return [
-        { label: this.$t(K.channelMobile), value: 'mobile' },
-        { label: this.$t(K.channelPc), value: 'pc' }
+        { label: this.$t('deac84b6.40f82e'), value: 'mobile' },
+        { label: this.$t('deac84b6.3d02cc'), value: 'pc' }
       ]
     },
     statusFilterOptions() {
       return [
-        { label: this.$t(K.statusNotStarted), value: 0 },
-        { label: this.$t(K.statusActive), value: 1 },
-        { label: this.$t(K.statusEnded), value: 2 }
+        { label: this.$t('deac84b6.dd4e55'), value: 0 },
+        { label: this.$t('deac84b6.c062e3'), value: 1 },
+        { label: this.$t('deac84b6.047fab'), value: 2 }
       ]
     },
     searchFormItems() {
       return [
         {
           fieldName: 'content',
-          label: this.$t(K.hotword),
+          label: this.$t('deac84b6.d9f14d'),
           component: 'input',
-          componentProps: { clearable: true, placeholder: this.$t(K.hotwordKeyword) }
+          componentProps: { clearable: true, placeholder: this.$t('deac84b6.ffa923') }
         },
         {
           fieldName: 'channel',
-          label: this.$t(K.channel),
+          label: this.$t('deac84b6.ebee05'),
           component: 'select',
           componentProps: {
             clearable: true,
-            placeholder: this.$t(K.all),
+            placeholder: this.$t('deac84b6.a8b0c2'),
             options: this.channelFilterOptions
           }
         },
         {
           fieldName: 'status',
-          label: this.$t(K.status),
+          label: this.$t('deac84b6.3fea7c'),
           component: 'select',
           componentProps: {
             clearable: true,
-            placeholder: this.$t(K.all),
+            placeholder: this.$t('deac84b6.a8b0c2'),
             options: this.statusFilterOptions
           }
         },
         {
           fieldName: 'timeRange',
-          label: this.$t(K.displayTime),
+          label: this.$t('deac84b6.438907'),
           cellWidth: 2,
           component: 'datetimepicker',
           componentProps: {
             type: 'datetimerange',
             valueFormat: 'yyyy-MM-dd HH:mm:ss',
-            startPlaceholder: this.$t(K.startTime),
-            endPlaceholder: this.$t(K.endTime),
+            startPlaceholder: this.$t('deac84b6.592c59'),
+            endPlaceholder: this.$t('deac84b6.f78277'),
             defaultTime: ['00:00:00', '23:59:59']
           }
         }
@@ -300,30 +298,30 @@ export default {
     tableColumns() {
       const vm = this
       return [
-        { key: 'content', label: vm.$t(K.hotword), minWidth: 140, showOverflowTooltip: true },
+        { key: 'content', label: vm.$t('deac84b6.d9f14d'), minWidth: 140, showOverflowTooltip: true },
         {
           key: 'type',
-          label: vm.$t(K.displayForm),
+          label: vm.$t('deac84b6.9652b8'),
           width: 80,
           formatter: (value) => {
-            if (value === 'text') return vm.$t(K.typeText)
-            if (value === 'image') return vm.$t(K.typeImage)
+            if (value === 'text') return vm.$t('deac84b6.f4b06b')
+            if (value === 'image') return vm.$t('deac84b6.20def7')
             return value
           }
         },
         {
           key: 'channel',
-          label: vm.$t(K.channel),
+          label: vm.$t('deac84b6.ebee05'),
           width: 110,
           formatter: (value) => vm.formatChannelText(value)
         },
-        { key: 'sort', label: vm.$t(K.sort), width: 80 },
-        { key: 'start_time_text', label: vm.$t(K.displayStart), minWidth: 160 },
-        { key: 'end_time_text', label: vm.$t(K.displayEnd), minWidth: 160 },
-        { key: 'status_name', label: vm.$t(K.status), width: 90 },
+        { key: 'sort', label: vm.$t('deac84b6.c360e9'), width: 80 },
+        { key: 'start_time_text', label: vm.$t('deac84b6.065473'), minWidth: 160 },
+        { key: 'end_time_text', label: vm.$t('deac84b6.9c0b58'), minWidth: 160 },
+        { key: 'status_name', label: vm.$t('deac84b6.3fea7c'), width: 90 },
         {
           key: 'actions',
-          label: vm.$t(K.actions),
+          label: vm.$t('deac84b6.2b6bc0'),
           width: 140,
           fixed: 'right',
           render: {
@@ -337,7 +335,7 @@ export default {
                     props: { type: 'text' },
                     on: { click: () => vm.openDialog(row) }
                   },
-                  vm.$t(K.edit)
+                  vm.$t('deac84b6.95b351')
                 ),
                 h(
                   'el-button',
@@ -346,7 +344,7 @@ export default {
                     class: 'text-danger',
                     on: { click: () => vm.confirmDelete(row) }
                   },
-                  vm.$t(K.remove)
+                  vm.$t('deac84b6.2f4aad')
                 )
               ])
             }
@@ -361,8 +359,8 @@ export default {
   methods: {
     formatChannelText(value) {
       const map = {
-        mobile: this.$t(K.channelMobile),
-        pc: this.$t(K.channelPc)
+        mobile: this.$t('deac84b6.40f82e'),
+        pc: this.$t('deac84b6.3d02cc')
       }
       return map[value] || value
     },
@@ -385,14 +383,14 @@ export default {
     },
     openDialog(row) {
       if (row && row.id) {
-        this.dialogTitle = this.$t(K.editHotword)
+        this.dialogTitle = this.$t('deac84b6.897e70')
         getHotwordDetail(row.id)
           .then((res) => {
             this.fillForm(res.data.data)
             this.dialogVisible = true
           })
       } else {
-        this.dialogTitle = this.$t(K.addHotword)
+        this.dialogTitle = this.$t('deac84b6.b66807')
         this.form = defaultForm()
         this.dialogVisible = true
         this.$nextTick(() => this.$refs.formRef && this.$refs.formRef.clearValidate())
@@ -444,7 +442,7 @@ export default {
         if (this.form.id) payload.id = this.form.id
         saveHotword(payload)
           .then(() => {
-            this.$message.success(this.$t(K.saveSuccess))
+            this.$message.success(this.$t('deac84b6.3b1083'))
             this.dialogVisible = false
             this.form = defaultForm()
             this.$refs.table && this.$refs.table.refresh(!!payload.id)
@@ -453,12 +451,12 @@ export default {
       })
     },
     confirmDelete(row) {
-      this.$confirm(this.$t(K.deleteConfirm, { content: row.content }), this.$t(K.tip), {
+      this.$confirm(this.$t('deac84b6.b8c9ac', { content: row.content }), this.$t('deac84b6.02d981'), {
         type: 'warning'
       })
         .then(() => removeHotword(row.id))
         .then(() => {
-          this.$message.success(this.$t(K.deleteSuccess))
+          this.$message.success(this.$t('deac84b6.0007d1'))
           this.$refs.table.refresh(false)
         })
         .catch(() => {})
@@ -475,21 +473,21 @@ export default {
       if (!file) return
       const sizeMb = file.size / 1024 / 1024
       if (sizeMb >= 5) {
-        this.$message.warning(this.$t(K.imageSizeLimit))
+        this.$message.warning(this.$t('deac84b6.98822f'))
         return
       }
       try {
         const res = await uploadHotwordImage(file)
         const url = res.data?.data?.url
         if (!url) {
-          this.$message.error(this.$t(K.uploadFailed))
+          this.$message.error(this.$t('deac84b6.54e5de'))
           return
         }
         this.form[field] = url
         if (field === 'image_url') {
           this.$refs.formRef && this.$refs.formRef.validateField('image_url')
         }
-        this.$message.success(this.$t(K.uploadSuccess))
+        this.$message.success(this.$t('deac84b6.a7699b'))
       } catch (e) {
         /* request 拦截 */
       }
