@@ -287,15 +287,17 @@ export default {
     },
     // 渲染 datetime-range 组件
     renderDateTimePicker(props = {}) {
+      const cp = this.componentProps || {}
       return (
         <div class='el-datetime-picker__wrapper'>
           <el-date-picker
             style='width: 100%'
             size={this.size || 'small'}
-            type={this.componentProps.type}
-            startPlaceholder={this.$t('1bb56920.ad93ed')}
-            default-time={['00:00:00', '23:59:59']}
-            // endPlaceholder="结束日期"
+            type={cp.type || 'datetimerange'}
+            value-format={cp.valueFormat}
+            start-placeholder={cp.startPlaceholder || this.$t('1bb56920.ad93ed')}
+            end-placeholder={cp.endPlaceholder}
+            default-time={cp.defaultTime || ['00:00:00', '23:59:59']}
             rangeSeparator={`${this.modelValue.length > 1 ? '~' : ''}`}
             value={this.modelValue}
             pickerOptions={{
