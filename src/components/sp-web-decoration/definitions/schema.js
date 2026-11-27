@@ -16,10 +16,12 @@ export const sectionFields = {
   header: {
     color_mode: field('enum', 'dark', { values: ['light', 'dark'] }),
     full_width: field('boolean', false),
-    sticky_header_type: field('string', 'none'),
+    sticky_header_type: field('enum', 'none', { values: ['none', 'always'] }),
+    background_color: field('string', '#ffffff'),
+    text_color: field('string', '#191A1D'),
     padding_top: field('string', 'xxs'),
     menu_color_style: field('string', 'pure'),
-    menu_type_desktop: field('string', 'dropdown'),
+    menu_type_desktop: field('enum', 'drawer', { values: ['drawer', 'dropdown', 'mega'] }),
     show_line_separator: field('boolean', true),
     menu: field('object', null),
     color_scheme: field('string', 'scheme-1'),
@@ -77,6 +79,7 @@ export const sectionFields = {
     full_width: field('boolean', false),
     interval: field('number', 5),
     show_text_below: field('boolean', false),
+    sync_header_theme: field('boolean', false),
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     color_scheme: field('string', 'scheme-1'),
     padding_top: field('string', 'm'),
@@ -247,7 +250,9 @@ export const blockFields = {
     image_opacity: field('number', 20),
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     enable_card: field('boolean', false),
-    color_style: field('string', 'pure')
+    color_style: field('string', 'pure'),
+    header_background_color: field('string', ''),
+    header_text_color: field('string', '')
   },
   'logo-item': {
     image: field('string', ''),
@@ -338,7 +343,9 @@ export const blockFields = {
     image_opacity: field('number', 15),
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     enable_card: field('boolean', true),
-    color_style: field('string', 'pure')
+    color_style: field('string', 'pure'),
+    header_background_color: field('string', ''),
+    header_text_color: field('string', '')
   },
   hotspot: {
     label: field('string', ''),

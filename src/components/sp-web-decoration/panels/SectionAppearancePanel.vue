@@ -1,34 +1,36 @@
 <template>
   <div class="space-y-5 text-foreground">
-    <section class="space-y-2">
-      <div class="text-sm text-muted-foreground">{{ $t('c62ed11e.f0ee28') }}</div>
-      <el-radio-group :value="value.color_mode" size="small" @input="updateColorMode">
-        <el-radio-button label="light">{{ $t('c62ed11e.48d0a0') }}</el-radio-button>
-        <el-radio-button label="dark">{{ $t('c62ed11e.41e8e8') }}</el-radio-button>
-      </el-radio-group>
-    </section>
+    <template v-if="showColorScheme">
+      <section class="space-y-2">
+        <div class="text-sm text-muted-foreground">{{ $t('c62ed11e.f0ee28') }}</div>
+        <el-radio-group :value="value.color_mode" size="small" @input="updateColorMode">
+          <el-radio-button label="light">{{ $t('c62ed11e.48d0a0') }}</el-radio-button>
+          <el-radio-button label="dark">{{ $t('c62ed11e.41e8e8') }}</el-radio-button>
+        </el-radio-group>
+      </section>
 
-    <section class="space-y-2">
-      <div class="text-sm text-muted-foreground">{{ $t('c62ed11e.4573a7') }}</div>
-      <div class="grid grid-cols-5 gap-2">
-        <button
-          v-for="scheme in colorSchemes"
-          :key="scheme.value"
-          type="button"
-          :class="[
-            'flex h-12 flex-col items-center justify-center rounded-lg border text-xs transition',
-            currentColorScheme === scheme.value
-              ? 'border-primary ring-2 ring-primary/20'
-              : 'border-border'
-          ]"
-          :style="{ background: scheme.background, color: scheme.foreground }"
-          @click="updateField('color_scheme', scheme.value)"
-        >
-          <span>A</span>
-          <span>{{ $t(scheme.labelKey) }}</span>
-        </button>
-      </div>
-    </section>
+      <section class="space-y-2">
+        <div class="text-sm text-muted-foreground">{{ $t('c62ed11e.4573a7') }}</div>
+        <div class="grid grid-cols-5 gap-2">
+          <button
+            v-for="scheme in colorSchemes"
+            :key="scheme.value"
+            type="button"
+            :class="[
+              'flex h-12 flex-col items-center justify-center rounded-lg border text-xs transition',
+              currentColorScheme === scheme.value
+                ? 'border-primary ring-2 ring-primary/20'
+                : 'border-border'
+            ]"
+            :style="{ background: scheme.background, color: scheme.foreground }"
+            @click="updateField('color_scheme', scheme.value)"
+          >
+            <span>A</span>
+            <span>{{ $t(scheme.labelKey) }}</span>
+          </button>
+        </div>
+      </section>
+    </template>
 
     <section class="space-y-2">
       <div class="text-sm text-muted-foreground">{{ $t('c62ed11e.0083f7') }}</div>
@@ -82,6 +84,10 @@ export default {
       default: () => ({})
     },
     showFullWidth: {
+      type: Boolean,
+      default: true
+    },
+    showColorScheme: {
       type: Boolean,
       default: true
     }

@@ -600,10 +600,33 @@ export default {
       this.recordHistory()
     },
     handleUpdateSettings(patch) {
+      if (patch && patch.sync_header_theme === true) {
+        this.clearOtherSyncHeaderThemes()
+      }
       this.$store.commit('decoration/updateSelectedSectionSettings', patch)
       this.recordHistory()
     },
+    clearOtherSyncHeaderThemes() {
+      const currentId = this.$store.state.decoration.selectedSectionId
+      if (!currentId) return
+      const scopes = [this.dsl, this.headerDsl, this.footerDsl].filter(Boolean)
+      scopes.forEach((scopeDsl) => {
+        const sections = scopeDsl?.sections || {}
+        Object.keys(sections).forEach((sectionId) => {
+          if (sectionId === currentId) return
+          const section = sections[sectionId]
+          if (!section || section.settings?.sync_header_theme !== true) return
+          this.$store.commit('decoration/updateSectionSettings', {
+            sectionId,
+            patch: { sync_header_theme: false }
+          })
+        })
+      })
+    },
     handleUpdateSection(nextSection) {
+      if (nextSection?.settings?.sync_header_theme === true) {
+        this.clearOtherSyncHeaderThemes()
+      }
       this.$store.commit('decoration/replaceSelectedSection', cloneValue(nextSection))
       this.recordHistory()
     },
