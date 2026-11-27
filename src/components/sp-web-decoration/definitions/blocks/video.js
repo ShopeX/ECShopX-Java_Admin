@@ -23,7 +23,6 @@ export default {
     color_mode: 'light',
     enable_card: true,
     color_style: 'pure',
-    header_background_color: '',
     header_text_color: ''
   }
 }
