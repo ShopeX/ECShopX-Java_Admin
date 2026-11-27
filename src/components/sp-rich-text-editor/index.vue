@@ -134,7 +134,7 @@ export default {
   methods: {
     execCmd(cmd) {
       if (this.disabled) return
-      this.focusEditor()
+      this.ensureFormatSelection()
       document.execCommand(cmd, false, null)
       this.updateStates()
       this.emitInput()
@@ -150,9 +150,21 @@ export default {
     saveSelection() {
       const selection = window.getSelection()
       if (!selection || selection.rangeCount === 0) return
+      if (!this.$refs.editor) return
 
       const range = selection.getRangeAt(0)
       if (!this.$refs.editor.contains(range.commonAncestorContainer)) return
+
+      // 点工具栏/取色器时焦点离开，selection 会塌成 caret；此时保留上次有效选区
+      if (
+        document.activeElement !== this.$refs.editor &&
+        range.collapsed &&
+        this.savedRange &&
+        !this.savedRange.collapsed
+      ) {
+        return
+      }
+
       this.savedRange = range.cloneRange()
     },
     restoreSelection() {
@@ -162,14 +174,37 @@ export default {
       selection.removeAllRanges()
       selection.addRange(this.savedRange)
     },
-    focusEditor() {
-      this.$refs.editor.focus()
+    ensureFormatSelection() {
+      const editor = this.$refs.editor
+      if (!editor) return
+      editor.focus()
       this.restoreSelection()
       document.execCommand('styleWithCSS', false, true)
+
+      const selection = window.getSelection()
+      if (!selection) return
+
+      const hasText = Boolean((editor.textContent || '').replace(/\u200b/g, '').trim())
+      const selectionOutside =
+        selection.rangeCount === 0 ||
+        !editor.contains(selection.anchorNode) ||
+        !editor.contains(selection.focusNode)
+      const needsSelectAll = hasText && (selectionOutside || selection.isCollapsed)
+
+      if (!needsSelectAll) return
+
+      const range = document.createRange()
+      range.selectNodeContents(editor)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      this.savedRange = range.cloneRange()
+    },
+    focusEditor() {
+      this.ensureFormatSelection()
     },
     applyColor(color) {
       if (this.disabled || !color) return
-      this.focusEditor()
+      this.ensureFormatSelection()
       document.execCommand('foreColor', false, color)
       this.currentColor = color
       this.emitInput()
@@ -178,6 +213,18 @@ export default {
     openColorPicker() {
       if (this.disabled) return
       this.saveSelection()
+      // 未选中文字时，先记住全选，避免取色后样式落空
+      const editor = this.$refs.editor
+      if (
+        editor &&
+        this.savedRange &&
+        this.savedRange.collapsed &&
+        (editor.textContent || '').trim()
+      ) {
+        const range = document.createRange()
+        range.selectNodeContents(editor)
+        this.savedRange = range.cloneRange()
+      }
       this.$nextTick(() => {
         const trigger =
           this.$refs.colorPicker &&

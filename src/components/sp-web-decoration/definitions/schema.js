@@ -82,6 +82,60 @@ export const sectionFields = {
     padding_top: field('string', 'm'),
     padding_bottom: field('string', 'm')
   },
+  'logo-marquee': {
+    title: field('string', ''),
+    subtitle: field('string', ''),
+    image_height: field('number', 80),
+    enable_auto_play: field('boolean', true),
+    scroll_animation: field('enum', 'left', {
+      values: ['left', 'right', 'alternate', 'double']
+    }),
+    scroll_speed: field('number', 28),
+    full_width: field('boolean', false),
+    color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'm'),
+    padding_bottom: field('string', 'm')
+  },
+  'review-showcase': {
+    title: field('string', ''),
+    subtitle: field('string', ''),
+    full_width: field('boolean', false),
+    color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'm'),
+    padding_bottom: field('string', 'm')
+  },
+  'news-cards': {
+    title: field('string', ''),
+    subtitle: field('string', ''),
+    full_width: field('boolean', false),
+    color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'm'),
+    padding_bottom: field('string', 'm')
+  },
+  'benefit-cards': {
+    title: field('string', ''),
+    subtitle: field('string', ''),
+    full_width: field('boolean', false),
+    color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'm'),
+    padding_bottom: field('string', 'm')
+  },
+  'thumb-hero-carousel': {
+    height: field('enum', 'large', { values: ['small', 'medium', 'large'] }),
+    enable_auto_play: field('boolean', true),
+    interval: field('number', 5),
+    active_color: field('string', ''),
+    groups: field('array', []),
+    full_width: field('boolean', true),
+    color_mode: field('enum', 'dark', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'none'),
+    padding_bottom: field('string', 'none')
+  },
   'image-hotspot': {
     pc_image: field('string', '', { aliases: ['imageUrl', 'image_url', 'image'] }),
     mobile_image: field('string', '', { aliases: ['mobileImage', 'mobile_image_url'] }),
@@ -117,7 +171,8 @@ export const sectionFields = {
     size: field('enum', 'medium', {
       values: ['xsmall', 'small', 'medium', 'large', 'xlarge']
     }),
-    alignment: field('enum', 'center', { values: ['left', 'center', 'right'] }),
+    header_layout: field('enum', 'stack', { values: ['stack', 'split', 'stack-center'] }),
+    alignment: field('enum', 'left', { values: ['left', 'center', 'right'] }),
     columns: field('number', 4),
     spacing: field('enum', 'medium', { values: ['none', 'small', 'medium', 'large'] }),
     full_width: field('boolean', false),
@@ -193,6 +248,76 @@ export const blockFields = {
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     enable_card: field('boolean', false),
     color_style: field('string', 'pure')
+  },
+  'logo-item': {
+    image: field('string', ''),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    })
+  },
+  'review-item': {
+    image: field('string', ''),
+    quote: field('string', ''),
+    author: field('string', ''),
+    rating: field('string', '4.9'),
+    product_name: field('string', ''),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    })
+  },
+  'news-item': {
+    tag: field('string', ''),
+    title: field('string', ''),
+    image: field('string', ''),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    })
+  },
+  'benefit-item': {
+    image: field('string', ''),
+    title: field('string', ''),
+    desc: field('string', ''),
+    button_text: field('string', ''),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    })
+  },
+  'thumb-hero-slide': {
+    group_id: field('string', ''),
+    pc_image: field('string', ''),
+    mobile_image: field('string', ''),
+    thumb_image: field('string', ''),
+    content_layout: field('enum', 'left', { values: ['left', 'center', 'right'] }),
+    title: field('string', ''),
+    tag: field('string', ''),
+    quote: field('string', ''),
+    button_text: field('string', ''),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    }),
+    logo_image: field('string', ''),
+    active_caption: field('string', ''),
+    overlay_color: field('string', '')
   },
   video: {
     videoUrl: field('string', ''),

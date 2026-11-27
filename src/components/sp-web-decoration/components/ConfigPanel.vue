@@ -41,6 +41,8 @@
 
 <script>
 import CarouselPanel from '../panels/CarouselPanel.vue'
+import ThumbHeroCarouselPanel from '../panels/ThumbHeroCarouselPanel.vue'
+import LogoMarqueePanel from '../panels/LogoMarqueePanel.vue'
 import ImageHotspotPanel from '../panels/ImageHotspotPanel.vue'
 import ProductShelfPanel from '../panels/ProductShelfPanel.vue'
 import ProductTabShelfPanel from '../panels/ProductTabShelfPanel.vue'
@@ -48,6 +50,8 @@ import HeaderPanel from '../panels/HeaderPanel.vue'
 import FooterPanel from '../panels/FooterPanel.vue'
 import AnnouncementBarPanel from '../panels/AnnouncementBarPanel.vue'
 import ImageBlockPanel from '../panels/ImageBlockPanel.vue'
+import ThumbHeroSlideBlockPanel from '../panels/ThumbHeroSlideBlockPanel.vue'
+import LogoItemBlockPanel from '../panels/LogoItemBlockPanel.vue'
 import VideoBlockPanel from '../panels/VideoBlockPanel.vue'
 import HotspotBlockPanel from '../panels/HotspotBlockPanel.vue'
 import NavItemBlockPanel from '../panels/NavItemBlockPanel.vue'
@@ -70,6 +74,8 @@ const sectionPanelMap = {
   footer: FooterPanel,
   'main-carousel': CarouselPanel,
   carousel: CarouselPanel,
+  'thumb-hero-carousel': ThumbHeroCarouselPanel,
+  'logo-marquee': LogoMarqueePanel,
   'image-hotspot': ImageHotspotPanel,
   'product-shelf': ProductShelfPanel,
   'product-tab-shelf': ProductTabShelfPanel
@@ -78,6 +84,8 @@ const sectionPanelMap = {
 const blockPanelMap = {
   announcement: AnnouncementBlockPanel,
   image: ImageBlockPanel,
+  'thumb-hero-slide': ThumbHeroSlideBlockPanel,
+  'logo-item': LogoItemBlockPanel,
   video: VideoBlockPanel,
   hotspot: HotspotBlockPanel,
   'nav-item': NavItemBlockPanel,
@@ -92,6 +100,8 @@ export default {
   name: 'ConfigPanel',
   components: {
     CarouselPanel,
+    ThumbHeroCarouselPanel,
+    LogoMarqueePanel,
     ImageHotspotPanel,
     ProductShelfPanel,
     ProductTabShelfPanel,
@@ -99,6 +109,8 @@ export default {
     FooterPanel,
     AnnouncementBarPanel,
     ImageBlockPanel,
+    ThumbHeroSlideBlockPanel,
+    LogoItemBlockPanel,
     VideoBlockPanel,
     HotspotBlockPanel,
     NavItemBlockPanel,

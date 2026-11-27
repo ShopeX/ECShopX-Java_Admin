@@ -9,8 +9,11 @@ const { Image, MapPin, LayoutGrid, PanelTop, Home, PanelBottom } = LUCIDE_ICONS
 const SECTION_INSERT_ICON = {
   'main-carousel': Image,
   carousel: Image,
+  'thumb-hero-carousel': Image,
+  'logo-marquee': Image,
   'image-hotspot': MapPin,
   'product-shelf': LayoutGrid,
+  'product-tab-shelf': LayoutGrid,
   'announcement-bar': PanelTop,
   header: Home,
   footer: PanelBottom
