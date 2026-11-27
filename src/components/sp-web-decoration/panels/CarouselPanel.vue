@@ -53,6 +53,14 @@
         <span class="text-sm text-muted-foreground">{{ $t('5987e78b.574f2f') }}</span>
         <el-switch :value="settings.enable_arrow" @input="updateField('enable_arrow', $event)" />
       </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm text-muted-foreground">{{ $t('5987e78b.d75c57') }}</span>
+        <el-switch
+          :value="settings.sync_header_theme"
+          @input="updateSyncHeaderTheme($event)"
+        />
+      </div>
     </section>
 
     <section v-if="settings.enable_auto_play" class="space-y-2">
@@ -109,6 +117,9 @@ export default {
       this.$emit('change', {
         [field]: fieldValue
       })
+    },
+    updateSyncHeaderTheme(enabled) {
+      this.updateField('sync_header_theme', Boolean(enabled))
     }
   }
 }
