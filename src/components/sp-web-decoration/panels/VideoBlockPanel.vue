@@ -24,16 +24,28 @@
       </div>
     </section>
 
-    <section v-if="syncHeaderTheme" class="space-y-2">
-      <div class="flex items-center justify-between gap-3">
-        <span class="text-sm text-muted-foreground">{{ $t('ab6232d1.268b37') }}</span>
-        <el-color-picker
-          :value="settings.header_text_color || undefined"
-          size="small"
-          @change="updateField('header_text_color', $event || '')"
-        />
-      </div>
-    </section>
+    <template v-if="syncHeaderTheme">
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-muted-foreground">{{ $t('ab6232d1.ff6e6b') }}</span>
+          <el-color-picker
+            :value="settings.header_background_color || undefined"
+            size="small"
+            @change="updateField('header_background_color', $event || '')"
+          />
+        </div>
+      </section>
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-muted-foreground">{{ $t('ab6232d1.268b37') }}</span>
+          <el-color-picker
+            :value="settings.header_text_color || undefined"
+            size="small"
+            @change="updateField('header_text_color', $event || '')"
+          />
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 

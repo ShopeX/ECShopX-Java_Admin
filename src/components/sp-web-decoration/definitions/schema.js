@@ -251,6 +251,7 @@ export const blockFields = {
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     enable_card: field('boolean', false),
     color_style: field('string', 'pure'),
+    header_background_color: field('string', ''),
     header_text_color: field('string', '')
   },
   'logo-item': {
@@ -343,6 +344,7 @@ export const blockFields = {
     color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
     enable_card: field('boolean', true),
     color_style: field('string', 'pure'),
+    header_background_color: field('string', ''),
     header_text_color: field('string', '')
   },
   hotspot: {
