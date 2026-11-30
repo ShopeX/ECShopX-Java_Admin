@@ -31,11 +31,14 @@
     <el-tag
       v-for="(item, index) in list"
       :key="item.tag_id || index"
-      :effect="noBackground ? (item.selected ? 'dark' : 'plain') : item.selected ? 'light' : 'plain'"
+      :effect="
+        noBackground ? (item.selected ? 'dark' : 'plain') : item.selected ? 'light' : 'plain'
+      "
       :type="noBackground && item.selected ? 'primary' : undefined"
       :size="tagSize"
       :color="noBackground ? '' : item.tag_color"
       :style="noBackground ? undefined : { color: item.font_color }"
+      :class="{ 'is-selected': selectionBabel && item.selected && !noBackground }"
       class="cursor-pointer select-none"
       @click="selectLabel(item, index)"
     >
@@ -106,3 +109,10 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.is-selected {
+  outline: 2px solid var(--themeColor, #1480e3);
+  outline-offset: 1px;
+}
+</style>
