@@ -111,6 +111,10 @@ export default {
 </script>
 
 <style scoped>
+.el-tag--dark {
+  color: #fff;
+}
+
 .is-selected {
   outline: 2px solid var(--themeColor, #1480e3);
   outline-offset: 1px;
