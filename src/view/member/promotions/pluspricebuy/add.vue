@@ -46,7 +46,7 @@
             <el-radio label="4"> {{ $t('4262458d.8f5e18') }} </el-radio>
           </el-radio-group>
           <div v-if="!zdItemHidden" style="position: relative">
-            <SkuSelector :data="relItems" @change="getItems">
+            <SkuSelector :data="relItems" :presale="false" @change="getItems">
               <template #selectGoodsButton>
                 <el-upload
                   style="display: inline-block"
@@ -362,6 +362,7 @@
       :get-params="getParams"
       :rel-items-ids="relGiftIds"
       is-spec
+      :presale="false"
       :item-type="form.item_type"
       @chooseStore="chooseGiftsAction"
       @closeStoreDialog="closeGiftsDialogAction"

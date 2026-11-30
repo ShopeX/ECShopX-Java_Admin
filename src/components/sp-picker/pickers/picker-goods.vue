@@ -277,6 +277,12 @@ export default {
         ...this.formData,
         category: category[category.length - 1]
       }
+      const lockedPresale = this.value?.queryParams?.is_presale
+      if (lockedPresale === 0 || lockedPresale === '0' || lockedPresale === false) {
+        params.is_presale = 0
+      } else if (lockedPresale === 1 || lockedPresale === '1' || lockedPresale === true) {
+        params.is_presale = 1
+      }
       if (this.IS_SUPPLIER()) {
         params.operate_source = 'supplier'
       }

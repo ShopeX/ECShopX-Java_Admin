@@ -25,6 +25,7 @@
             :get-status="setMainStatus"
             :single="singleData"
             :rel-items-ids="relMain"
+            :presale="false"
             :item-type="form.item_type"
             @chooseStore="chooseMainAction"
             @closeStoreDialog="closeMainDialogAction"
@@ -87,6 +88,7 @@
         :need-store="true"
         :lock-store="true"
         :limit="1"
+        :presale="false"
         :hidden-data="relMain"
         @change="getItems"
       />

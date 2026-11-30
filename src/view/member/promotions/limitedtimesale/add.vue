@@ -123,7 +123,7 @@
         </el-radio-group>
       </el-form-item>
       <div v-if="!zdItemHidden" style="position: relative">
-        <SkuSelector :data="relItems" @change="getItems">
+        <SkuSelector :data="relItems" :presale="false" @change="getItems">
           <template #selectGoodsButton>
             <el-upload
               style="display: inline-block"

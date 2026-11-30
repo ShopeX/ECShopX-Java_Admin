@@ -76,6 +76,7 @@
       :rel-items-ids="relItems"
       :hidden-data="hiddenItem"
       :item-type="item_type"
+      :presale="presale"
       @chooseStore="handleGoodsSubmit"
       @closeStoreDialog="handleGoodsDialogHide"
     />
@@ -118,6 +119,11 @@ export default {
       default: false
     },
     isInputShow: {
+      type: Boolean,
+      default: true
+    },
+    /** false 时选品只展示非预售商品 */
+    presale: {
       type: Boolean,
       default: true
     }

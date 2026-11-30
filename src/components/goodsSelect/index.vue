@@ -149,7 +149,7 @@
             v-model="params.is_presale"
             :placeholder="$t('presale.filterLabel')"
             clearable
-            :disabled="presale ? setSearch : presale"
+            :disabled="!presale || setSearch"
             @change="searchByKey"
           >
             <el-option :value="1" :label="$t('presale.filterYes')" />
