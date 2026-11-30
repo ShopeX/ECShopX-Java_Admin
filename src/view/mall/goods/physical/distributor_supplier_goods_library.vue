@@ -147,6 +147,7 @@
 import moment from 'moment'
 import { GOODS_APPLY_STATUS } from '@/consts'
 import { batchSyncToShop } from '@/api/goods'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
 
 export default {
   data() {
@@ -223,6 +224,17 @@ export default {
               return (
                 <div>
                   <div style="white-space: normal;">
+                    {presaleListTagKey(scope.row) && (
+                      <el-tag
+                        size="mini"
+                        effect="plain"
+                        type="warning"
+                        class={PRESALE_LIST_TAG_CLASS}
+                        style="margin-right: 4px;"
+                      >
+                        {this.$t(presaleListTagKey(scope.row))}
+                      </el-tag>
+                    )}
                     {scope.row.itemName}
                     {!scope.row.nospec && (
                       <el-tag

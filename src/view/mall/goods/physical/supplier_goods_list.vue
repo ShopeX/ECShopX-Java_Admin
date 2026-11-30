@@ -398,6 +398,7 @@ import { IS_ADMIN, IS_SUPPLIER } from '@/utils'
 import { getPageCode } from '@/api/marketing'
 import { GOODS_APPLY_STATUS } from '@/consts'
 import districtOptions from '@/mixins/districtOptions'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
 
 export default {
   mixins: [districtOptions],
@@ -923,6 +924,17 @@ export default {
                   })}
                   <div style='flex: 1; min-width: 0;'>
                   <div style='white-space: normal;'>
+                    {presaleListTagKey(scope.row) && (
+                      <el-tag
+                        size='mini'
+                        effect='plain'
+                        type='warning'
+                        class={PRESALE_LIST_TAG_CLASS}
+                        style='margin-right: 4px;'
+                      >
+                        {this.$t(presaleListTagKey(scope.row))}
+                      </el-tag>
+                    )}
                     {scope.row.itemName}
                     {!scope.row.nospec && (
                       <el-tag
