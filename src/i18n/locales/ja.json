@@ -24219,7 +24219,7 @@
   "presale.footerLink": "最長予約日数を設定",
   "presale.skuStock": "予約在庫",
   "presale.skuStockPlaceholder": "0-999999",
-  "presale.skuStockHint": "注文で在庫を差し引きます。未払いキャンセル、支払い後キャンセル、アフターサービス、返金完了時に在庫を戻します。",
+  "presale.skuStockHint": "注文で在庫を差し引きます。未発送の注文は、キャンセル後に在庫を戻します。",
   "presale.errMode": "予約販売方式を選択してください",
   "presale.errFullTime": "全額支払い期間を選択してください",
   "presale.errTimeOrder": "時間の前後関係が正しくありません。開始と終了を確認してください",
