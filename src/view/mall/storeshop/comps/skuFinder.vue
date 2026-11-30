@@ -25,7 +25,6 @@ export default {
   props: {
     itemId: String,
     distributorId: String,
-    isTotalStore: Boolean,
     isSuplier: Boolean
   },
   data() {
@@ -45,7 +44,7 @@ export default {
             name: this.$t('9d6614b0.0eac88'),
             key: 'store',
             width: 120,
-            showType: !this.isTotalStore ? 'editable' : '',
+            showType: 'editable',
             componentProps: {
               class: 'flex items-center whitespace-nowrap',
               change: async (v, row) => {
@@ -68,7 +67,7 @@ export default {
             name: this.$t('9d6614b0.cf187a'),
             key: 'price',
             width: 150,
-            showType: !this.isTotalStore ? 'editable' : '',
+            showType: 'editable',
             componentProps: {
               class: 'flex items-center whitespace-nowrap',
               change: async (v, row) => {

@@ -184,8 +184,7 @@ export default {
       editRow: {},
       itemSkuForm: {
         itemName: '',
-        itemId: '',
-        is_total_store: false
+        itemId: ''
       },
       loading: false,
       itemSkuFormList: [
@@ -195,7 +194,6 @@ export default {
             <skuFinder
               itemId={this.itemSkuForm.itemId}
               isSuplier={this.editRow.supplier_id != '0'}
-              isTotalStore={this.itemSkuForm.is_total_store}
               distributorId={this.searchParams.distributor_id}
             />
           )
@@ -322,7 +320,6 @@ export default {
               handler: async ([row]) => {
                 this.itemSkuForm.itemName = row.itemName
                 this.itemSkuForm.itemId = row.itemId
-                this.itemSkuForm.is_total_store = row.is_total_store
                 this.editRow = row
                 this.itemSkuDialog = true
               }
@@ -663,29 +660,6 @@ export default {
             distributor_id: this.searchParams.distributor_id,
             goods_id: JSON.stringify(this.selectItems.map((item) => item.goods_id)),
             is_can_sale: command == '1'
-          })
-          this.$message.success(this.$t('8c556aa3.33130f'))
-          this.$refs.finder.refresh()
-        } catch (error) {
-          this.$message.error(this.$t('8c556aa3.5fa802'))
-        } finally {
-          this.loading = false
-        }
-      } else if (command == '3' || command == '4') {
-        let remainItems = this.selectItems
-        if (this.IS_ADMIN() && this.VERSION_STANDARD()) {
-          remainItems = this.selectItems.filter((item) => item.supplier_id == '0')
-        }
-        if (!remainItems.length) {
-          this.$message.error(this.$t('8c556aa3.20e46f'))
-          return
-        }
-        this.loading = true
-        try {
-          await this.$api.marketing.updateDistributorItem({
-            distributor_id: this.searchParams.distributor_id,
-            goods_id: JSON.stringify(remainItems.map((item) => item.goods_id)),
-            is_total_store: command == '3'
           })
           this.$message.success(this.$t('8c556aa3.33130f'))
           this.$refs.finder.refresh()
