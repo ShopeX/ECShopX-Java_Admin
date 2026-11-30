@@ -228,10 +228,10 @@
           </el-button>
           <el-dropdown-menu slot="dropdown">
             <el-dropdown-item command="true">
-              {{ $t('b2fe051e.7854b5') }}
+              {{ storeStatusLabel('enable') }}
             </el-dropdown-item>
             <el-dropdown-item command="false">
-              {{ $t('b2fe051e.710ad0') }}
+              {{ storeStatusLabel('disable') }}
             </el-dropdown-item>
             <el-dropdown-item command="closed">
               {{ $t('b2fe051e.d2b1c3') }}
@@ -1167,10 +1167,10 @@ export default {
   },
   methods: {
     storeStatusLabel(type) {
-      // 平台端（含 STANDARD）统一使用「启用/禁用门店」文案
+      const isCloudStore = this.VERSION_STANDARD()
       const keyMap = {
-        enable: 'b2fe051e.7854b5',
-        disable: 'b2fe051e.710ad0'
+        enable: isCloudStore ? 'b2fe051e.c8f21a' : 'b2fe051e.7854b5',
+        disable: isCloudStore ? 'b2fe051e.d9e32b' : 'b2fe051e.710ad0'
       }
       return this.$t(keyMap[type])
     },
@@ -1479,10 +1479,10 @@ export default {
     },
     batchStatusConfirmMessage(isValid) {
       if (isValid === 'true') {
-        return this.$t('b2fe051e.31ffeb')
+        return this.$t(this.VERSION_STANDARD() ? 'b2fe051e.e0f43c' : 'b2fe051e.31ffeb')
       }
       if (isValid === 'false') {
-        return this.$t('b2fe051e.3abe79')
+        return this.$t(this.VERSION_STANDARD() ? 'b2fe051e.f1a54d' : 'b2fe051e.3abe79')
       }
       if (isValid === 'closed') {
         return this.$t('b2fe051e.c9d4e1')
