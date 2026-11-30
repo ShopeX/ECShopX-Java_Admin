@@ -24277,6 +24277,7 @@
   "presale.errMember": "Select at least one member level",
   "presale.errSkuStock": "Enter presale stock between 0 and 999999",
   "presale.filterLabel": "Presale product",
+  "presale.filterWhether": "Presale",
   "presale.orderClassLabel": "Presale order",
   "presale.filterYes": "Yes",
   "presale.filterNo": "No",

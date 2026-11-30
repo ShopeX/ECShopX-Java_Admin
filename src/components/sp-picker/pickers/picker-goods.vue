@@ -115,6 +115,12 @@
           <el-option :value="false" :label="$t('a7e61545.c9744f')" />
         </el-select>
       </SpFilterFormItem>
+      <SpFilterFormItem prop="is_presale">
+        <el-select v-model="formData.is_presale" :placeholder="$t('presale.filterWhether')" clearable>
+          <el-option :value="1" :label="$t('presale.filterYes')" />
+          <el-option :value="0" :label="$t('presale.filterNo')" />
+        </el-select>
+      </SpFilterFormItem>
 
       <SpFilterFormItem prop="item_bn">
         <el-input v-model="formData.item_bn" :placeholder="$t('a7e61545.db1e8f')" />
@@ -147,6 +153,8 @@
 
 <script>
 import { SALES_STATUS, GOOD_CATEGORY, GOOD_CATEGORY_MAP } from '@/consts'
+import { buildPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
+import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
 import BasePicker from './base'
 import PageMixin from '../mixins/page'
 export default {
@@ -171,6 +179,7 @@ export default {
       supplier_name: '',
       item_holder: '',
       is_gift: '',
+      is_presale: null,
       item_bn: '',
       goods_bn: ''
     }
@@ -214,7 +223,28 @@ export default {
                 }
               })
           },
-          { name: t('a7e61545.1fd1d5'), key: 'item_name' },
+          {
+            name: t('a7e61545.1fd1d5'),
+            key: 'item_name',
+            render: (h, { row }) => {
+              const tagKey = presaleListTagKey(row)
+              const children = []
+              if (tagKey) {
+                children.push(
+                  h(
+                    'el-tag',
+                    {
+                      props: { size: 'mini', effect: 'plain', type: 'warning' },
+                      style: { marginRight: '4px' }
+                    },
+                    t(tagKey)
+                  )
+                )
+              }
+              children.push(row.item_name || row.itemName)
+              return h('span', {}, children)
+            }
+          },
           { name: t('a7e61545.b54bd0'), key: 'item_bn', width: 120 },
           { name: t('a7e61545.18ea2a'), key: 'goods_bn', width: 120 },
           {
@@ -277,6 +307,7 @@ export default {
         ...this.formData,
         category: category[category.length - 1]
       }
+      params = buildPresaleQuery(params)
       const lockedPresale = this.value?.queryParams?.is_presale
       if (lockedPresale === 0 || lockedPresale === '0' || lockedPresale === false) {
         params.is_presale = 0
@@ -313,6 +344,7 @@ export default {
         supplier_name: '',
         item_holder: '',
         is_gift: '',
+        is_presale: null,
         item_bn: '',
         goods_bn: ''
       }

@@ -24218,6 +24218,7 @@
   "presale.errMember": "請選擇允許購買的會員等級",
   "presale.errSkuStock": "請輸入 0-999999 的預售庫存",
   "presale.filterLabel": "預售商品",
+  "presale.filterWhether": "是否預售",
   "presale.orderClassLabel": "預售訂單",
   "presale.filterYes": "是",
   "presale.filterNo": "否",

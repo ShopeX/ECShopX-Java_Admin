@@ -40,6 +40,7 @@
 import SpFormPlus from '@/components/sp-form-plus'
 import SpTable from '@/components/sp-table'
 import { getCurrentCountryCode } from '@/i18n'
+import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
 
 const defaultSearchParams = () => ({
   keywords: '',
@@ -173,6 +174,7 @@ export default {
       ]
     },
     columns() {
+      const t = this.$t.bind(this)
       return [
         {
           name: '图片',
@@ -190,7 +192,33 @@ export default {
               })
           }
         },
-        { name: '商品名称', key: 'item_name', minWidth: 220 },
+        {
+          name: '商品名称',
+          key: 'item_name',
+          minWidth: 220,
+          render: {
+            functional: true,
+            render: (h, { props }) => {
+              const row = props.row
+              const tagKey = presaleListTagKey(row)
+              const children = []
+              if (tagKey) {
+                children.push(
+                  h(
+                    'el-tag',
+                    {
+                      props: { size: 'mini', effect: 'plain', type: 'warning' },
+                      style: { marginRight: '4px' }
+                    },
+                    t(tagKey)
+                  )
+                )
+              }
+              children.push(row.item_name || row.itemName)
+              return h('span', {}, children)
+            }
+          }
+        },
         { name: '货号', key: 'item_bn' },
         {
           name: '售价',

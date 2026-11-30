@@ -130,6 +130,12 @@
           <el-option :value="false" :label="$t('3157a2d5.c9744f')" />
         </el-select>
       </SpFilterFormItem>
+      <SpFilterFormItem v-if="!value.isPointGoods" prop="is_presale">
+        <el-select v-model="formData.is_presale" :placeholder="$t('presale.filterWhether')" clearable>
+          <el-option :value="1" :label="$t('presale.filterYes')" />
+          <el-option :value="0" :label="$t('presale.filterNo')" />
+        </el-select>
+      </SpFilterFormItem>
       <SpFilterFormItem v-if="!value.isPointGoods" prop="is_prescription">
         <el-select
           v-model="formData.is_prescription"
@@ -166,6 +172,8 @@
 <script>
 import { SALES_STATUS, GOOD_CATEGORY, GOOD_CATEGORY_MAP } from '@/consts'
 import { cloneDeep } from 'lodash'
+import { buildPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
+import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
 import BasePicker from './base'
 import PageMixin from '../mixins/page'
 export default {
@@ -187,6 +195,7 @@ export default {
       supplier_name: '',
       item_holder: '',
       is_gift: '',
+      is_presale: null,
       is_prescription: '',
       item_bn: ''
     }
@@ -247,7 +256,19 @@ export default {
                     }
                   })
                 ]),
-                h('div', { class: 'item-name' }, row.itemName)
+                h('div', { class: 'item-name' }, [
+                  presaleListTagKey(row)
+                    ? h(
+                        'el-tag',
+                        {
+                          props: { size: 'mini', effect: 'plain', type: 'warning' },
+                          style: { marginRight: '4px' }
+                        },
+                        t(presaleListTagKey(row))
+                      )
+                    : null,
+                  row.itemName
+                ])
               ])
           },
           { name: t('3157a2d5.b54bd0'), key: 'item_bn', width: 120 },
@@ -301,16 +322,16 @@ export default {
     beforeSearch(params) {
       const { category } = this.formData
       if (this.value.isPointGoods) {
-        return {
+        return buildPresaleQuery({
           ...params,
           item_type: 'normal',
           approve_status: 'onsale',
           is_warning: false,
           ...this.formData,
           category: category[category.length - 1]
-        }
+        })
       }
-      params = {
+      params = buildPresaleQuery({
         ...params,
         item_type: 'normal',
         special_type: ['normal', 'drug'],
@@ -318,6 +339,12 @@ export default {
         is_sku: false,
         ...this.formData,
         category: category[category.length - 1]
+      })
+      const lockedPresale = this.value?.queryParams?.is_presale
+      if (lockedPresale === 0 || lockedPresale === '0' || lockedPresale === false) {
+        params.is_presale = 0
+      } else if (lockedPresale === 1 || lockedPresale === '1' || lockedPresale === true) {
+        params.is_presale = 1
       }
       return params
     },

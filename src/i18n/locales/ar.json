@@ -24201,6 +24201,7 @@
   "presale.errMember": "يرجى اختيار مستوى عضو واحد على الأقل",
   "presale.errSkuStock": "أدخل مخزون البيع المسبق بين 0 و999999",
   "presale.filterLabel": "منتج البيع المسبق",
+  "presale.filterWhether": "هل هو بيع مسبق",
   "presale.orderClassLabel": "طلب البيع المسبق",
   "presale.filterYes": "نعم",
   "presale.filterNo": "لا",

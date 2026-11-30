@@ -169,6 +169,7 @@ import PageMixin from '../mixins/page'
 import { createSetting } from '@shopex-ui/finder'
 import { GOOD_CATEGORY_MAP } from '@/consts'
 import { getGoodsAttr } from '@/api/goods'
+import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
 
 export default {
   name: 'PickerGoods',
@@ -256,7 +257,19 @@ export default {
                     ]
                   ),
                   h('div', { class: 'flex-1' }, [
-                    h('div', { class: 'text-gray-800 mt-1' }, row.itemName),
+                    h('div', { class: 'text-gray-800 mt-1' }, [
+                      presaleListTagKey(row)
+                        ? h(
+                            'el-tag',
+                            {
+                              props: { size: 'mini', effect: 'plain', type: 'warning' },
+                              style: { marginRight: '4px' }
+                            },
+                            t(presaleListTagKey(row))
+                          )
+                        : null,
+                      row.itemName
+                    ]),
                     h(
                       'div',
                       { class: 'text-xs bg-gray-100 inline-block px-1 leading-[18px]' },

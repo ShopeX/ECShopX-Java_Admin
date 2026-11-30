@@ -183,7 +183,20 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column min-width="180" :label="$t('8e248734.1fd1d5')">
+        <template slot-scope="scope">
+          <el-tag
+            v-if="presaleListTagKey(scope.row)"
+            size="mini"
+            effect="plain"
+            type="warning"
+            style="margin-right: 4px"
+          >
+            {{ $t(presaleListTagKey(scope.row)) }}
+          </el-tag>
+          {{ scope.row.itemName }}
+        </template>
+      </el-table-column>
       <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
@@ -245,7 +258,20 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column min-width="180" :label="$t('8e248734.1fd1d5')">
+        <template slot-scope="scope">
+          <el-tag
+            v-if="presaleListTagKey(scope.row)"
+            size="mini"
+            effect="plain"
+            type="warning"
+            style="margin-right: 4px"
+          >
+            {{ $t(presaleListTagKey(scope.row)) }}
+          </el-tag>
+          {{ scope.row.itemName }}
+        </template>
+      </el-table-column>
       <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
@@ -312,6 +338,7 @@ import { getDefaultCurrency } from '@/api/company'
 import { getDistributorItems } from '@/api/marketing'
 import { GOOD_CATEGORY_MAP } from '../../consts'
 import { buildPresaleQuery, pickerPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
+import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
 
 export default {
   components: {
@@ -462,6 +489,7 @@ export default {
   },
 
   methods: {
+    presaleListTagKey,
     itemPic(row) {
       const pics = row?.pics
       if (Array.isArray(pics) && pics.length) return pics[0]

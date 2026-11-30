@@ -24235,6 +24235,7 @@
   "presale.errMember": "Выберите хотя бы один уровень участника",
   "presale.errSkuStock": "Введите запас предзаказа от 0 до 999999",
   "presale.filterLabel": "Товар предзаказа",
+  "presale.filterWhether": "Предзаказ",
   "presale.orderClassLabel": "Заказ предзаказа",
   "presale.filterYes": "Да",
   "presale.filterNo": "Нет",
