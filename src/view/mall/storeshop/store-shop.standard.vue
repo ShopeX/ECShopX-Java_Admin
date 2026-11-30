@@ -66,10 +66,11 @@
           <el-dropdown-item command="2">
             <span>{{ $t('8c556aa3.d5e015') }}</span>
           </el-dropdown-item>
-          <el-dropdown-item command="3">
+          <!-- 总部库存、店铺库存暂不展示，逻辑保留 -->
+          <el-dropdown-item v-if="false" command="3">
             <span>{{ $t('8c556aa3.7fcc60') }}</span>
           </el-dropdown-item>
-          <el-dropdown-item command="4">
+          <el-dropdown-item v-if="false" command="4">
             <span>{{ $t('8c556aa3.12e91b') }}</span>
           </el-dropdown-item>
         </el-dropdown-menu>
@@ -180,7 +181,6 @@ export default {
       activeTab: 'first',
       selectItems: [],
       itemSkuDialog: false,
-      editPrice: null,
       editRow: {},
       itemSkuForm: {
         itemName: '',
@@ -417,30 +417,12 @@ export default {
             key: 'store',
             width: 90
           },
-
           {
-            name: this.$t('8c556aa3.12e91b'),
-            // key: 'order_num',
-            render: (h, { row }) =>
-              h('el-switch', {
-                props: {
-                  value: !row.is_total_store,
-                  'active-value': true,
-                  'inactive-value': false,
-                  disabled: this.IS_ADMIN() && this.VERSION_STANDARD() && row.supplier_id != '0'
-                },
-                on: {
-                  change: async (e) => {
-                    await this.$api.marketing.updateDistributorItem({
-                      distributor_id: this.searchParams.distributor_id,
-                      goods_id: row.goods_id,
-                      is_total_store: !e
-                    })
-                    this.$refs.finder.refresh()
-                  }
-                }
-              })
+            name: this.$t('8c556aa3.platformStore'),
+            key: 'platform_store',
+            width: 90
           },
+
           {
             name: this.$t('8c556aa3.19ff9d'),
             key: 'is_can_sale',
@@ -459,12 +441,6 @@ export default {
             formatter: (value, row, col) => {
               return this.statusOption.find((item) => item.value === value)?.title
             }
-          },
-          {
-            name: this.$t('8c556aa3.5cd87e'),
-            key: 'market_price',
-            width: 120,
-            render: (h, { row }) => h('span', {}, row.market_price / 100)
           },
           // {
           //   name: '销售价（¥）',
@@ -485,38 +461,12 @@ export default {
           {
             name: this.$t('8c556aa3.cf0170'),
             key: 'price',
-            width: 120,
-            render: (h, { row }) => (
-              <div>
-                {row.price}
-                {this.IS_ADMIN() && this.VERSION_STANDARD() && row.supplier_id == '0' && (
-                  <el-popover
-                    placement='top'
-                    trigger='hover'
-                    on-show={() => (this.editPrice = row.price)}
-                  >
-                    <div class='popover-edit flex'>
-                      <el-input
-                        v-model={this.editPrice}
-                        class='edit-input'
-                        placeholder={this.$t('8c556aa3.6f2838')}
-                      />
-                      <el-button
-                        type='primary'
-                        size='mini'
-                        class='ml-1'
-                        on-click={this.onModifyItemPrice.bind(this, row)}
-                      >
-                        {this.$t('8c556aa3.38cf16')}
-                      </el-button>
-                    </div>
-                    <el-button slot='reference' type='text'>
-                      <i class='el-icon-edit' />
-                    </el-button>
-                  </el-popover>
-                )}
-              </div>
-            )
+            width: 120
+          },
+          {
+            name: this.$t('8c556aa3.platformPrice'),
+            key: 'platform_price',
+            width: 120
           },
           {
             name: this.$t('8c556aa3.066804'),
@@ -564,6 +514,12 @@ export default {
             name: this.$t('8c556aa3.53cc55'),
             key: 'distributor_name',
             width: 160
+          },
+          {
+            name: this.$t('8c556aa3.5cd87e'),
+            key: 'market_price',
+            width: 120,
+            render: (h, { row }) => h('span', {}, row.market_price / 100)
           }
         ]
       })
@@ -691,14 +647,6 @@ export default {
         this.$message.success(this.$t('8c556aa3.3e1ddd'))
         this.$export_open('distributor_items')
       }
-    },
-    async onModifyItemPrice(row) {
-      await this.$api.marketing.updateDistributorItem({
-        distributor_id: row.distributor_id,
-        item_id: row.item_id,
-        price: this.editPrice * 100
-      })
-      this.$refs.finder.refresh()
     },
     onItemSkuFormSubmit() {
       this.itemSkuDialog = false
