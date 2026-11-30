@@ -55,14 +55,14 @@ function loadDecorationI18nHelper(locale = 'en') {
       'test.heading': 'English heading',
       'd65dbcac.081a81': 'Image Hotspot',
       'd65dbcac.0c0180': 'Slideshow',
-      '6daca440.78964b': 'Tabbed collections'
+      '6daca440.81af76': 'Product Lineup'
     },
     'zh-CN': {
       'test.name': '中文名称',
       'test.heading': '中文标题',
       'd65dbcac.081a81': '图片热区',
       'd65dbcac.0c0180': '轮播图',
-      '6daca440.78964b': 'Tab产品系列'
+      '6daca440.81af76': '产品系列'
     }
   }
   const i18n = {
@@ -89,7 +89,7 @@ function loadStructurePanelTitleHelpers(helper) {
       messages: {
         'd65dbcac.081a81': '图片热区',
         'd65dbcac.0c0180': '轮播图',
-        '6daca440.78964b': 'Tab产品系列'
+        '6daca440.81af76': '产品系列'
       }
     },
     en: {
@@ -97,7 +97,7 @@ function loadStructurePanelTitleHelpers(helper) {
       messages: {
         'd65dbcac.081a81': 'Image Hotspot',
         'd65dbcac.0c0180': 'Slideshow',
-        '6daca440.78964b': 'Tabbed collections'
+        '6daca440.81af76': 'Product Lineup'
       }
     }
   }
@@ -202,7 +202,7 @@ test('locale files contain decoration i18n keys', () => {
     '30ac5b9e.3c92ff',
     '5987e78b.b372fc',
     '24ca8e2b.18c634',
-    '6daca440.78964b',
+    '6daca440.81af76',
     'a01949a4.add0b7'
   ]
   const locales = ['zh-CN', 'en', 'ar'].map((locale) =>
@@ -224,7 +224,7 @@ test('structure tree localizes legacy default titles without mutating DSL', () =
     name: helper.i18nValue('d65dbcac.081a81', '图片热区')
   }
   const blockDefinition = {
-    name: helper.i18nValue('6daca440.78964b', 'Tab产品系列')
+    name: helper.i18nValue('6daca440.81af76', '产品系列')
   }
   const legacySection = {
     type: 'image-hotspot',
@@ -232,7 +232,7 @@ test('structure tree localizes legacy default titles without mutating DSL', () =
   }
   const legacyBlock = {
     type: 'product-tab',
-    title: 'Tab产品系列'
+    title: '产品系列'
   }
   const customSection = {
     type: 'main-carousel',
@@ -245,7 +245,7 @@ test('structure tree localizes legacy default titles without mutating DSL', () =
   )
   assert.equal(
     resolveStructureDisplayTitle(legacyBlock.title, blockDefinition, legacyBlock.type),
-    'Tabbed collections'
+    'Product Lineup'
   )
   assert.equal(
     resolveStructureDisplayTitle(customSection.title, sectionDefinition, customSection.type),
@@ -257,6 +257,6 @@ test('structure tree localizes legacy default titles without mutating DSL', () =
   })
   assert.deepEqual(legacyBlock, {
     type: 'product-tab',
-    title: 'Tab产品系列'
+    title: '产品系列'
   })
 })

@@ -198,6 +198,16 @@ const routes = [
         ]
       },
       {
+        name: 'searchHotword',
+        path: 'base-config/search-hotword',
+        component: () => import('@/view/mall/goods/search-hotword/index'),
+        meta: {
+          aliasName: 'searchhotword',
+          title: i18n.t('2c432cc1.6fd6e4'),
+          permissions: ['entity.goodsbase.searchhotword']
+        }
+      },
+      {
         name: 'exportstoreitems',
         path: 'product-manage/exportstoreitems',
         component: () => import('@/view/mall/marketing/productUpdate'),

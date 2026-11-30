@@ -27,9 +27,13 @@
 }
 .distributor-btn {
   display: flex;
-}
-.action-container {
-  margin-right: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  ::v-deep .el-button {
+    margin-left: 0;
+  }
 }
 .el-button {
   &--success {
@@ -189,57 +193,75 @@
       </SpFilterForm>
 
       <div class="distributor-btn">
-        <div v-if="!IS_DISTRIBUTOR()" class="action-container">
-          <el-button type="primary" icon="el-icon-circle-plus" @click="dialogOpen()">
-            {{ $t('b2fe051e.97f5b6') }}
-          </el-button>
-
-          <el-button
-            v-if="VERSION_STANDARD()"
-            type="primary"
-            icon="el-icon-circle-plus"
-            @click="uploadHandleChange()"
-          >
-            {{ $t('b2fe051e.94f63e') }}
-          </el-button>
-        </div>
-
-        <div>
-          <!-- <el-button
+        <el-button
+          v-if="!IS_DISTRIBUTOR()"
+          type="primary"
+          icon="el-icon-circle-plus"
+          @click="dialogOpen()"
+        >
+          {{ $t('b2fe051e.97f5b6') }}
+        </el-button>
+        <el-button
+          v-if="!IS_DISTRIBUTOR() && VERSION_STANDARD()"
+          type="primary"
+          icon="el-icon-circle-plus"
+          @click="uploadHandleChange()"
+        >
+          {{ $t('b2fe051e.94f63e') }}
+        </el-button>
+        <el-button
           v-if="VERSION_PLATFORM() && !is_distributor && !IS_MERCHANT()"
-          plain
           type="primary"
           @click="addDistributorTag"
         >
-          打标签
-        </el-button> -->
-          <el-button
-            v-if="VERSION_PLATFORM() && !is_distributor && !IS_MERCHANT()"
-            type="primary"
-            @click="addDistributorTag"
-          >
-            {{ $t('b2fe051e.fedbca') }}
+          {{ $t('b2fe051e.fedbca') }}
+        </el-button>
+        <el-dropdown
+          v-if="VERSION_STANDARD() && !is_distributor && !IS_MERCHANT()"
+          trigger="click"
+          :disabled="batchStatusLoading"
+          @command="handleBatchStatusCommand"
+        >
+          <el-button type="primary" :loading="batchStatusLoading">
+            {{ $t('b2fe051e.7a8f01') }}
+            <i class="el-icon-arrow-down el-icon--right" />
           </el-button>
-          <el-button
-            v-if="IS_ADMIN() || IS_MERCHANT()"
-            type="primary"
-            @click="showSettingDistance('')"
-          >
-            {{ $t('b2fe051e.4079d2') }}
-          </el-button>
-          <el-button
-            v-if="!IS_DISTRIBUTOR() && !distributor_self"
-            type="primary"
-            @click="addDistributorSelf()"
-          >
-            {{ $t('b2fe051e.1707af') }}
-          </el-button>
-          <template v-else>
-            <el-button v-if="!IS_MERCHANT()" type="primary" @click="editDistributorSelf()">
-              {{ $t('b2fe051e.f8f1ee') }}
-            </el-button>
-          </template>
-        </div>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item command="true">
+              {{ storeStatusLabel('enable') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="false">
+              {{ storeStatusLabel('disable') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="closed">
+              {{ $t('b2fe051e.d2b1c3') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="delete">
+              {{ $t('b2fe051e.0044f6') }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <el-button
+          v-if="IS_ADMIN() || IS_MERCHANT()"
+          type="primary"
+          @click="showSettingDistance('')"
+        >
+          {{ $t('b2fe051e.4079d2') }}
+        </el-button>
+        <el-button
+          v-if="!IS_DISTRIBUTOR() && !distributor_self"
+          type="primary"
+          @click="addDistributorSelf()"
+        >
+          {{ $t('b2fe051e.1707af') }}
+        </el-button>
+        <el-button
+          v-else-if="!IS_MERCHANT()"
+          type="primary"
+          @click="editDistributorSelf()"
+        >
+          {{ $t('b2fe051e.f8f1ee') }}
+        </el-button>
       </div>
 
       <el-tabs v-model="params.is_valid" type="card" @tab-click="onSearch">
@@ -252,6 +274,7 @@
       </el-tabs>
 
       <el-table
+        ref="distributorTable"
         v-loading="loading"
         :data="tableList"
         border
@@ -259,7 +282,11 @@
         width="100%"
       >
         <el-table-column
-          v-if="VERSION_PLATFORM() && !is_distributor && $store.getters.login_type != 'merchant'"
+          v-if="
+            (VERSION_STANDARD() || VERSION_PLATFORM()) &&
+            !is_distributor &&
+            $store.getters.login_type != 'merchant'
+          "
           type="selection"
           align="center"
           :label="$t('b2fe051e.66eeac')"
@@ -293,7 +320,6 @@
               v-model="scope.row.auto_sync_goods"
               active-color="#13ce66"
               inactive-color="#cccccc"
-              :disabled="scope.row.is_platform_store_buy"
               @change="switchChangeAutoSyncGoods(scope.$index, scope.row)"
             />
           </template>
@@ -348,16 +374,16 @@
           </template>
         </el-table-column>
 
-        <el-table-column width="150" :label="$t('b2fe051e.2e433b')">
+        <!-- ECX-11460：是否可售云仓库存不再在店铺列表维护，字段隐藏 -->
+        <!-- <el-table-column width="150" :label="$t('b2fe051e.2e433b')">
           <template v-if="scope.row.is_valid !== 'delete'" slot-scope="scope">
             <el-switch
               v-model="scope.row.is_platform_store_buy"
               active-color="#13ce66"
               inactive-color="#cccccc"
-              @change="switchChangePlatformStoreBuy(scope.$index, scope.row)"
             />
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column width="100" :label="$t('b2fe051e.0e903e')">
           <template slot-scope="scope">
             {{ scope.row.is_self_delivery ? $t('b2fe051e.0a60ac') : $t('b2fe051e.c9744f') }}
@@ -913,6 +939,7 @@ export default {
       rowdata: {},
       downDistributorVal: false,
       distributor_id: [],
+      batchStatusLoading: false,
       tag: {
         dialog: false,
         editItem: [],
@@ -1370,31 +1397,9 @@ export default {
       })
     },
     switchChangeAutoSyncGoods(index, row) {
-      if (row.is_platform_store_buy) {
-        row.auto_sync_goods = false
-        return
-      }
       var params = {
         distributor_id: row.distributor_id,
         auto_sync_goods: row.auto_sync_goods
-      }
-      saveDistributor(params).then((response) => {
-        this.detailDialog = false
-        this.fetchList()
-        this.$message({
-          type: 'success',
-          message: this.$t('b2fe051e.3b1083')
-        })
-      })
-    },
-    switchChangePlatformStoreBuy(index, row) {
-      const params = {
-        distributor_id: row.distributor_id,
-        is_platform_store_buy: row.is_platform_store_buy
-      }
-      if (row.is_platform_store_buy) {
-        row.auto_sync_goods = false
-        params.auto_sync_goods = false
       }
       saveDistributor(params).then((response) => {
         this.detailDialog = false
@@ -1424,7 +1429,6 @@ export default {
         distributor_id: row.distributor_id,
         is_ziti: row.is_ziti,
         is_delivery: row.is_delivery,
-        is_platform_store_buy: row.is_platform_store_buy,
         open_divided: row.open_divided
       }
       saveDistributor(params).then((response) => {
@@ -1442,6 +1446,117 @@ export default {
         distributor_id.push(val[i].distributor_id)
       }
       this.distributor_id = distributor_id
+    },
+    clearDistributorSelection() {
+      this.distributor_id = []
+      if (this.$refs.distributorTable) {
+        this.$refs.distributorTable.clearSelection()
+      }
+    },
+    batchStatusConfirmMessage(isValid) {
+      if (isValid === 'true') {
+        return this.$t(this.VERSION_STANDARD() ? 'b2fe051e.e0f43c' : 'b2fe051e.31ffeb')
+      }
+      if (isValid === 'false') {
+        return this.$t(this.VERSION_STANDARD() ? 'b2fe051e.f1a54d' : 'b2fe051e.3abe79')
+      }
+      if (isValid === 'closed') {
+        return this.$t('b2fe051e.c9d4e1')
+      }
+      if (isValid === 'delete') {
+        return this.$t('b2fe051e.b31c83')
+      }
+      return this.$t('b2fe051e.02d981')
+    },
+    normalizeBatchStatusItems(items) {
+      if (!Array.isArray(items)) return []
+      return items.map((item) => {
+        if (item == null) return { id: '-', reason: '' }
+        if (typeof item !== 'object') {
+          return { id: String(item), reason: '' }
+        }
+        const id =
+          item.distributor_id != null
+            ? item.distributor_id
+            : item.id != null
+              ? item.id
+              : item.distributorId != null
+                ? item.distributorId
+                : '-'
+        const reason = item.reason || item.msg || item.message || item.error || ''
+        return { id: String(id), reason: String(reason) }
+      })
+    },
+    formatBatchStatusSection(title, items) {
+      if (!items.length) return ''
+      const lines = items.map((item) => {
+        const base = this.$t('b2fe051e.7a8f08', { id: item.id })
+        return item.reason
+          ? `${base}，${this.$t('b2fe051e.7a8f09', { reason: item.reason })}`
+          : base
+      })
+      return `<div style="margin-top:8px;"><strong>${title}</strong><br/>${lines.join('<br/>')}</div>`
+    },
+    showBatchStatusResult(data = {}) {
+      const successItems = this.normalizeBatchStatusItems(data.success)
+      const skippedItems = this.normalizeBatchStatusItems(data.skipped)
+      const failedItems = this.normalizeBatchStatusItems(data.failed)
+      const summary = this.$t('b2fe051e.7a8f02', {
+        success: successItems.length,
+        skipped: skippedItems.length,
+        failed: failedItems.length
+      })
+      const detailHtml = [
+        this.formatBatchStatusSection(this.$t('b2fe051e.7a8f03'), successItems),
+        this.formatBatchStatusSection(this.$t('b2fe051e.7a8f04'), skippedItems),
+        this.formatBatchStatusSection(this.$t('b2fe051e.7a8f05'), failedItems)
+      ]
+        .filter(Boolean)
+        .join('')
+      const messageHtml = `<div>${summary}</div>${
+        detailHtml || `<div style="margin-top:8px;">${this.$t('b2fe051e.7a8f07')}</div>`
+      }`
+      return this.$alert(messageHtml, this.$t('b2fe051e.7a8f06'), {
+        dangerouslyUseHTMLString: true,
+        confirmButtonText: this.$t('b2fe051e.38cf16')
+      })
+    },
+    async handleBatchStatusCommand(isValid) {
+      if (!this.distributor_id.length) {
+        this.$message({
+          type: 'error',
+          message: this.$t('b2fe051e.272270')
+        })
+        return
+      }
+      try {
+        await this.$confirm(this.batchStatusConfirmMessage(isValid), this.$t('b2fe051e.02d981'), {
+          confirmButtonText: this.$t('b2fe051e.38cf16'),
+          cancelButtonText: this.$t('b2fe051e.625fb2'),
+          type: 'warning'
+        })
+      } catch (error) {
+        return
+      }
+      this.batchStatusLoading = true
+      try {
+        const data =
+          (await this.$api.marketing.batchUpdateDistributorStatus({
+            distributor_ids: this.distributor_id,
+            is_valid: isValid
+          })) || {}
+        await this.showBatchStatusResult(data)
+        this.clearDistributorSelection()
+        this.fetchList()
+      } catch (error) {
+        const msg =
+          (error && (error.msg || error.message)) ||
+          (error && error.data && (error.data.msg || error.data.message)) ||
+          ''
+        if (msg) this.$message.error(msg)
+      } finally {
+        this.batchStatusLoading = false
+      }
     },
     async getPaymentSubjectStatus() {
       try {
