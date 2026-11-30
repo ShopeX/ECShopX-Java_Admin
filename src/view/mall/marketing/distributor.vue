@@ -217,7 +217,11 @@
           {{ $t('b2fe051e.fedbca') }}
         </el-button>
         <el-dropdown
-          v-if="VERSION_STANDARD() && !is_distributor && !IS_MERCHANT()"
+          v-if="
+            (VERSION_STANDARD() || VERSION_PLATFORM()) &&
+            !is_distributor &&
+            $store.getters.login_type != 'merchant'
+          "
           trigger="click"
           :disabled="batchStatusLoading"
           @command="handleBatchStatusCommand"
