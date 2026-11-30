@@ -8,6 +8,7 @@
     :visible.sync="isLocalShow"
     :title="title"
     :width="dialogSize"
+    :close-on-click-modal="closeOnClickModal"
     :before-close="handleBeforeClose"
     @close="handleClose"
   >
@@ -78,7 +79,11 @@ export default {
       type: String,
       default: 'medium'
     },
-    isShow: Boolean
+    isShow: Boolean,
+    closeOnClickModal: {
+      type: Boolean,
+      default: true
+    }
   },
 
   computed: {

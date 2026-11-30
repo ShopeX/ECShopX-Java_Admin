@@ -13,6 +13,7 @@ export default {
     full_width: false,
     interval: 5,
     show_text_below: false,
+    sync_header_theme: false,
     color_mode: 'light',
     color_scheme: 'scheme-1',
     padding_top: 'm',

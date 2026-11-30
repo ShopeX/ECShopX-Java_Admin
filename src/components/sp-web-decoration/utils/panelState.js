@@ -45,9 +45,19 @@ export function normalizeProductTabBlockSettings(settings = {}) {
     : []
   const productIdSet = new Set(nextSettings.product_ids.map((id) => String(id)))
   nextSettings.product_snapshots = Array.isArray(nextSettings.product_snapshots)
-    ? nextSettings.product_snapshots.filter((product) =>
-        productIdSet.has(String(product?.item_id))
-      )
+    ? nextSettings.product_snapshots
+        .filter((product) => productIdSet.has(String(product?.item_id)))
+        .map((product) => ({
+          item_id: product.item_id,
+          item_name: product.item_name || '',
+          pics: product.pics || [],
+          price: product.price,
+          image: product.image || '',
+          icon: product.icon || '',
+          title: product.title || '',
+          desc: product.desc || '',
+          rating: product.rating || '4.9'
+        }))
     : []
   nextSettings.limit = Number.isFinite(Number(nextSettings.limit))
     ? Math.min(24, Math.max(2, Number(nextSettings.limit)))
@@ -73,11 +83,43 @@ function normalizeHotspotCompatibleSettings(settings) {
   return nextSettings
 }
 
+const LEGACY_LOGO_HEIGHT_MAP = {
+  small: 48,
+  medium: 80,
+  large: 112,
+  adapt: 80
+}
+
+function normalizeLogoMarqueeSettings(settings) {
+  const nextSettings = { ...settings }
+  delete nextSettings.layout
+  delete nextSettings.columns
+  const rawHeight = nextSettings.image_height
+  if (typeof rawHeight === 'string' && rawHeight in LEGACY_LOGO_HEIGHT_MAP) {
+    nextSettings.image_height = LEGACY_LOGO_HEIGHT_MAP[rawHeight]
+  } else {
+    const n = Number(rawHeight)
+    nextSettings.image_height = Number.isFinite(n)
+      ? Math.min(640, Math.max(24, Math.round(n)))
+      : 80
+  }
+  const speed = Number(nextSettings.scroll_speed)
+  nextSettings.scroll_speed = Number.isFinite(speed)
+    ? Math.min(60, Math.max(10, Math.round(speed)))
+    : 28
+  const animations = ['left', 'right', 'alternate', 'double']
+  if (!animations.includes(nextSettings.scroll_animation)) {
+    nextSettings.scroll_animation = 'left'
+  }
+  return nextSettings
+}
+
 function normalizeSectionSettings(type, settings = {}) {
   const nextSettings = mergeWithDefaults(getSectionDefaultSettings(type), settings)
 
   if (type === 'product-shelf') return normalizeProductShelfCompatibleSettings(nextSettings)
   if (type === 'product-tab-shelf') return normalizeProductTabShelfSettings(nextSettings)
+  if (type === 'logo-marquee') return normalizeLogoMarqueeSettings(nextSettings)
   return nextSettings
 }
 

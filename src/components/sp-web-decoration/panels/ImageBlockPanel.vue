@@ -25,6 +25,29 @@
         />
       </div>
     </section>
+
+    <template v-if="syncHeaderTheme">
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-muted-foreground">{{ $t('94f92572.ff6e6b') }}</span>
+          <el-color-picker
+            :value="settings.header_background_color || undefined"
+            size="small"
+            @change="updateField('header_background_color', $event || '')"
+          />
+        </div>
+      </section>
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-muted-foreground">{{ $t('94f92572.268b37') }}</span>
+          <el-color-picker
+            :value="settings.header_text_color || undefined"
+            size="small"
+            @change="updateField('header_text_color', $event || '')"
+          />
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
@@ -32,7 +55,7 @@
 import { cloneDeep } from 'lodash'
 import SpImagePicker from '@/components/sp-image-picker/index.vue'
 import CompPickerLink from '@/view/decorate/comps/comp-pickerLink.vue'
-import { normalizeTypedBlockSettings } from '../utils/panelState.js'
+import { normalizeTypedBlockSettings, normalizeTypedSectionSettings } from '../utils/panelState.js'
 
 function normalizeLink(link = {}) {
   const next = cloneDeep(link)
@@ -47,6 +70,10 @@ export default {
     CompPickerLink
   },
   props: {
+    section: {
+      type: Object,
+      default: null
+    },
     value: {
       type: Object,
       default: () => ({})
@@ -55,6 +82,16 @@ export default {
   computed: {
     settings() {
       return normalizeTypedBlockSettings('image', this.value)
+    },
+    syncHeaderTheme() {
+      if (!this.section || (this.section.type !== 'main-carousel' && this.section.type !== 'carousel')) {
+        return false
+      }
+      const sectionSettings = normalizeTypedSectionSettings(
+        'main-carousel',
+        this.section.settings || {}
+      )
+      return sectionSettings.sync_header_theme === true
     }
   },
   methods: {

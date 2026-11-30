@@ -47,7 +47,54 @@
       </el-radio-group>
     </section>
 
-    <SectionAppearancePanel :value="settings" @change="updateSetting" />
+    <section class="space-y-2">
+      <div class="text-sm text-muted-foreground">{{ $t('9eb4229d.6ba91e') }}</div>
+      <el-radio-group
+        :value="settings.menu_type_desktop"
+        size="small"
+        @input="updateSetting('menu_type_desktop', $event)"
+      >
+        <el-radio-button label="drawer">{{ $t('9eb4229d.2a2924') }}</el-radio-button>
+        <el-radio-button label="dropdown">{{ $t('9eb4229d.78f395') }}</el-radio-button>
+        <el-radio-button label="mega">{{ $t('9eb4229d.7ddd9d') }}</el-radio-button>
+      </el-radio-group>
+    </section>
+
+    <section class="space-y-2">
+      <div class="text-sm text-muted-foreground">{{ $t('9eb4229d.ba2765') }}</div>
+      <el-radio-group
+        :value="settings.sticky_header_type"
+        size="small"
+        @input="updateSetting('sticky_header_type', $event)"
+      >
+        <el-radio-button label="none">{{ $t('9eb4229d.0c1d6f') }}</el-radio-button>
+        <el-radio-button label="always">{{ $t('9eb4229d.2ea76e') }}</el-radio-button>
+      </el-radio-group>
+    </section>
+
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm text-muted-foreground">{{ $t('9eb4229d.4573a7') }}</span>
+        <el-color-picker
+          :value="settings.background_color || undefined"
+          size="small"
+          @change="updateSetting('background_color', $event || '#ffffff')"
+        />
+      </div>
+    </section>
+
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm text-muted-foreground">{{ $t('9eb4229d.7ec907') }}</span>
+        <el-color-picker
+          :value="settings.text_color || undefined"
+          size="small"
+          @change="updateSetting('text_color', $event || '#191A1D')"
+        />
+      </div>
+    </section>
+
+    <SectionAppearancePanel :value="settings" :show-color-scheme="false" @change="updateSetting" />
   </div>
 </template>
 

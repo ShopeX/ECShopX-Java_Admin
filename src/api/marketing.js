@@ -43,6 +43,15 @@ export function saveDistributor(query) {
   }
 }
 
+/** 批量修改店铺状态：is_valid = true | false | closed | delete */
+export function batchUpdateDistributorStatus(params) {
+  return fetch({
+    url: '/distributors/batch-status',
+    method: 'put',
+    params
+  })
+}
+
 export function saveDistributorInfo(params) {
   return fetch({
     url: '/distributor',

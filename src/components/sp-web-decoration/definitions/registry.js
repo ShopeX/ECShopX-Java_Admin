@@ -1,6 +1,8 @@
 import headerSection from './sections/header.js'
 import announcementBarSection from './sections/announcement-bar.js'
 import carouselSection from './sections/carousel.js'
+import thumbHeroCarouselSection from './sections/thumb-hero-carousel.js'
+import logoMarqueeSection from './sections/logo-marquee.js'
 import imageHotspotSection from './sections/image-hotspot.js'
 import productShelfSection from './sections/product-shelf.js'
 import productTabShelfSection from './sections/product-tab-shelf.js'
@@ -12,6 +14,8 @@ import headerProductListBlock from './blocks/header-product-list.js'
 import headerCollectionProductListBlock from './blocks/header-collection-product-list.js'
 import megaMenuBlock from './blocks/mega-menu.js'
 import imageBlock from './blocks/image.js'
+import thumbHeroSlideBlock from './blocks/thumb-hero-slide.js'
+import logoItemBlock from './blocks/logo-item.js'
 import videoBlock from './blocks/video.js'
 import hotspotBlock from './blocks/hotspot.js'
 import productTabBlock from './blocks/product-tab.js'
@@ -25,6 +29,8 @@ const sectionDefinitions = {
   [headerSection.type]: headerSection,
   [announcementBarSection.type]: announcementBarSection,
   [carouselSection.type]: carouselSection,
+  [thumbHeroCarouselSection.type]: thumbHeroCarouselSection,
+  [logoMarqueeSection.type]: logoMarqueeSection,
   [imageHotspotSection.type]: imageHotspotSection,
   [nativeProductListSection.type]: nativeProductListSection,
   [productShelfSection.type]: productShelfSection,
@@ -38,6 +44,8 @@ const blockDefinitions = {
   [headerCollectionProductListBlock.type]: headerCollectionProductListBlock,
   [megaMenuBlock.type]: megaMenuBlock,
   [imageBlock.type]: imageBlock,
+  [thumbHeroSlideBlock.type]: thumbHeroSlideBlock,
+  [logoItemBlock.type]: logoItemBlock,
   [videoBlock.type]: videoBlock,
   [hotspotBlock.type]: hotspotBlock,
   [productTabBlock.type]: productTabBlock,
