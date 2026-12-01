@@ -631,7 +631,11 @@ export default {
                         ? { min: params[0], max: params[1] }
                         : { min: 0, max: 0 }
                   } else if (tc.condition_type === 'number_items') {
-                    value = Array.isArray(params) ? params.map((id) => ({ item_id: id })) : []
+                    value = Array.isArray(params)
+                      ? params.map((goods) =>
+                          goods && typeof goods === 'object' ? { ...goods } : { item_id: goods }
+                        )
+                      : []
                   } else if (tc.condition_type === 'mapping') {
                     value = Array.isArray(params) ? params : []
                   } else if (tc.condition_type === 'radio') {
@@ -679,7 +683,9 @@ export default {
                         : { min: 0, max: 0 }
                   } else if (formItem.condition_type === 'number_items') {
                     formItem.value = Array.isArray(params)
-                      ? params.map((id) => ({ item_id: id }))
+                      ? params.map((goods) =>
+                          goods && typeof goods === 'object' ? { ...goods } : { item_id: goods }
+                        )
                       : []
                   } else if (formItem.condition_type === 'mapping') {
                     formItem.value = Array.isArray(params) ? params : []
