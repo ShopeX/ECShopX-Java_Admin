@@ -217,7 +217,11 @@
           {{ $t('b2fe051e.fedbca') }}
         </el-button>
         <el-dropdown
-          v-if="VERSION_STANDARD() && !is_distributor && !IS_MERCHANT()"
+          v-if="
+            (VERSION_STANDARD() || VERSION_PLATFORM()) &&
+            !is_distributor &&
+            $store.getters.login_type != 'merchant'
+          "
           trigger="click"
           :disabled="batchStatusLoading"
           @command="handleBatchStatusCommand"
@@ -320,7 +324,6 @@
               v-model="scope.row.auto_sync_goods"
               active-color="#13ce66"
               inactive-color="#cccccc"
-              :disabled="scope.row.is_platform_store_buy"
               @change="switchChangeAutoSyncGoods(scope.$index, scope.row)"
             />
           </template>
@@ -375,16 +378,16 @@
           </template>
         </el-table-column>
 
-        <el-table-column width="150" :label="$t('b2fe051e.2e433b')">
+        <!-- ECX-11460：是否可售云仓库存不再在店铺列表维护，字段隐藏 -->
+        <!-- <el-table-column width="150" :label="$t('b2fe051e.2e433b')">
           <template v-if="scope.row.is_valid !== 'delete'" slot-scope="scope">
             <el-switch
               v-model="scope.row.is_platform_store_buy"
               active-color="#13ce66"
               inactive-color="#cccccc"
-              @change="switchChangePlatformStoreBuy(scope.$index, scope.row)"
             />
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column width="100" :label="$t('b2fe051e.0e903e')">
           <template slot-scope="scope">
             {{ scope.row.is_self_delivery ? $t('b2fe051e.0a60ac') : $t('b2fe051e.c9744f') }}
@@ -1398,31 +1401,9 @@ export default {
       })
     },
     switchChangeAutoSyncGoods(index, row) {
-      if (row.is_platform_store_buy) {
-        row.auto_sync_goods = false
-        return
-      }
       var params = {
         distributor_id: row.distributor_id,
         auto_sync_goods: row.auto_sync_goods
-      }
-      saveDistributor(params).then((response) => {
-        this.detailDialog = false
-        this.fetchList()
-        this.$message({
-          type: 'success',
-          message: this.$t('b2fe051e.3b1083')
-        })
-      })
-    },
-    switchChangePlatformStoreBuy(index, row) {
-      const params = {
-        distributor_id: row.distributor_id,
-        is_platform_store_buy: row.is_platform_store_buy
-      }
-      if (row.is_platform_store_buy) {
-        row.auto_sync_goods = false
-        params.auto_sync_goods = false
       }
       saveDistributor(params).then((response) => {
         this.detailDialog = false
@@ -1452,7 +1433,6 @@ export default {
         distributor_id: row.distributor_id,
         is_ziti: row.is_ziti,
         is_delivery: row.is_delivery,
-        is_platform_store_buy: row.is_platform_store_buy,
         open_divided: row.open_divided
       }
       saveDistributor(params).then((response) => {

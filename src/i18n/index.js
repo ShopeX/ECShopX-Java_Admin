@@ -17,6 +17,7 @@ import en from './locales/en.json'
 import ar from './locales/ar.json'
 import ja from './locales/ja.json'
 import ru from './locales/ru.json'
+import ko from './locales/ko.json'
 
 Vue.use(VueI18n)
 
@@ -78,6 +79,14 @@ const LANGUAGES = {
     countryCode: 'ru-RU',
     dir: 'ltr',
     messages: ru
+  },
+  ko: {
+    locale: 'ko',
+    label: '한국어',
+    htmlLang: 'ko-KR',
+    countryCode: 'ko-KR',
+    dir: 'ltr',
+    messages: ko
   }
 }
 

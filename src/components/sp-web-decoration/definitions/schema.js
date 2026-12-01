@@ -235,6 +235,13 @@ export const blockFields = {
   image: {
     pc_image: field('string', '', { aliases: ['imageUrl'] }),
     mobile_image: field('string', '', { aliases: ['imageUrl'] }),
+    link: field('object', {
+      linkType: 0,
+      linkUrl: '',
+      linkPage: '',
+      id: '',
+      title: ''
+    }),
     introduction: field('string', '提供背景或介绍，吸引用户注意'),
     introduction_size: field('string', 's'),
     heading: field('string', '关键主题或焦点，简明直接'),

@@ -129,7 +129,9 @@ export default {
           }
         }
       } else if (type === 'number_items') {
-        const newSelectedGoods = val && Array.isArray(val) ? val : []
+        const newSelectedGoods = Array.isArray(val)
+          ? val.map((goods) => ({ ...goods, image: getGoodsImage(goods) }))
+          : []
         if (JSON.stringify(this.selectedGoods) !== JSON.stringify(newSelectedGoods)) {
           this.selectedGoods = newSelectedGoods
           this.ensureGoodsDetails(newSelectedGoods)

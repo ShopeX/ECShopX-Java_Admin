@@ -14,6 +14,7 @@ import elementEn from 'element-ui/lib/locale/lang/en'
 import elementAr from 'element-ui/lib/locale/lang/ar'
 import elementJa from 'element-ui/lib/locale/lang/ja'
 import elementRu from 'element-ui/lib/locale/lang/ru-RU'
+import elementKo from 'element-ui/lib/locale/lang/ko'
 import VueClipboard from 'vue-clipboard2'
 import VueVideoPlayer from 'vue-video-player'
 
@@ -32,7 +33,8 @@ const elementLocales = {
   en: elementEn,
   ar: elementAr,
   ja: elementJa,
-  ru: elementRu
+  ru: elementRu,
+  ko: elementKo
 }
 
 async function bootstrap() {
