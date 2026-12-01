@@ -56,6 +56,26 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" :before-close="handleCancel">
       <template>
         <el-form ref="form" :model="form" :rules="rules" class="demo-ruleForm" label-width="220px">
+          <el-form-item :label="$t('7c0967bc.928964')" prop="currency">
+            <el-col :span="10">
+              <el-select
+                :value="form.currency"
+                :placeholder="$t('7c0967bc.a6f01c')"
+                class="w-full"
+                filterable
+                allow-create
+                default-first-option
+                @change="onCurrencyChange"
+              >
+                <el-option
+                  v-for="item in currencyOptions"
+                  :key="item.currency"
+                  :label="`${item.currency} ${item.label}`"
+                  :value="item.currency"
+                />
+              </el-select>
+            </el-col>
+          </el-form-item>
           <el-form-item :label="$t('7c0967bc.7e9638')" prop="title">
             <el-col :span="10">
               <el-input
@@ -63,16 +83,6 @@
                 :placeholder="$t('7c0967bc.f5e90b')"
                 maxlength="20"
                 show-word-limit
-              />
-            </el-col>
-          </el-form-item>
-          <el-form-item :label="$t('7c0967bc.928964')" prop="currency">
-            <el-col :span="10">
-              <el-input
-                :value="form.currency"
-                :placeholder="$t('7c0967bc.a6f01c')"
-                maxlength="5"
-                @input="onCurrencyCodeInput"
               />
             </el-col>
           </el-form-item>
@@ -96,7 +106,8 @@ import {
   createCurrencyInfo,
   getCurrencytLists,
   deleteCurrencyInfo,
-  setDefaultCurrency
+  setDefaultCurrency,
+  getCurrencyOptions
 } from '../../../api/company'
 
 export default {
@@ -119,6 +130,8 @@ export default {
       },
       activeName: 'first',
       currencyList: [],
+      currencyOptions: [],
+      currencyMeta: {},
       detailData: {},
       loading: false,
       total_count: 0,
@@ -141,9 +154,38 @@ export default {
     ...mapGetters(['wheight'])
   },
   mounted() {
+    this.loadCurrencyOptions()
     this.getCurrencytListData()
   },
   methods: {
+    loadCurrencyOptions() {
+      getCurrencyOptions()
+        .then((response) => {
+          const list = (response.data && response.data.data && response.data.data.list) || []
+          this.currencyOptions = list
+          this.currencyMeta = list.reduce((acc, item) => {
+            acc[item.currency] = item
+            return acc
+          }, {})
+        })
+        .catch(() => {
+          // 字典获取失败不影响手工录入，仅失去候选提示
+          this.currencyOptions = []
+          this.currencyMeta = {}
+        })
+    },
+    /** 币种代码“可选可输”：选字典项时自动带出全称与符号，自由输入时保留手填 */
+    onCurrencyChange(value) {
+      const code = String(value || '')
+        .replace(/[^a-zA-Z]/g, '')
+        .toUpperCase()
+      this.form.currency = code
+      const meta = this.currencyMeta[code]
+      if (!meta) return
+      // 命中字典：全称与符号以字典为准（选中后再手改仍可覆盖）
+      this.form.title = meta.title
+      this.form.symbol = meta.symbol
+    },
     handleCancel() {
       this.dialogVisible = false
       this.form.title = ''
@@ -167,11 +209,6 @@ export default {
       this.form.currency = ''
       this.form.rate = 1
       this.form.is_default = false
-    },
-    onCurrencyCodeInput(value) {
-      this.form.currency = String(value || '')
-        .replace(/[^a-zA-Z]/g, '')
-        .toUpperCase()
     },
     submitAction() {
       this.$refs.form.validate((valid) => {
