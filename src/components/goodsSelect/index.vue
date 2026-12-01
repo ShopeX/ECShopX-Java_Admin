@@ -462,7 +462,7 @@ export default {
       await this.getCurrencyInfo()
       await this.getGoodsBranchList()
       await this.getCategory()
-      if (this.isChangeStore) {
+      if (this.isChangeStore || this.getStatus) {
         await this.getNewsList()
       }
     },
@@ -596,7 +596,7 @@ export default {
         this.$emit('chooseStore', this.selectRows, this.store)
       }
     },
-    getNewsList() {
+    async getNewsList() {
       if (this.getStatus) {
         this.loading = true
         let param = {
@@ -609,30 +609,26 @@ export default {
         const category = [...this.select_category_value]
         param.category = category.pop()
 
-        //云店店铺走DistributorItem
-        if (
-          (this.VERSION_STANDARD() && this.IS_DISTRIBUTOR()) ||
-          !(
-            this.VERSION_PLATFORM() ||
-            !this.params.distributor_id ||
-            this.params.distributor_id == '0'
-          )
-        ) {
-          getDistributorItems(param).then((response) => {
-            this.itemsData = response.data.data.list
-
-            this.total_count = parseInt(response.data.data.total_count)
-            this.loading = false
-          })
-        } else {
-          getItemsList(param).then((response) => {
-            this.itemsData = response.data.data.list
-            this.total_count = parseInt(response.data.data.total_count)
-            this.loading = false
-            // 回显
-
-            this.toggleSelection(this.relItemsIds)
-          })
+        try {
+          //云店店铺走DistributorItem
+          const useDistributorItems =
+            (this.VERSION_STANDARD() && this.IS_DISTRIBUTOR()) ||
+            !(
+              this.VERSION_PLATFORM() ||
+              !this.params.distributor_id ||
+              this.params.distributor_id == '0'
+            )
+          const response = await (useDistributorItems
+            ? getDistributorItems(param)
+            : getItemsList(param))
+          this.itemsData = response.data.data.list
+          this.total_count = parseInt(response.data.data.total_count)
+          if (!useDistributorItems) this.toggleSelection(this.relItemsIds)
+        } catch (error) {
+          // The request layer reports errors; always allow reopening/retrying the picker.
+          console.error('获取商品列表失败:', error)
+        } finally {
+          this.loading = false
         }
       }
     },
@@ -647,10 +643,14 @@ export default {
     },
     // 获取  运费模板 options
     getShippingTemplatesList(distributor_id = 0) {
-      this.loading = true
-      getShippingTemplatesList({ distributor_id }).then((response) => {
-        this.templatesList = response.data.data.list
-      })
+      // Metadata must not leave the goods table masked when getStatus is unchanged.
+      return getShippingTemplatesList({ distributor_id })
+        .then((response) => {
+          this.templatesList = response.data.data.list
+        })
+        .catch((error) => {
+          console.error('获取运费模板失败:', error)
+        })
     },
     getCurrencyInfo() {
       getDefaultCurrency().then((res) => {
