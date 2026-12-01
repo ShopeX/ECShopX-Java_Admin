@@ -2,12 +2,12 @@
  * Copyright © ShopeX （http://www.shopex.cn）. All rights reserved.
  * See LICENSE file for license details.
  *
- * 站点语言配置：API LanguageCode ↔ admin store lang（zhcn/en/ar/zhtw/ja/ru）
+ * 站点语言配置：API LanguageCode ↔ admin store lang（zhcn/en/ar/zhtw/ja/ru/ko）
  */
 import { LANGUAGES } from '@/i18n'
 
-/** 固定六种语言（与 Apifox LanguageCode 一致，顺序固定） */
-export const FIXED_LANGUAGE_CODES = ['zh-CN', 'en-CN', 'ar-SA', 'zh-TW', 'ja-JP', 'ru-RU']
+/** 固定七种语言（与 Apifox LanguageCode 一致，顺序固定） */
+export const FIXED_LANGUAGE_CODES = ['zh-CN', 'en-CN', 'ar-SA', 'zh-TW', 'ja-JP', 'ru-RU', 'ko-KR']
 
 const API_TO_STORE = {
   'zh-CN': 'zhcn',
@@ -28,7 +28,10 @@ const API_TO_STORE = {
   ja: 'ja',
   'ru-RU': 'ru',
   'ru-ru': 'ru',
-  ru: 'ru'
+  ru: 'ru',
+  'ko-KR': 'ko',
+  'ko-kr': 'ko',
+  ko: 'ko'
 }
 
 const STORE_TO_API = {
@@ -37,7 +40,8 @@ const STORE_TO_API = {
   en: 'en-CN',
   ar: 'ar-SA',
   ja: 'ja-JP',
-  ru: 'ru-RU'
+  ru: 'ru-RU',
+  ko: 'ko-KR'
 }
 
 const DISPLAY_FALLBACK = {
@@ -46,7 +50,8 @@ const DISPLAY_FALLBACK = {
   'ar-SA': 'العربية',
   'zh-TW': '中文繁体',
   'ja-JP': '日本語',
-  'ru-RU': 'Русский'
+  'ru-RU': 'Русский',
+  'ko-KR': '한국어'
 }
 
 export function mapApiCodeToStoreLang(code) {

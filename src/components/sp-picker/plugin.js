@@ -39,12 +39,16 @@ export default {
       coupon: (args) => fn({ value: { ...args }, type: 'pickerCoupon' }, parent),
       couponPackage: (args) => fn({ value: { ...args }, type: 'pickerCouponPackage' }, parent),
       video: (args) => fn({ value: { ...args }, type: 'pickerVideo', width: '855px' }, parent),
-      goods: (args) => fn({ value: { ...args }, type: 'pickerGoods', width: '1110px' }, parent),
+      goods: (args) => fn({ value: { ...args }, type: 'pickerGoods', width: '1200px' }, parent),
       goodsList: (args) =>
         fn({ value: { ...args }, type: 'pickerGoodsList', width: '1110px' }, parent),
       goodsitem: (args) =>
         fn(
-          { value: { ...(args || {}), type: 'pickerGoodsItem' }, type: 'pickerGoodsItem' },
+          {
+            value: { ...(args || {}), type: 'pickerGoodsItem' },
+            type: 'pickerGoodsItem',
+            width: '1200px'
+          },
           parent
         ),
       goodsSku: (args) => fn({ value: { ...args }, type: 'pickerGoodsSku' }, parent),

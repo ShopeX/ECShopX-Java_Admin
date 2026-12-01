@@ -244,7 +244,7 @@ export default {
           {
             name: t('3157a2d5.1fd1d5'),
             key: 'page_name',
-            width: 200,
+            minWidth: 200,
             render: (h, { row }) =>
               h('div', { class: 'item-info' }, [
                 h('div', { class: 'item-image' }, [
