@@ -18,11 +18,7 @@
       </el-col>
     </el-row>
     <el-table v-loading="loading" :data="currencyList" :height="wheight - 160">
-      <el-table-column prop="title" :label="$t('7c0967bc.dfeeea')">
-        <template slot-scope="scope">
-          {{ getCurrencyTitle(scope.row.currency, scope.row.title) }}
-        </template>
-      </el-table-column>
+      <el-table-column prop="title" :label="$t('7c0967bc.dfeeea')" />
       <el-table-column prop="currency" :label="$t('7c0967bc.64bc57')" />
       <el-table-column prop="symbol" :label="$t('7c0967bc.61134f')" />
       <!-- <el-table-column prop="rate" :label="$t('7c0967bc.f8d735')" /> -->
@@ -60,36 +56,29 @@
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" :before-close="handleCancel">
       <template>
         <el-form ref="form" :model="form" :rules="rules" class="demo-ruleForm" label-width="220px">
-          <el-form-item :label="$t('7c0967bc.c3a8f1')" prop="selectedCurrency">
+          <el-form-item :label="$t('7c0967bc.7e9638')" prop="title">
             <el-col :span="10">
-              <el-select
-                v-model="form.selectedCurrency"
-                :placeholder="$t('7c0967bc.f9b2e4')"
-                class="w-full"
-                @change="handleCurrencyChange"
-              >
-                <el-option
-                  v-for="item in currencyOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-col>
-          </el-form-item>
-          <el-form-item :label="$t('7c0967bc.7e9638')">
-            <el-col :span="10">
-              <el-input :value="selectedCurrencyTitle" disabled />
+              <el-input
+                v-model="form.title"
+                :placeholder="$t('7c0967bc.f5e90b')"
+                maxlength="20"
+                show-word-limit
+              />
             </el-col>
           </el-form-item>
           <el-form-item :label="$t('7c0967bc.928964')" prop="currency">
             <el-col :span="10">
-              <el-input v-model="form.currency" disabled />
+              <el-input
+                :value="form.currency"
+                :placeholder="$t('7c0967bc.a6f01c')"
+                maxlength="5"
+                @input="onCurrencyCodeInput"
+              />
             </el-col>
           </el-form-item>
           <el-form-item :label="$t('7c0967bc.61134f')" prop="symbol">
             <el-col :span="10">
-              <el-input v-model="form.symbol" disabled />
+              <el-input v-model="form.symbol" :placeholder="$t('7c0967bc.b7a12d')" maxlength="5" />
             </el-col>
           </el-form-item>
         </el-form>
@@ -107,8 +96,7 @@ import {
   createCurrencyInfo,
   getCurrencytLists,
   deleteCurrencyInfo,
-  setDefaultCurrency,
-  getCurrencyOptions
+  setDefaultCurrency
 } from '../../../api/company'
 
 export default {
@@ -122,7 +110,7 @@ export default {
       dialogVisible: false,
       dialogTitle: '',
       form: {
-        selectedCurrency: '',
+        title: '',
         symbol: '',
         currency: '',
         rate: 1,
@@ -131,8 +119,6 @@ export default {
       },
       activeName: 'first',
       currencyList: [],
-      currencyOptions: [],
-      currencyPresetMeta: {},
       detailData: {},
       loading: false,
       total_count: 0,
@@ -142,44 +128,32 @@ export default {
         currency: ''
       },
       rules: {
-        selectedCurrency: [
-          { required: true, message: this.$t('7c0967bc.f9b2e4'), trigger: 'change' }
-        ]
+        title: [{ required: true, whitespace: true, message: this.$t('7c0967bc.d1a5c7'), trigger: 'blur' }],
+        currency: [
+          { required: true, message: this.$t('7c0967bc.d2b6d8'), trigger: 'blur' },
+          { pattern: /^[A-Z]{2,5}$/, message: this.$t('7c0967bc.e4d8fa'), trigger: 'blur' }
+        ],
+        symbol: [{ required: true, whitespace: true, message: this.$t('7c0967bc.d3c7e9'), trigger: 'blur' }]
       }
     }
   },
   computed: {
-    ...mapGetters(['wheight']),
-    selectedCurrencyTitle() {
-      const meta = this.currencyPresetMeta[this.form.selectedCurrency]
-      return meta ? meta.title : ''
-    }
+    ...mapGetters(['wheight'])
   },
   mounted() {
-    this.loadCurrencyOptions()
     this.getCurrencytListData()
   },
   methods: {
-    loadCurrencyOptions() {
-      getCurrencyOptions().then((response) => {
-        const list = response.data.data.list || []
-        this.currencyOptions = list.map((item) => ({
-          value: item.currency,
-          label: item.label
-        }))
-        this.currencyPresetMeta = list.reduce((acc, item) => {
-          acc[item.currency] = item
-          return acc
-        }, {})
-      })
-    },
     handleCancel() {
       this.dialogVisible = false
-      this.form.selectedCurrency = ''
+      this.form.title = ''
       this.form.symbol = ''
       this.form.currency = ''
       this.form.rate = 1
       this.form.is_default = false
+      if (this.$refs.form) {
+        this.$refs.form.clearValidate()
+      }
     },
     handleCurrentChange(page_num) {
       this.params.page = page_num
@@ -188,59 +162,45 @@ export default {
     addCurrency() {
       this.dialogTitle = this.$t('7c0967bc.55f870')
       this.dialogVisible = true
-      this.form.selectedCurrency = ''
+      this.form.title = ''
       this.form.symbol = ''
       this.form.currency = ''
       this.form.rate = 1
       this.form.is_default = false
     },
-    getCurrencyTitle(currencyCode, fallbackTitle) {
-      const meta = this.currencyPresetMeta[currencyCode]
-      if (meta) {
-        return meta.title
-      }
-      return fallbackTitle
-    },
-    handleCurrencyChange(value) {
-      const meta = this.currencyPresetMeta[value]
-      if (!meta) {
-        return
-      }
-      this.form.currency = meta.currency
-      this.form.symbol = meta.symbol
+    onCurrencyCodeInput(value) {
+      this.form.currency = String(value || '')
+        .replace(/[^a-zA-Z]/g, '')
+        .toUpperCase()
     },
     submitAction() {
-      if (!this.form.selectedCurrency || !this.form.currency) {
-        this.$message({
-          type: 'error',
-          message: this.$t('7c0967bc.d14d9c')
+      this.$refs.form.validate((valid) => {
+        if (!valid) return
+
+        const currency = this.form.currency.trim().toUpperCase()
+        const exists = this.currencyList.some((item) => item.currency === currency)
+        if (exists) {
+          this.$message({
+            type: 'error',
+            message: this.$t('7c0967bc.a7d1c8')
+          })
+          return
+        }
+
+        const payload = {
+          currency,
+          title: this.form.title.trim(),
+          symbol: this.form.symbol.trim(),
+          rate: 1,
+          is_default: this.form.is_default,
+          use_platform: this.form.use_platform
+        }
+
+        createCurrencyInfo(payload).then(() => {
+          this.dialogVisible = false
+          this.getCurrencytListData()
+          this.handleCancel()
         })
-        return
-      }
-
-      const exists = this.currencyList.some((item) => item.currency === this.form.currency)
-      if (exists) {
-        this.$message({
-          type: 'error',
-          message: this.$t('7c0967bc.a7d1c8')
-        })
-        return
-      }
-
-      const meta = this.currencyPresetMeta[this.form.selectedCurrency]
-      const payload = {
-        currency: meta.currency,
-        title: meta.title,
-        symbol: meta.symbol,
-        rate: 1,
-        is_default: this.form.is_default,
-        use_platform: this.form.use_platform
-      }
-
-      createCurrencyInfo(payload).then(() => {
-        this.dialogVisible = false
-        this.getCurrencytListData()
-        this.handleCancel()
       })
     },
     dataSearch() {
