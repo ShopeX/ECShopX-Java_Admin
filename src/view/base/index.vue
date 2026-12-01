@@ -898,7 +898,7 @@
                 </el-descriptions-item>
                 <el-descriptions-item>
                   <template slot="label"> {{ $t('d7e708c9.b5441a') }} </template>
-                  {{ activateInfo.php_version }}
+                  {{ activateInfo.java_runtime_version }}
                 </el-descriptions-item>
                 <el-descriptions-item>
                   <template slot="label"> {{ $t('d7e708c9.358523') }} </template>

@@ -157,7 +157,7 @@ export default {
       },
       { label: this.$t('3282e396.ec58b1'), value: config.version },
       { label: this.$t('3282e396.21a55d'), value: res.version },
-      { label: this.$t('3282e396.b5441a'), value: res.php_version },
+      { label: this.$t('3282e396.b5441a'), value: res.java_runtime_version },
       { label: this.$t('3282e396.defd5b'), value: res.os },
       { label: this.$t('3282e396.db055e'), value: res.web_server },
       { label: this.$t('3282e396.3dbe51'), value: res.db_version },
