@@ -30210,10 +30210,10 @@
 		"zh-tw": "API端"
 	},
 	"19v60s5": {
-		"zh-cn": "PHP版本",
-		"en": "PHP version",
-		"ar": "إصدار PHP",
-		"zh-tw": "PHP版本"
+		"zh-cn": "Java版本",
+		"en": "Java version",
+		"ar": "إصدار Java",
+		"zh-tw": "Java版本"
 	},
 	"cgvo5k5": {
 		"zh-cn": "服务器系统",
@@ -30246,10 +30246,10 @@
 		"zh-tw": "存儲驅動"
 	},
 	"yw6xkz7": {
-		"zh-cn": "Lumen框架",
-		"en": "Lumen framework",
-		"ar": "إطار عمل Lumen",
-		"zh-tw": "Lumen框架"
+		"zh-cn": "SpringBoot框架",
+		"en": "Spring Boot",
+		"ar": "Spring Boot",
+		"zh-tw": "SpringBoot框架"
 	},
 	"lk3hqg8": {
 		"zh-cn": "确定退出登录吗？",
