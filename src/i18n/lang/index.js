@@ -68,7 +68,8 @@ const langMap = {
     'ar': (globalThis && globalThis.lang && globalThis.lang.ar) ? globalThis.lang.ar : globalThis._getJSONKey('ar', langJSON),
     'zhcn': (globalThis && globalThis.lang && globalThis.lang.zhcn) ? globalThis.lang.zhcn : globalThis._getJSONKey('zh-cn', langJSON),
     'ja': (globalThis && globalThis.lang && globalThis.lang.ja) ? globalThis.lang.ja : globalThis._getJSONKey('ja', langJSON),
-    'ru': (globalThis && globalThis.lang && globalThis.lang.ru) ? globalThis.lang.ru : globalThis._getJSONKey('ru', langJSON)
+    'ru': (globalThis && globalThis.lang && globalThis.lang.ru) ? globalThis.lang.ru : globalThis._getJSONKey('ru', langJSON),
+    'ko': (globalThis && globalThis.lang && globalThis.lang.ko) ? globalThis.lang.ko : globalThis._getJSONKey('ko', langJSON)
 };
 
 globalThis.langMap = langMap;
