@@ -101,12 +101,6 @@
                 <i v-else class="el-icon-plus avatar-uploader-icon" />
               </div>
             </div>
-            <imgPicker
-              :dialog-visible="imgDialog"
-              :sc-status="isGetImage"
-              @chooseImg="pickImg"
-              @closeImgDialog="closeImgDialog"
-            />
           </el-form-item>
         </el-form>
         <div class="section-footer with-border content-center" style="width: 100%">
@@ -119,14 +113,10 @@
 </template>
 <script>
 import { mapGetters } from 'vuex'
-import imgPicker from '../../../components/imageselect'
 import { listBargins, deleteBargains, terminateBargains } from '../../../api/promotions'
 import util from '../../../common/js/util'
 import { setPageParams, getParamByTempName, updateParamsById } from '../../../api/wxa'
 export default {
-  components: {
-    imgPicker
-  },
   provide() {
     return {
       refresh: this.refresh
@@ -134,8 +124,6 @@ export default {
   },
   data() {
     return {
-      isGetImage: false,
-      imgDialog: false,
       loading: false,
       ad_pic: '',
       total_count: 0,
@@ -197,16 +185,23 @@ export default {
         }
       }
     },
-    handleImgChange() {
-      this.imgDialog = true
-      this.isGetImage = true
-    },
-    pickImg(data) {
-      this.ad_pic = data.url
-      this.imgDialog = false
-    },
-    closeImgDialog() {
-      this.imgDialog = false
+    // 助力广告图：使用新的图片分组弹窗（单选，支持回显）
+    async handleImgChange() {
+      try {
+        const { data } = await this.$picker.image({
+          data: this.ad_pic ? { url: this.ad_pic } : undefined
+        })
+        const imgUrl = (data && data.url) || ''
+        if (imgUrl) {
+          // 表单存储相对路径，展示时统一拼接 wximageurl
+          this.ad_pic =
+            this.wximageurl && imgUrl.indexOf(this.wximageurl) === 0
+              ? imgUrl.replace(this.wximageurl, '')
+              : imgUrl
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
+      }
     },
     addBargains() {
       this.$router.push({ path: this.matchRoutePath('editor') })
