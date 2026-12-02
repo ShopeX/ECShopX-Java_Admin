@@ -334,31 +334,31 @@ export default {
         share_msg: ''
       },
       rules: {
-        title: [{ required: true, message: () => this.$t('82e97e47.7528b3'), trigger: 'blur' }],
-        ad_pic: [{ required: true, message: () => this.$t('82e97e47.d3872a'), trigger: 'change' }],
+        title: [{ required: true, message: this.$t('82e97e47.7528b3'), trigger: 'blur' }],
+        ad_pic: [{ required: true, message: this.$t('82e97e47.d3872a'), trigger: 'change' }],
         bargains_datetime: [{ required: true, validator: datetimeChecked, trigger: 'blur' }],
         bargain_rules: [
-          { required: true, message: () => this.$t('82e97e47.d0eebd'), trigger: 'blur' }
+          { required: true, message: this.$t('82e97e47.d0eebd'), trigger: 'blur' }
         ],
-        item_name: [{ required: true, message: () => this.$t('82e97e47.448ab9'), trigger: 'blur' }],
-        item_pics: [{ required: true, message: () => this.$t('82e97e47.180e73'), trigger: 'blur' }],
+        item_name: [{ required: true, message: this.$t('82e97e47.448ab9'), trigger: 'blur' }],
+        item_pics: [{ required: true, message: this.$t('82e97e47.180e73'), trigger: 'blur' }],
         mkt_price: [{ required: true, validator: mktPriceChecked, trigger: 'blur' }],
         price: [{ required: true, validator: priceChecked, trigger: 'blur' }],
         price_range: [{ required: true, validator: priceRangeChecked, trigger: 'blur' }],
         people_range: [{ required: true, validator: peopleRangeChecked, trigger: 'blur' }],
-        min_price: [{ required: true, message: () => this.$t('82e97e47.cb30c0'), trigger: 'blur' }],
+        min_price: [{ required: true, message: this.$t('82e97e47.cb30c0'), trigger: 'blur' }],
         limit_num: [
           {
             required: true,
             type: 'number',
-            message: () => this.$t('82e97e47.03abcd'),
+            message: this.$t('82e97e47.03abcd'),
             trigger: 'blur'
           }
         ],
         item_intro: [
-          { required: true, message: () => this.$t('82e97e47.495d38'), trigger: 'blur' }
+          { required: true, message: this.$t('82e97e47.495d38'), trigger: 'blur' }
         ],
-        share_msg: [{ required: true, message: () => this.$t('82e97e47.7b4bd5'), trigger: 'blur' }]
+        share_msg: [{ required: true, message: this.$t('82e97e47.7b4bd5'), trigger: 'blur' }]
       }
     }
   },

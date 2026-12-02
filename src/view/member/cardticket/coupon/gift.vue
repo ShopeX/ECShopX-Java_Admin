@@ -317,12 +317,12 @@ export default {
     rules() {
       const vm = this
       return {
-        title: [{ required: true, message: () => vm.$t('81b3322f.2642b9'), trigger: 'blur' }],
+        title: [{ required: true, message: vm.$t('81b3322f.2642b9'), trigger: 'blur' }],
         quantity: [{ required: true, validator: vm.checkQuantity, trigger: 'blur' }],
-        date_type: [{ required: true, message: () => vm.$t('81b3322f.641268'), trigger: 'blur' }],
-        begintime: [{ required: true, message: () => vm.$t('81b3322f.90fae3'), trigger: 'blur' }],
+        date_type: [{ required: true, message: vm.$t('81b3322f.641268'), trigger: 'blur' }],
+        begintime: [{ required: true, message: vm.$t('81b3322f.90fae3'), trigger: 'blur' }],
         days: [{ required: true, validator: vm.checkQuantity, trigger: 'blur' }],
-        description: [{ required: true, message: () => vm.$t('81b3322f.3408a8'), trigger: 'blur' }],
+        description: [{ required: true, message: vm.$t('81b3322f.3408a8'), trigger: 'blur' }],
         lock_time: [{ required: true, validator: vm.checkQuantity, trigger: 'blur' }],
         get_limit: [{ validator: vm.checkNumber, trigger: 'blur' }]
       }
