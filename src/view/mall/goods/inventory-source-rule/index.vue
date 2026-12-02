@@ -596,6 +596,7 @@ export default {
     storesDialogColumns() {
       const vm = this
       return [
+        { key: 'distributor_id', label: '门店ID', width: 100 },
         { key: 'name', label: '门店名称', minWidth: 160 },
         { key: 'shop_code', label: '门店编码', width: 140 },
         {
