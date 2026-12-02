@@ -463,7 +463,8 @@ export default {
           {
             name: this.$t('8c556aa3.platformPrice'),
             key: 'platform_price',
-            width: 120
+            width: 120,
+            render: (h, { row }) => h('span', {}, row.platform_price / 100)
           },
           {
             name: this.$t('8c556aa3.066804'),

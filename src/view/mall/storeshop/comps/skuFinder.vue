@@ -157,6 +157,9 @@ export default {
 
       list.forEach((item) => {
         item.price = item.price / 100
+        if (item.platform_price !== null && item.platform_price !== undefined && item.platform_price !== '') {
+          item.platform_price = item.platform_price / 100
+        }
       })
       return list
     },
