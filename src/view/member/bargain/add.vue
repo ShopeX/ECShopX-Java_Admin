@@ -31,6 +31,7 @@
         <el-date-picker
           v-model="form.bargains_datetime_end"
           type="datetime"
+          default-time="23:59:59"
           :placeholder="$t('82e97e47.90630e')"
         />
       </el-form-item>
