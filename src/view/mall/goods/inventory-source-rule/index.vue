@@ -110,6 +110,7 @@
       </div>
 
       <SpDialogPlus
+        class="rule-form-dialog"
         :is-show="ruleDialogVisible"
         :value="{ title: ruleDialogTitle }"
         width="720px"
@@ -124,21 +125,16 @@
             <el-input v-model="ruleForm.rule_name" placeholder="请输入规则名称" maxlength="64" />
           </el-form-item>
           <el-form-item label="适用门店" prop="distributor_ids">
-            <el-select
+            <SpSelectShop
+              ref="shopSelect"
               v-model="ruleForm.distributor_ids"
               multiple
-              filterable
-              collapse-tags
-              placeholder="请选择适用门店，可多选"
+              clearable
               class="w-full"
-            >
-              <el-option
-                v-for="item in storeOptions"
-                :key="item.distributor_id"
-                :label="item.name"
-                :value="String(item.distributor_id)"
-              />
-            </el-select>
+              placeholder="请选择适用门店，可多选"
+              :query-params="shopPickerQueryParams"
+              @change="onDistributorChange"
+            />
             <p class="field-tip">仅对选中的门店生效；未配置的门店按全局默认规则读取。</p>
           </el-form-item>
           <el-form-item label="适用商品" prop="goods_scope">
@@ -379,7 +375,10 @@ export default {
       globalLoading: false,
       globalSaving: false,
       globalForm: defaultGlobalForm(),
-      storeOptions: [],
+      shopPickerQueryParams: {
+        is_valid: 'cloud_all',
+        show_distributor_self: 1
+      },
       ruleDialogVisible: false,
       ruleForm: defaultRuleForm(),
       ruleRules: {
@@ -704,9 +703,6 @@ export default {
         return
       }
       if (tab === 'override') {
-        if (!this.storeOptions.length) {
-          this.loadStores()
-        }
         this.refreshOverrideTable()
       }
     },
@@ -768,17 +764,6 @@ export default {
         text += channel.priority === 'warehouse_first' ? '（仓库优先）' : '（门店优先）'
       }
       return text || '-'
-    },
-    async loadStores() {
-      try {
-        const data = await this.$api.marketing.getDistributorEasyList({
-          is_valid: 'cloud_all',
-          show_distributor_self: 1
-        })
-        this.storeOptions = Array.isArray(data) ? data : data?.list || []
-      } catch (e) {
-        this.storeOptions = []
-      }
     },
     async loadGlobal() {
       this.globalLoading = true
@@ -931,6 +916,9 @@ export default {
             rule_id: ruleId
           })
           this.ruleForm = this.ruleFormFromApi(detail)
+          this.ruleDialogVisible = true
+          this.syncShopSelectDisplay(detail.distributors)
+          return
         } catch (e) {
           this.ruleForm = {
             ...defaultRuleForm(),
@@ -944,6 +932,29 @@ export default {
         this.ruleForm = defaultRuleForm()
       }
       this.ruleDialogVisible = true
+      this.syncShopSelectDisplay()
+    },
+    onDistributorChange() {
+      this.$refs.ruleFormRef?.validateField('distributor_ids')
+    },
+    syncShopSelectDisplay(distributors = []) {
+      this.$nextTick(() => {
+        const shopSelect = this.$refs.shopSelect
+        if (!shopSelect) return
+        const ids = this.ruleForm.distributor_ids || []
+        const shops = Array.isArray(distributors) ? distributors : []
+        if (!ids.length) {
+          shopSelect.selectValue = ''
+          return
+        }
+        if (shops.length === 1 && shops[0].name) {
+          shopSelect.selectValue = shops[0].name
+          return
+        }
+        shopSelect.selectValue = this.$t('d6d1dfc8.013ecd', {
+          n: shops.length || ids.length
+        })
+      })
     },
     resetRuleForm() {
       this.ruleForm = defaultRuleForm()
@@ -1495,5 +1506,22 @@ $text-disabled: #c0c4cc;
   content: '';
   display: table;
   clear: both;
+}
+</style>
+
+<style lang="scss">
+.el-dialog__wrapper.rule-form-dialog {
+  .el-dialog__header {
+    padding: 18px 32px;
+  }
+  .el-dialog__headerbtn {
+    right: 32px;
+  }
+  .el-dialog__body {
+    padding: 24px 32px 8px;
+  }
+  .el-dialog__footer {
+    padding: 16px 32px 24px;
+  }
 }
 </style>
