@@ -215,7 +215,6 @@
 <script>
 import imgPicker from '../../../components/imageselect'
 import { addBargins, getBargainsDetail, updateBargains } from '../../../api/promotions'
-import util from '../../../common/js/util'
 import { getItemsList } from '../../../api/goods'
 export default {
   inject: ['refresh'],
@@ -548,8 +547,8 @@ export default {
             bargain_range: bargainRange,
             people_range: peopleRange,
             min_price: this.form.min_price,
-            begin_time: util.formatDate.format(this.form.bargains_datetime_begin, 'y-M-d h:m:s'),
-            end_time: util.formatDate.format(this.form.bargains_datetime_end, 'y-M-d h:m:s'),
+            begin_time: Math.floor(new Date(this.form.bargains_datetime_begin).getTime() / 1000),
+            end_time: Math.floor(new Date(this.form.bargains_datetime_end).getTime() / 1000),
             share_msg: this.form.share_msg,
             help_pics: this.form.help_pics,
             item_id: this.form.item_id
