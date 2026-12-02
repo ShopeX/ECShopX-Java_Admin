@@ -135,6 +135,7 @@
         </SpFilterFormItem> -->
         </SpFilterForm>
         <SpFinder
+          v-table-top-scroll
           ref="finder"
           url="/aftersales"
           :setting="finderSetting"

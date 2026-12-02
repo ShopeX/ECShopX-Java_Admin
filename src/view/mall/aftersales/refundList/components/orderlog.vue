@@ -35,7 +35,7 @@
       </SpFilterFormItem>
     </SpFilterForm>
 
-    <el-table v-loading="loading" border :data="tableList" :height="wheight - 150">
+    <el-table v-table-top-scroll v-loading="loading" border :data="tableList" :height="wheight - 150">
       <el-table-column prop="order_id" :label="$t('44537686.1e8dc2')" width="180" />
       <el-table-column prop="status" :label="$t('44537686.93f23e')" width="120" />
       <el-table-column prop="error_code" :label="$t('44537686.ac41cc')" width="100" />

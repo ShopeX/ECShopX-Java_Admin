@@ -81,6 +81,7 @@
 
     <el-form ref="form" label-width="100px">
       <el-table
+        v-table-top-scroll
         v-loading="loading"
         border
         :data="tableList"

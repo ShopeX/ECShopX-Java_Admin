@@ -258,6 +258,7 @@
       </div>
 
       <SpFinder
+        v-table-top-scroll
         ref="finder"
         :setting="setting"
         :row-key="getRowKeys"

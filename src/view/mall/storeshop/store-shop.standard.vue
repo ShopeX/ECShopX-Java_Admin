@@ -86,6 +86,7 @@
     </el-tabs>
 
     <SpFinder
+      v-table-top-scroll="VERSION_B2C()"
       ref="finder"
       v-loading="loading"
       fixed-row-action
