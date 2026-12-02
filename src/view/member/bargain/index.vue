@@ -28,6 +28,11 @@
     <SpPlatformTip v-if="!VERSION_SHUYUN()" />
     <el-tabs v-if="$route.path.indexOf('editor') === -1" v-model="activeName" type="card">
       <el-tab-pane :label="$t('a483cf85.4ccc19')" name="list">
+        <div class="mb-4">
+          <el-button type="primary" icon="el-icon-plus" @click="addBargains">
+            {{ $t('b8fcd182.6f0c8f') }}
+          </el-button>
+        </div>
         <el-table v-loading="loading" :data="dataList" :height="wheight - 230">
           <el-table-column prop="title" :label="$t('a483cf85.39834b')" />
           <el-table-column :label="$t('a483cf85.c799f5')" width="180">
