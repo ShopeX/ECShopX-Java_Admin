@@ -191,9 +191,9 @@ export default {
         monitor_path_params: []
       },
       monitorFormRules: {
-        wxappid: [{ required: true, message: () => this.$t('30f97ade.e4c3df'), trigger: 'change' }],
+        wxappid: [{ required: true, message: this.$t('30f97ade.e4c3df'), trigger: 'change' }],
         monitor_path: [
-          { required: true, message: () => this.$t('30f97ade.4ef9f6'), trigger: 'change' }
+          { required: true, message: this.$t('30f97ade.4ef9f6'), trigger: 'change' }
         ]
       },
       sourcesForm: {

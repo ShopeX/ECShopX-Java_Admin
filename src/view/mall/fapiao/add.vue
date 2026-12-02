@@ -139,9 +139,9 @@ export default {
       rules: {
         resourceName: [{ required: true, message: i18n.t('5001c021.df09ff'), trigger: 'blur' }],
         reservationName: [
-          { required: true, message: () => this.$t('5001c021.4f848a'), trigger: 'blur' }
+          { required: true, message: this.$t('5001c021.4f848a'), trigger: 'blur' }
         ],
-        interval: [{ required: true, message: () => this.$t('5001c021.e5f6ff'), trigger: 'blur' }],
+        interval: [{ required: true, message: this.$t('5001c021.e5f6ff'), trigger: 'blur' }],
         maxLimitDay: [{ required: true, validator: maxLimitChecked, trigger: 'blur' }],
         minLimitHour: [{ required: true, validator: minLimitChecked, trigger: 'blur' }]
       }

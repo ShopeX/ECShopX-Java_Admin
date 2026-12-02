@@ -181,19 +181,19 @@ export default {
       },
       rules: {
         auto_draw_cash: [
-          { required: true, message: () => this.$t('aeec1e55.aded40'), trigger: 'blur' }
+          { required: true, message: this.$t('aeec1e55.aded40'), trigger: 'blur' }
         ],
         auto_type: [
-          { required: true, message: () => this.$t('aeec1e55.cdf692'), trigger: 'change' }
+          { required: true, message: this.$t('aeec1e55.cdf692'), trigger: 'change' }
         ],
-        auto_day: [{ required: true, message: () => this.$t('aeec1e55.ba1490'), trigger: 'blur' }],
-        auto_time: [{ required: true, message: () => this.$t('aeec1e55.6e5e4f'), trigger: 'blur' }],
-        min_cash: [{ required: true, message: () => this.$t('aeec1e55.d7b3e3'), trigger: 'blur' }],
+        auto_day: [{ required: true, message: this.$t('aeec1e55.ba1490'), trigger: 'blur' }],
+        auto_time: [{ required: true, message: this.$t('aeec1e55.6e5e4f'), trigger: 'blur' }],
+        min_cash: [{ required: true, message: this.$t('aeec1e55.d7b3e3'), trigger: 'blur' }],
         cash_type: [
-          { required: true, message: () => this.$t('aeec1e55.ced632'), trigger: 'change' }
+          { required: true, message: this.$t('aeec1e55.ced632'), trigger: 'change' }
         ],
-        draw_limit: { required: true, message: () => this.$t('aeec1e55.a31457'), trigger: 'blur' },
-        isAllShop: [{ required: true, message: () => this.$t('aeec1e55.c3fdb4'), trigger: 'blur' }]
+        draw_limit: { required: true, message: this.$t('aeec1e55.a31457'), trigger: 'blur' },
+        isAllShop: [{ required: true, message: this.$t('aeec1e55.c3fdb4'), trigger: 'blur' }]
       }
     }
   },
