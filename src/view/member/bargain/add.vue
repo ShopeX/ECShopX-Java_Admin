@@ -20,12 +20,6 @@
             <i v-else class="el-icon-plus avatar-uploader-icon" />
           </div>
         </div>
-        <imgPicker
-          :dialog-visible="imgDialog"
-          :sc-status="isGetImage"
-          @chooseImg="pickImg"
-          @closeImgDialog="closeImgDialog"
-        />
       </el-form-item>
       <el-form-item :label="$t('82e97e47.c799f5')" prop="bargains_datetime">
         <el-date-picker
@@ -63,12 +57,6 @@
             </div>
           </div>
         </div>
-        <imgPicker
-          :dialog-visible="picsDialog"
-          :sc-status="isGetPics"
-          @chooseImg="pickPics"
-          @closeImgDialog="closePicsDialog"
-        />
       </el-form-item>
 
       <el-form-item :label="$t('82e97e47.4bf3a9')">
@@ -213,14 +201,10 @@
   </div>
 </template>
 <script>
-import imgPicker from '../../../components/imageselect'
 import { addBargins, getBargainsDetail, updateBargains } from '../../../api/promotions'
 import { getItemsList } from '../../../api/goods'
 export default {
   inject: ['refresh'],
-  components: {
-    imgPicker
-  },
   data() {
     var datetimeChecked = (rule, value, callback) => {
       if (this.form.bargains_datetime_begin == '' && this.form.bargains_datetime_end == '') {
@@ -300,12 +284,6 @@ export default {
       itemsLoading: false,
       goodsTypeTitle: '',
 
-      imgDialog: false,
-      isGetImage: false,
-      picsDialog: false,
-      isGetPics: false,
-      isPicsAdd: true,
-      picsEditIndex: 0,
       productPicDialog: false,
       isGetProductPic: false,
       thumbDialog: false,
@@ -469,33 +447,45 @@ export default {
       this.goodsDialogVisible = false
       this.goods = goods
     },
-    handleImgChange() {
-      this.imgDialog = true
-      this.isGetImage = true
-    },
-    pickImg(data) {
-      this.form.ad_pic = data.url
-      this.imgDialog = false
-    },
-    closeImgDialog() {
-      this.imgDialog = false
-    },
-    handlePicsChange() {
-      this.picsDialog = true
-      this.isGetPics = true
-      this.isPicsAdd = true
-    },
-    pickPics(data) {
-      if (this.isPicsAdd) {
-        this.form.help_pics.push(data.url)
-      } else {
-        this.form.help_pics[this.picsEditIndex] = data.url
+    // 活动海报：使用新的图片分组弹窗（单选，支持回显）
+    async handleImgChange() {
+      try {
+        const { data } = await this.$picker.image({
+          data: this.form.ad_pic ? { url: this.form.ad_pic } : undefined
+        })
+        const imgUrl = (data && data.url) || ''
+        if (imgUrl) {
+          this.form.ad_pic = this.normalizeImageUrl(imgUrl)
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
       }
-
-      this.picsDialog = false
     },
-    closePicsDialog() {
-      this.picsDialog = false
+    // 翻牌图片：使用新的图片分组弹窗，支持一次选择多张
+    async handlePicsChange() {
+      try {
+        const { data } = await this.$picker.image({
+          multiple: true,
+          data: []
+        })
+        if (Array.isArray(data)) {
+          data.forEach((item) => {
+            const imgUrl = (item && item.url) || ''
+            if (imgUrl) {
+              this.form.help_pics.push(this.normalizeImageUrl(imgUrl))
+            }
+          })
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
+      }
+    },
+    // 表单存储相对路径，展示时统一拼接 wximageurl
+    normalizeImageUrl(url) {
+      if (this.wximageurl && url.indexOf(this.wximageurl) === 0) {
+        return url.replace(this.wximageurl, '')
+      }
+      return url
     },
     handleProductPicChange() {
       this.productPicDialog = true
@@ -595,11 +585,18 @@ export default {
         }
       })
     },
-    picsEdit(index) {
-      this.isPicsAdd = false
-      this.picsEditIndex = index
-      this.picsDialog = true
-      this.isGetPics = true
+    async picsEdit(index) {
+      try {
+        const { data } = await this.$picker.image({
+          data: this.form.help_pics[index] ? { url: this.form.help_pics[index] } : undefined
+        })
+        const imgUrl = (data && data.url) || ''
+        if (imgUrl) {
+          this.$set(this.form.help_pics, index, this.normalizeImageUrl(imgUrl))
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
+      }
     },
     picsDelete(index) {
       this.form.help_pics.splice(index, 1)
