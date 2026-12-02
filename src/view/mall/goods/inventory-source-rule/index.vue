@@ -177,16 +177,6 @@
         </template>
       </SpDialogPlus>
 
-      <GoodsSelect
-        :items-visible="goodsSelectVisible"
-        :get-status="goodsSelectStatus"
-        :rel-items-ids="goodsPickerSelection"
-        not-sku
-        item-type="normal"
-        @chooseStore="onGoodsChosen"
-        @closeStoreDialog="closeGoodsSelect"
-      />
-
       <SpDialogPlus
         :is-show="storesDialogVisible"
         :value="{ title: '参与门店' }"
@@ -278,9 +268,9 @@
 
 <script>
 import { VERSION_STANDARD } from '@/utils'
-import GoodsSelect from '@/components/goodsSelect'
 import SpTable from '@/components/sp-table'
 import SpDialogPlus from '@/components/sp-dialog-plus/main.vue'
+import { GoodsPicker } from '@/components/sp-picker-plus'
 
 const SOURCE_LABEL = { store: '门店库存', warehouse: '仓库库存' }
 
@@ -368,7 +358,7 @@ function channelSummaryFromFlat(prefix, row) {
 
 export default {
   name: 'InventorySourceRuleSettings',
-  components: { GoodsSelect, SpTable, SpDialogPlus },
+  components: { SpTable, SpDialogPlus },
   data() {
     return {
       activeTab: 'global',
@@ -388,8 +378,6 @@ export default {
         ],
         goods_scope: [{ required: true, message: '请选择适用商品范围', trigger: 'change' }]
       },
-      goodsSelectVisible: false,
-      goodsSelectStatus: false,
       storesDialogVisible: false,
       storesDialogRow: null,
       storesSelected: [],
@@ -417,13 +405,6 @@ export default {
     },
     ruleOnlineBoth() {
       return this.ruleForm.online.use_store && this.ruleForm.online.use_warehouse
-    },
-    goodsPickerSelection() {
-      return (this.ruleForm.goods_ids || []).map((id) => ({
-        item_id: id,
-        itemId: id,
-        goods_id: id
-      }))
     },
     storesDialogParams() {
       const row = this.storesDialogRow
@@ -647,7 +628,28 @@ export default {
     productsDialogColumns() {
       const vm = this
       return [
-        { key: 'item_name', label: '商品名称', minWidth: 200, showOverflowTooltip: true },
+        { key: 'goods_id', label: '商品ID', width: 100 },
+        {
+          key: 'pics',
+          label: '商品图片',
+          width: 88,
+          render: {
+            functional: true,
+            render(h, ctx) {
+              const pics = ctx.props.row?.pics
+              const src = Array.isArray(pics) ? pics[0] : pics
+              if (!src) return h('span', {})
+              return h('SpImage', {
+                props: {
+                  src,
+                  width: 48,
+                  height: 48
+                }
+              })
+            }
+          }
+        },
+        { key: 'item_name', label: '商品名称', minWidth: 150, showOverflowTooltip: true },
         { key: 'goods_bn', label: '商品编码', width: 160 },
         {
           key: 'actions',
@@ -965,22 +967,38 @@ export default {
         this.ruleForm.goods_ids = []
       }
     },
-    openGoodsSelect() {
-      this.goodsSelectVisible = true
-      this.goodsSelectStatus = true
-    },
-    closeGoodsSelect() {
-      this.goodsSelectVisible = false
-      this.goodsSelectStatus = false
-    },
-    onGoodsChosen(items) {
+    async openGoodsSelect() {
+      const initialSelected = (this.ruleForm.goods_ids || [])
+        .map((id) => Number(id))
+        .filter(Boolean)
+        .map((goods_id) => ({ goods_id, goodsId: goods_id }))
+      const result = await this.$dialog.open(GoodsPicker, {
+        parent: this,
+        title: '选择商品',
+        props: {
+          multiple: true,
+          idKey: 'goods_id',
+          initialSelected,
+          queryParams: {
+            item_type: 'normal',
+            is_sku: false,
+            is_presale: 0,
+            item_source: 'platform'
+          }
+        }
+      })
+      if (!result) return
       const ids = []
-      ;(items || []).forEach((item) => {
-        const id = Number(item.goods_id ?? item.goodsId ?? item.itemId ?? item.item_id)
+      ;(Array.isArray(result) ? result : [result]).forEach((item) => {
+        const id = Number(item.goods_id ?? item.goodsId)
         if (id && !ids.includes(id)) ids.push(id)
       })
+      if (!ids.length) {
+        this.$message.warning('请选择有效的商品（SPU）')
+        return
+      }
       this.ruleForm.goods_ids = ids
-      this.closeGoodsSelect()
+      this.$refs.ruleFormRef?.validateField('goods_scope')
     },
     submitRule(done) {
       this.$refs.ruleFormRef.validate(async (valid) => {
