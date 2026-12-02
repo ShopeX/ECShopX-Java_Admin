@@ -260,6 +260,7 @@
             </div>
           </div>
           <el-table
+            v-table-top-scroll="VERSION_B2C()"
             v-loading="loading"
             border
             :data="ItemsList"
