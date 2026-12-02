@@ -147,6 +147,7 @@
       </el-tabs>
 
       <SpFinder
+        v-table-top-scroll
         ref="finder"
         :url="IS_DISTRIBUTOR() ? '/distributor/items' : '/goods/items'"
         fixed-row-action
