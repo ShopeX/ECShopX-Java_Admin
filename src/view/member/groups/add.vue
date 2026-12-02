@@ -431,11 +431,12 @@ export default {
     },
     chooseItem(row) {
       this.goodsDialogVisible = false
-      this.goods = row
-      this.goods.price = this.goods.price / 100
+      // 规格行按「分」转元；展示用 goods 单独 /100，避免同一引用被除两次
+      const fenPrice = Number(row.price || 0)
+      this.loadSpecRows(Object.assign({}, row))
+      this.goods = Object.assign({}, row, { price: fenPrice / 100 })
       this.selectedProductId = row.default_item_id || row.itemId
       this.form.goods_id = row.itemId
-      this.loadSpecRows(row)
     },
     isNospecGoods(row) {
       const v = row && row.nospec
@@ -454,8 +455,8 @@ export default {
         checked: hasSaved ? !!savedItem : true,
         itemId,
         item_spec_desc: sku.item_spec_desc || '',
-        price: Number(sku.price || 0) / 100,
-        act_price: savedItem ? savedItem.act_price / 100 : '',
+        price: Number((Number(sku.price || 0) / 100).toFixed(2)),
+        act_price: savedItem ? Number((Number(savedItem.act_price || 0) / 100).toFixed(2)) : '',
         store: savedItem ? savedItem.store : ''
       }
     },
@@ -577,9 +578,12 @@ export default {
           const data = response.data.data
           this.form = data
           this.form.act_price = this.form.act_price / 100
-          if (this.form.goods && this.form.goods.price) {
-            this.form.goods.price = this.form.goods.price / 100
-            this.form.goods.market_price = this.form.goods.market_price / 100
+          const goodsRaw = data.goods ? Object.assign({}, data.goods) : {}
+          const fenPrice = Number(goodsRaw.price || 0)
+          const fenMarketPrice = Number(goodsRaw.market_price || 0)
+          if (this.form.goods) {
+            this.form.goods.price = fenPrice / 100
+            this.form.goods.market_price = fenMarketPrice / 100
           }
           this.form.date = [
             new Date(data.begin_time * 1000),
@@ -589,17 +593,19 @@ export default {
           this.form.rig_up = data.rig_up == 1 ? '1' : '0'
           this.form.free_post = data.free_post == 1 ? '1' : '0'
           this.logo_url = this.wximageurl + data.pics
-          this.goods = data.goods || {}
-          if (this.goods.price) {
-            this.goods.price = this.goods.price / 100
-          }
+          this.goods = Object.assign({}, goodsRaw, {
+            price: fenPrice / 100,
+            market_price: fenMarketPrice / 100
+          })
           const savedItems = data.items || []
-          if (this.goods.item_id || this.goods.itemId) {
+          if (goodsRaw.item_id || goodsRaw.itemId) {
             this.selectedProductId =
-              this.goods.default_item_id || this.goods.item_id || this.goods.itemId
-            const goodsRow = Object.assign({}, this.goods, {
-              itemId: this.goods.item_id || this.goods.itemId,
-              nospec: this.isNospecGoods(this.goods)
+              goodsRaw.default_item_id || goodsRaw.item_id || goodsRaw.itemId
+            // 传「分」单价给规格构建，避免展示价已 /100 后再除
+            const goodsRow = Object.assign({}, goodsRaw, {
+              itemId: goodsRaw.item_id || goodsRaw.itemId,
+              price: fenPrice,
+              nospec: this.isNospecGoods(goodsRaw)
             })
             this.loadSpecRows(goodsRow, savedItems)
           } else if (savedItems.length) {
