@@ -133,14 +133,6 @@
         </el-table-column>
         <el-table-column
           v-if="loginType !== 'distributor' && $route.path.indexOf('sellers') === -1"
-          :label="$t('b03b1d5f.f131d0')"
-        >
-          <template slot-scope="scope">
-            {{ scope.row.noClosePoint || 0 }}{{ $t('b03b1d5f.9f68a8') }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="loginType !== 'distributor' && $route.path.indexOf('sellers') === -1"
           :label="$t('b03b1d5f.587e76')"
         >
           <template slot-scope="scope">
