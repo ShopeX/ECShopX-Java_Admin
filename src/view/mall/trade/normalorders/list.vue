@@ -82,6 +82,7 @@
           :name="item.value"
         />
         <OrderListTable
+          v-table-top-scroll
           :list="tableList"
           :loading="loading"
           :selected="selectList"

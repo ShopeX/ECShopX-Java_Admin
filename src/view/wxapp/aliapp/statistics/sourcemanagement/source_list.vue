@@ -175,7 +175,7 @@ export default {
       total_count: 0,
       rules: {
         source_name: [
-          { required: true, message: () => this.$t('1b23849d.eefe1f'), trigger: 'blur' }
+          { required: true, message: this.$t('1b23849d.eefe1f'), trigger: 'blur' }
         ]
       }
     }

@@ -20,12 +20,6 @@
             <i v-else class="el-icon-plus avatar-uploader-icon" />
           </div>
         </div>
-        <imgPicker
-          :dialog-visible="imgDialog"
-          :sc-status="isGetImage"
-          @chooseImg="pickImg"
-          @closeImgDialog="closeImgDialog"
-        />
       </el-form-item>
       <el-form-item :label="$t('82e97e47.c799f5')" prop="bargains_datetime">
         <el-date-picker
@@ -37,6 +31,7 @@
         <el-date-picker
           v-model="form.bargains_datetime_end"
           type="datetime"
+          default-time="23:59:59"
           :placeholder="$t('82e97e47.90630e')"
         />
       </el-form-item>
@@ -63,12 +58,6 @@
             </div>
           </div>
         </div>
-        <imgPicker
-          :dialog-visible="picsDialog"
-          :sc-status="isGetPics"
-          @chooseImg="pickPics"
-          @closeImgDialog="closePicsDialog"
-        />
       </el-form-item>
 
       <el-form-item :label="$t('82e97e47.4bf3a9')">
@@ -213,15 +202,10 @@
   </div>
 </template>
 <script>
-import imgPicker from '../../../components/imageselect'
 import { addBargins, getBargainsDetail, updateBargains } from '../../../api/promotions'
-import util from '../../../common/js/util'
 import { getItemsList } from '../../../api/goods'
 export default {
   inject: ['refresh'],
-  components: {
-    imgPicker
-  },
   data() {
     var datetimeChecked = (rule, value, callback) => {
       if (this.form.bargains_datetime_begin == '' && this.form.bargains_datetime_end == '') {
@@ -301,12 +285,6 @@ export default {
       itemsLoading: false,
       goodsTypeTitle: '',
 
-      imgDialog: false,
-      isGetImage: false,
-      picsDialog: false,
-      isGetPics: false,
-      isPicsAdd: true,
-      picsEditIndex: 0,
       productPicDialog: false,
       isGetProductPic: false,
       thumbDialog: false,
@@ -334,31 +312,31 @@ export default {
         share_msg: ''
       },
       rules: {
-        title: [{ required: true, message: () => this.$t('82e97e47.7528b3'), trigger: 'blur' }],
-        ad_pic: [{ required: true, message: () => this.$t('82e97e47.d3872a'), trigger: 'change' }],
+        title: [{ required: true, message: this.$t('82e97e47.7528b3'), trigger: 'blur' }],
+        ad_pic: [{ required: true, message: this.$t('82e97e47.d3872a'), trigger: 'change' }],
         bargains_datetime: [{ required: true, validator: datetimeChecked, trigger: 'blur' }],
         bargain_rules: [
-          { required: true, message: () => this.$t('82e97e47.d0eebd'), trigger: 'blur' }
+          { required: true, message: this.$t('82e97e47.d0eebd'), trigger: 'blur' }
         ],
-        item_name: [{ required: true, message: () => this.$t('82e97e47.448ab9'), trigger: 'blur' }],
-        item_pics: [{ required: true, message: () => this.$t('82e97e47.180e73'), trigger: 'blur' }],
+        item_name: [{ required: true, message: this.$t('82e97e47.448ab9'), trigger: 'blur' }],
+        item_pics: [{ required: true, message: this.$t('82e97e47.180e73'), trigger: 'blur' }],
         mkt_price: [{ required: true, validator: mktPriceChecked, trigger: 'blur' }],
         price: [{ required: true, validator: priceChecked, trigger: 'blur' }],
         price_range: [{ required: true, validator: priceRangeChecked, trigger: 'blur' }],
         people_range: [{ required: true, validator: peopleRangeChecked, trigger: 'blur' }],
-        min_price: [{ required: true, message: () => this.$t('82e97e47.cb30c0'), trigger: 'blur' }],
+        min_price: [{ required: true, message: this.$t('82e97e47.cb30c0'), trigger: 'blur' }],
         limit_num: [
           {
             required: true,
             type: 'number',
-            message: () => this.$t('82e97e47.03abcd'),
+            message: this.$t('82e97e47.03abcd'),
             trigger: 'blur'
           }
         ],
         item_intro: [
-          { required: true, message: () => this.$t('82e97e47.495d38'), trigger: 'blur' }
+          { required: true, message: this.$t('82e97e47.495d38'), trigger: 'blur' }
         ],
-        share_msg: [{ required: true, message: () => this.$t('82e97e47.7b4bd5'), trigger: 'blur' }]
+        share_msg: [{ required: true, message: this.$t('82e97e47.7b4bd5'), trigger: 'blur' }]
       }
     }
   },
@@ -471,33 +449,45 @@ export default {
       this.goodsDialogVisible = false
       this.goods = goods
     },
-    handleImgChange() {
-      this.imgDialog = true
-      this.isGetImage = true
-    },
-    pickImg(data) {
-      this.form.ad_pic = data.url
-      this.imgDialog = false
-    },
-    closeImgDialog() {
-      this.imgDialog = false
-    },
-    handlePicsChange() {
-      this.picsDialog = true
-      this.isGetPics = true
-      this.isPicsAdd = true
-    },
-    pickPics(data) {
-      if (this.isPicsAdd) {
-        this.form.help_pics.push(data.url)
-      } else {
-        this.form.help_pics[this.picsEditIndex] = data.url
+    // 活动海报：使用新的图片分组弹窗（单选，支持回显）
+    async handleImgChange() {
+      try {
+        const { data } = await this.$picker.image({
+          data: this.form.ad_pic ? { url: this.form.ad_pic } : undefined
+        })
+        const imgUrl = (data && data.url) || ''
+        if (imgUrl) {
+          this.form.ad_pic = this.normalizeImageUrl(imgUrl)
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
       }
-
-      this.picsDialog = false
     },
-    closePicsDialog() {
-      this.picsDialog = false
+    // 翻牌图片：使用新的图片分组弹窗，支持一次选择多张
+    async handlePicsChange() {
+      try {
+        const { data } = await this.$picker.image({
+          multiple: true,
+          data: []
+        })
+        if (Array.isArray(data)) {
+          data.forEach((item) => {
+            const imgUrl = (item && item.url) || ''
+            if (imgUrl) {
+              this.form.help_pics.push(this.normalizeImageUrl(imgUrl))
+            }
+          })
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
+      }
+    },
+    // 表单存储相对路径，展示时统一拼接 wximageurl
+    normalizeImageUrl(url) {
+      if (this.wximageurl && url.indexOf(this.wximageurl) === 0) {
+        return url.replace(this.wximageurl, '')
+      }
+      return url
     },
     handleProductPicChange() {
       this.productPicDialog = true
@@ -549,8 +539,8 @@ export default {
             bargain_range: bargainRange,
             people_range: peopleRange,
             min_price: this.form.min_price,
-            begin_time: util.formatDate.format(this.form.bargains_datetime_begin, 'y-M-d h:m:s'),
-            end_time: util.formatDate.format(this.form.bargains_datetime_end, 'y-M-d h:m:s'),
+            begin_time: Math.floor(new Date(this.form.bargains_datetime_begin).getTime() / 1000),
+            end_time: Math.floor(new Date(this.form.bargains_datetime_end).getTime() / 1000),
             share_msg: this.form.share_msg,
             help_pics: this.form.help_pics,
             item_id: this.form.item_id
@@ -597,11 +587,18 @@ export default {
         }
       })
     },
-    picsEdit(index) {
-      this.isPicsAdd = false
-      this.picsEditIndex = index
-      this.picsDialog = true
-      this.isGetPics = true
+    async picsEdit(index) {
+      try {
+        const { data } = await this.$picker.image({
+          data: this.form.help_pics[index] ? { url: this.form.help_pics[index] } : undefined
+        })
+        const imgUrl = (data && data.url) || ''
+        if (imgUrl) {
+          this.$set(this.form.help_pics, index, this.normalizeImageUrl(imgUrl))
+        }
+      } catch (error) {
+        console.log('图片选择已取消')
+      }
     },
     picsDelete(index) {
       this.form.help_pics.splice(index, 1)

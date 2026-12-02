@@ -371,22 +371,22 @@ export default {
       rules: {
         social_credit_code_url: {
           required: true,
-          message: () => this.$t('8ee30f4c.708c9d'),
+          message: this.$t('8ee30f4c.708c9d'),
           trigger: 'change'
         },
         legal_certId_front_url: {
           required: true,
-          message: () => this.$t('8ee30f4c.708c9d'),
+          message: this.$t('8ee30f4c.708c9d'),
           trigger: 'change'
         },
         legal_cert_id_back_url: {
           required: true,
-          message: () => this.$t('8ee30f4c.708c9d'),
+          message: this.$t('8ee30f4c.708c9d'),
           trigger: 'change'
         },
         account_opening_permit_url: {
           required: true,
-          message: () => this.$t('8ee30f4c.708c9d'),
+          message: this.$t('8ee30f4c.708c9d'),
           trigger: 'change'
         }
       }

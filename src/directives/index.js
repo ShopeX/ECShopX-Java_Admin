@@ -2,7 +2,11 @@
  * Copyright © ShopeX （http://www.shopex.cn）. All rights reserved.
  * See LICENSE file for license details.
  */
+import tableTopScroll from './table-top-scroll'
+import './table-top-scroll.scss'
+
 const install = function (Vue) {
+  Vue.directive('table-top-scroll', tableTopScroll)
   Vue.directive('scroll', {
     bind(el, binding) {
       const SCROLL_DOM = el.querySelector('.el-select-dropdown .el-select-dropdown__wrap')

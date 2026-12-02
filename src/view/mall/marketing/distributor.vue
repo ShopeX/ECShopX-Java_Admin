@@ -278,6 +278,7 @@
       </el-tabs>
 
       <el-table
+        v-table-top-scroll
         ref="distributorTable"
         v-loading="loading"
         :data="tableList"
