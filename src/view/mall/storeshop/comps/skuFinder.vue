@@ -44,18 +44,24 @@ export default {
             name: this.$t('9d6614b0.0eac88'),
             key: 'store',
             width: 120,
-            showType: 'editable',
-            componentProps: {
-              class: 'flex items-center whitespace-nowrap',
-              change: async (v, row) => {
-                await this.$api.marketing.updateDistributorItem({
-                  distributor_id: this.distributorId,
-                  item_id: row.item_id,
-                  store: v
+            ...(this.isSuplier
+              ? {
+                  render: (h, { row }) => h('span', {}, this.displayCell(row.store))
+                }
+              : {
+                  showType: 'editable',
+                  componentProps: {
+                    class: 'flex items-center whitespace-nowrap',
+                    change: async (v, row) => {
+                      await this.$api.marketing.updateDistributorItem({
+                        distributor_id: this.distributorId,
+                        item_id: row.item_id,
+                        store: v
+                      })
+                      this.$refs.skuFinder.refresh()
+                    }
+                  }
                 })
-                this.$refs.skuFinder.refresh()
-              }
-            }
           },
           {
             name: this.$t('9d6614b0.platformStore'),
@@ -67,18 +73,24 @@ export default {
             name: this.$t('9d6614b0.cf187a'),
             key: 'price',
             width: 150,
-            showType: 'editable',
-            componentProps: {
-              class: 'flex items-center whitespace-nowrap',
-              change: async (v, row) => {
-                await this.$api.marketing.updateDistributorItem({
-                  distributor_id: this.distributorId,
-                  item_id: row.item_id,
-                  price: v * 100
+            ...(this.isSuplier
+              ? {
+                  render: (h, { row }) => h('span', {}, this.displayCell(row.price))
+                }
+              : {
+                  showType: 'editable',
+                  componentProps: {
+                    class: 'flex items-center whitespace-nowrap',
+                    change: async (v, row) => {
+                      await this.$api.marketing.updateDistributorItem({
+                        distributor_id: this.distributorId,
+                        item_id: row.item_id,
+                        price: v * 100
+                      })
+                      this.$refs.skuFinder.refresh()
+                    }
+                  }
                 })
-                this.$refs.skuFinder.refresh()
-              }
-            }
           },
           {
             name: this.$t('9d6614b0.platformPrice'),
