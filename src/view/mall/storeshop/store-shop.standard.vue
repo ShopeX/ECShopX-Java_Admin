@@ -37,7 +37,7 @@
   <SpPage class="">
     <SpPlatformTip v-if="!VERSION_SHUYUN()" h5 app alipay />
     <el-alert
-      v-if="VERSION_B2C()"
+      v-if="VERSION_STANDARD()"
       class="mb-4"
       type="info"
       :closable="false"
@@ -94,7 +94,7 @@
     </el-tabs>
 
     <SpFinder
-      v-table-top-scroll="VERSION_B2C()"
+      v-table-top-scroll="VERSION_STANDARD()"
       ref="finder"
       v-loading="loading"
       fixed-row-action
