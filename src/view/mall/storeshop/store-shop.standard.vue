@@ -36,6 +36,14 @@
 <template>
   <SpPage class="">
     <SpPlatformTip v-if="!VERSION_SHUYUN()" h5 app alipay />
+    <el-alert
+      v-if="VERSION_B2C()"
+      class="mb-4"
+      type="info"
+      :closable="false"
+      show-icon
+      :title="$t('8c556aa3.6a91d2')"
+    />
     <SpFormPlus
       ref="searchForm"
       v-model="searchParams"
