@@ -81,7 +81,7 @@
       }"
       row-key="distributor_id"
       @select="onSelect"
-      @selection-change="onSelectionChange"
+      @select-all="handleSelectAll"
     />
   </div>
 </template>
@@ -100,9 +100,6 @@ export default {
     title: i18n.t('3a1ca73b.afa2e6')
   },
   props: ['value'],
-  created() {
-    this.$options.config.title = this.$t('3a1ca73b.afa2e6')
-  },
   data() {
     return {
       formData: {
@@ -116,7 +113,9 @@ export default {
       categoryList: [],
       regionArea: [],
       loading: false,
-      multiple: this.value?.multiple ?? true
+      multiple: this.value?.multiple ?? true,
+      localSelection: [],
+      restoringSelection: false
     }
   },
   computed: {
@@ -171,7 +170,17 @@ export default {
     }
   },
   created() {
-    // this.fetch()
+    this.$options.config.title = this.$t('3a1ca73b.afa2e6')
+    const raw = this.value?.data
+    const list = Array.isArray(raw) ? raw : raw != null && raw !== '' ? [raw] : []
+    this.localSelection = list
+      .map((item) => {
+        if (item == null || item === '') return null
+        if (typeof item === 'string' || typeof item === 'number') return { distributor_id: item }
+        return item
+      })
+      .filter((item) => item && item.distributor_id != null && item.distributor_id !== '')
+    this.updateVal(this.localSelection)
     this.getCategoryList()
   },
   methods: {
@@ -211,37 +220,65 @@ export default {
     },
     afterSearch(response) {
       const { list } = response.data.data
-      const raw = this.value?.data
-      if (raw == null || raw === '') return
-      const selectedIds = Array.isArray(raw) ? raw : [raw]
-      const selectRows = list.filter((item) =>
-        selectedIds.map(String).includes(String(item.distributor_id))
-      )
+      if (!this.localSelection.length) return
+      const ids = this.localSelection.map((item) => String(item.distributor_id))
+      const selectRows = list.filter((item) => ids.includes(String(item.distributor_id)))
       if (!selectRows.length) return
-      const finderTable = this.$refs.finder?.$refs?.finderTable
-      if (!finderTable?.$refs?.finderTable) return
+      // refresh() 会在查询结束后清空表格勾选，回显必须排到清空之后
+      this.restoringSelection = true
       setTimeout(() => {
-        finderTable.$refs.finderTable.setSelection(selectRows)
+        const finderTable = this.$refs.finder?.$refs?.finderTable?.$refs?.finderTable
+        if (finderTable) finderTable.setSelection(selectRows)
+        this.restoringSelection = false
       })
     },
     onSearch() {
       this.$refs.finder.refresh(true)
     },
     onSelect(selection, row) {
-      if (this.multiple) {
-        // this.updateVal(selection)
-      } else {
+      if (this.restoringSelection) return
+      if (!this.multiple) {
         const { finderTable } = this.$refs.finder.$refs
-        console.log('finderTable:', finderTable)
         finderTable.clearSelection()
+        this.localSelection = selection.length > 0 ? [row] : []
+        this.updateVal(this.localSelection)
         setTimeout(() => {
-          finderTable.$refs.finderTable.setSelection(selection.length > 0 ? [row] : [])
-          // this.updateVal([row])
+          finderTable.$refs.finderTable.setSelection(this.localSelection)
         })
+        return
       }
+      const rowId = String(row.distributor_id)
+      const idx = this.localSelection.findIndex((item) => String(item.distributor_id) === rowId)
+      if (selection.includes(row) && idx === -1) {
+        this.localSelection.push(row)
+      } else if (!selection.includes(row) && idx !== -1) {
+        this.localSelection.splice(idx, 1)
+      }
+      this.updateVal(this.localSelection)
     },
-    onSelectionChange(selection) {
-      this.updateVal(selection)
+    handleSelectAll(list) {
+      if (this.restoringSelection || !this.multiple) return
+      const finderTable = this.$refs.finder.$refs.finderTable.$refs.finderTable
+      const currentPageData = finderTable.list || []
+      const currentPageIds = currentPageData.map((item) => String(item.distributor_id))
+      const currentPageSelectList = (list || []).filter((item) =>
+        currentPageIds.includes(String(item.distributor_id))
+      )
+      this.localSelection = this.localSelection.filter(
+        (item) => !currentPageIds.includes(String(item.distributor_id))
+      )
+      if (currentPageSelectList.length) {
+        this.localSelection.push(...currentPageSelectList)
+      }
+      this.updateVal(this.localSelection)
+      this.restoringSelection = true
+      this.$nextTick(() => {
+        if (currentPageSelectList.length) finderTable.setSelection(currentPageSelectList)
+        else finderTable.clearSelection()
+        this.$nextTick(() => {
+          this.restoringSelection = false
+        })
+      })
     },
     async getCategoryList() {
       try {
