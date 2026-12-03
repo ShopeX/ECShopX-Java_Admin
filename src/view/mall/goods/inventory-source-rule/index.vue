@@ -14,6 +14,27 @@
           <p class="page-desc">按销售渠道配置可用库存来源，并设置库存扣减的使用顺序。</p>
         </div>
 
+        <div class="mb-5">
+          <h3 class="m-0 text-xl font-medium leading-6 text-[#303133]">全局默认配置</h3>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-[22px] text-[#606266]">
+            <li>至少选择一种库存来源；同时勾选门店和仓库时，必须指定扣减优先级。</li>
+            <li>
+              仅勾选门店库存时，门店缺货即使仓库有货也无法销售；需合并销售请同时勾选仓库库存。
+            </li>
+            <li>门店库存为线下必选项，不可关闭；扣减顺序固定为门店→仓库，不可调整。</li>
+            <li>本配置为全局基线，修改后所有未单独配置的门店商品同步生效。</li>
+          </ul>
+          <h3 class="m-0 mt-4 text-xl font-medium leading-6 text-[#303133]">按店铺/商品配置</h3>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-[22px] text-[#606266]">
+            <li>本规则优先级高于全局配置，保存后仅对选中的门店和商品生效。</li>
+            <li>一个商品只能归属一个库存规则，已配置的商品不可重复添加。</li>
+            <li>
+              自提商品必须配置门店库存。若仅配置仓库库存，即使店铺开启自提，顾客下单选择自提也会被拦截。
+            </li>
+            <li>删除规则后，该商品恢复按全局默认配置执行。</li>
+          </ul>
+        </div>
+
         <el-tabs v-model="activeTab" class="rule-tabs">
           <el-tab-pane label="全局默认配置" name="global">
             <div v-loading="globalLoading" class="global-tab-body">
