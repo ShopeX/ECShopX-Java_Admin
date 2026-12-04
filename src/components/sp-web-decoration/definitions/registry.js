@@ -7,6 +7,7 @@ import imageHotspotSection from './sections/image-hotspot.js'
 import productShelfSection from './sections/product-shelf.js'
 import productTabShelfSection from './sections/product-tab-shelf.js'
 import nativeProductListSection from './sections/native-product-list.js'
+import gallerySection from './sections/gallery.js'
 import footerSection from './sections/footer.js'
 
 import announcementBlock from './blocks/announcement.js'
@@ -17,6 +18,7 @@ import imageBlock from './blocks/image.js'
 import thumbHeroSlideBlock from './blocks/thumb-hero-slide.js'
 import logoItemBlock from './blocks/logo-item.js'
 import videoBlock from './blocks/video.js'
+import galleryItemBlock from './blocks/gallery-item.js'
 import hotspotBlock from './blocks/hotspot.js'
 import productTabBlock from './blocks/product-tab.js'
 import footerLinkBlock from './blocks/footer-link.js'
@@ -35,6 +37,7 @@ const sectionDefinitions = {
   [nativeProductListSection.type]: nativeProductListSection,
   [productShelfSection.type]: productShelfSection,
   [productTabShelfSection.type]: productTabShelfSection,
+  [gallerySection.type]: gallerySection,
   [footerSection.type]: footerSection
 }
 
@@ -47,6 +50,7 @@ const blockDefinitions = {
   [thumbHeroSlideBlock.type]: thumbHeroSlideBlock,
   [logoItemBlock.type]: logoItemBlock,
   [videoBlock.type]: videoBlock,
+  [galleryItemBlock.type]: galleryItemBlock,
   [hotspotBlock.type]: hotspotBlock,
   [productTabBlock.type]: productTabBlock,
   [footerLinkBlock.type]: footerLinkBlock,

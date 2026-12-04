@@ -46,6 +46,7 @@ import LogoMarqueePanel from '../panels/LogoMarqueePanel.vue'
 import ImageHotspotPanel from '../panels/ImageHotspotPanel.vue'
 import ProductShelfPanel from '../panels/ProductShelfPanel.vue'
 import ProductTabShelfPanel from '../panels/ProductTabShelfPanel.vue'
+import GalleryPanel from '../panels/GalleryPanel.vue'
 import HeaderPanel from '../panels/HeaderPanel.vue'
 import FooterPanel from '../panels/FooterPanel.vue'
 import AnnouncementBarPanel from '../panels/AnnouncementBarPanel.vue'
@@ -53,6 +54,7 @@ import ImageBlockPanel from '../panels/ImageBlockPanel.vue'
 import ThumbHeroSlideBlockPanel from '../panels/ThumbHeroSlideBlockPanel.vue'
 import LogoItemBlockPanel from '../panels/LogoItemBlockPanel.vue'
 import VideoBlockPanel from '../panels/VideoBlockPanel.vue'
+import GalleryItemPanel from '../panels/GalleryItemPanel.vue'
 import HotspotBlockPanel from '../panels/HotspotBlockPanel.vue'
 import NavItemBlockPanel from '../panels/NavItemBlockPanel.vue'
 import FooterLinkBlockPanel from '../panels/FooterLinkBlockPanel.vue'
@@ -78,7 +80,8 @@ const sectionPanelMap = {
   'logo-marquee': LogoMarqueePanel,
   'image-hotspot': ImageHotspotPanel,
   'product-shelf': ProductShelfPanel,
-  'product-tab-shelf': ProductTabShelfPanel
+  'product-tab-shelf': ProductTabShelfPanel,
+  'gallery': GalleryPanel
 }
 
 const blockPanelMap = {
@@ -87,6 +90,7 @@ const blockPanelMap = {
   'thumb-hero-slide': ThumbHeroSlideBlockPanel,
   'logo-item': LogoItemBlockPanel,
   video: VideoBlockPanel,
+  'gallery-item': GalleryItemPanel,
   hotspot: HotspotBlockPanel,
   'nav-item': NavItemBlockPanel,
   'footer-link': FooterLinkBlockPanel,
@@ -105,6 +109,7 @@ export default {
     ImageHotspotPanel,
     ProductShelfPanel,
     ProductTabShelfPanel,
+    GalleryPanel,
     HeaderPanel,
     FooterPanel,
     AnnouncementBarPanel,
@@ -112,6 +117,7 @@ export default {
     ThumbHeroSlideBlockPanel,
     LogoItemBlockPanel,
     VideoBlockPanel,
+    GalleryItemPanel,
     HotspotBlockPanel,
     NavItemBlockPanel,
     FooterLinkBlockPanel,

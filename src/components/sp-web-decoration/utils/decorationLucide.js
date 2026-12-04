@@ -3,7 +3,7 @@
  */
 import { LUCIDE_ICONS } from '@/components/sp-icon/lucide-registry'
 
-const { Image, MapPin, LayoutGrid, PanelTop, Home, PanelBottom } = LUCIDE_ICONS
+const { Image, MapPin, LayoutGrid, PanelTop, Home, PanelBottom, LayoutTemplate } = LUCIDE_ICONS
 
 /** 插入「模版分区」下拉：按 section type 选图标 */
 const SECTION_INSERT_ICON = {
@@ -14,6 +14,7 @@ const SECTION_INSERT_ICON = {
   'image-hotspot': MapPin,
   'product-shelf': LayoutGrid,
   'product-tab-shelf': LayoutGrid,
+  'gallery': LayoutTemplate,
   'announcement-bar': PanelTop,
   header: Home,
   footer: PanelBottom
