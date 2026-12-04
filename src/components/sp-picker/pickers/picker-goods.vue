@@ -204,6 +204,17 @@ export default {
     }
   },
   computed: {
+    showPresaleFilter() {
+      const locked = this.value?.queryParams?.is_presale
+      return !(
+        locked === 0 ||
+        locked === '0' ||
+        locked === false ||
+        locked === 1 ||
+        locked === '1' ||
+        locked === true
+      )
+    },
     pickerSetting() {
       const t = this.$t.bind(this)
       return {
