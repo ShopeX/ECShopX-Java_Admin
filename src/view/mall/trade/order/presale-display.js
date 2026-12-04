@@ -58,6 +58,10 @@ export function presaleTypeMsg(row, t) {
   return presaleTypeLabel(pd.presale_type, t)
 }
 
+export function isPresaleOrder(row) {
+  return row?.presaleDetail?.is_presale === true
+}
+
 export function formatPresalePaySection(presaleDetail, feeSymbol = '¥', t) {
   if (!presaleDetail || presaleDetail.is_presale !== true) return null
   const nodes = (presaleDetail.nodes || []).map((node) => {

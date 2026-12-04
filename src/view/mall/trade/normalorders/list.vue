@@ -221,6 +221,7 @@ import { exportInvoice, orderExport } from '@/api/trade'
 import CompTableView from './components/comp-tableview'
 import CompReceiveInfo from './components/comp-receiveInfo'
 import OrderListTable from './components/OrderListTable'
+import { isPresaleOrder } from '@/view/mall/trade/order/presale-display'
 import moment from 'moment'
 import {
   DISTRIBUTION_TYPE,
@@ -1467,7 +1468,7 @@ export default {
           actionBtns.push({ name: 'c95ea121.2432b5', key: 'remark' })
         }
 
-        if (order_status == 'NOTPAY') {
+        if (order_status == 'NOTPAY' && !isPresaleOrder(item)) {
           if (VERSION_PLATFORM()) {
             if ((this.IS_ADMIN() && distributor_id == 0) || this.IS_DISTRIBUTOR()) {
               actionBtns.push({ name: 'c95ea121.bb6d2b', key: 'changePrice' })

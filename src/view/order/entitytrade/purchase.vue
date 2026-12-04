@@ -391,6 +391,7 @@ import Pages from '@/utils/pages'
 import CompTableView from './comps/comp-tableview'
 import CompReceiveInfo from './comps/comp-receiveInfo'
 import OrderListTable from '@/view/mall/trade/normalorders/components/OrderListTable'
+import { isPresaleOrder } from '@/view/mall/trade/order/presale-display'
 import moment from 'moment'
 import {
   DISTRIBUTION_TYPE,
@@ -962,7 +963,7 @@ export default {
 
           actionBtns.push({ name: this.$t('931fca81.2432b5'), key: 'remark' })
         }
-        if (order_status == 'NOTPAY') {
+        if (order_status == 'NOTPAY' && !isPresaleOrder(item)) {
           if (VERSION_PLATFORM()) {
             if ((this.IS_ADMIN() && distributor_id == 0) || this.IS_DISTRIBUTOR()) {
               actionBtns.push({ name: this.$t('931fca81.bb6d2b'), key: 'changePrice' })
