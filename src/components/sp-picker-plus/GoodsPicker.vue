@@ -40,7 +40,7 @@
 import SpFormPlus from '@/components/sp-form-plus'
 import SpTable from '@/components/sp-table'
 import { getCurrentCountryCode } from '@/i18n'
-import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
+import { presaleListTagKey } from '@/utils/presale'
 
 const defaultSearchParams = () => ({
   keywords: '',

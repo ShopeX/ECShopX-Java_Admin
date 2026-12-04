@@ -74,7 +74,7 @@
 import StoreFilter from '@/components/function/storeFilter'
 import { getItemsList } from '@/api/goods'
 import { getPcItemsList } from '@/api/pcgoods'
-import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
+import { presaleListTagKey } from '@/utils/presale'
 
 export default {
   components: {

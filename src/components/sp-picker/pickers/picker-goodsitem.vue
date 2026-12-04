@@ -172,8 +172,7 @@
 <script>
 import { SALES_STATUS, GOOD_CATEGORY, GOOD_CATEGORY_MAP } from '@/consts'
 import { cloneDeep } from 'lodash'
-import { buildPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
-import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
+import { buildPresaleQuery, presaleListTagKey } from '@/utils/presale'
 import BasePicker from './base'
 import PageMixin from '../mixins/page'
 export default {

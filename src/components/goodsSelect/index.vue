@@ -337,8 +337,7 @@ import { getShippingTemplatesList } from '@/api/shipping'
 import { getDefaultCurrency } from '@/api/company'
 import { getDistributorItems } from '@/api/marketing'
 import { GOOD_CATEGORY_MAP } from '../../consts'
-import { buildPresaleQuery, pickerPresaleQuery } from '@/view/mall/goods/physical/presale-filter'
-import { presaleListTagKey } from '@/view/mall/goods/physical/presale'
+import { buildPresaleQuery, pickerPresaleQuery, presaleListTagKey } from '@/utils/presale'
 
 export default {
   components: {

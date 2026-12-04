@@ -50,13 +50,18 @@ export default {
     this.localValue = cloneDeep(this.value)
   },
   methods: {
+    goodsPickerQueryParams() {
+      const queryParams = { distributor_id: this.distributor.id }
+      if (this.$route?.query?.scene === '1010') {
+        queryParams.is_presale = 0
+      }
+      return queryParams
+    },
     async handleClickAdd() {
       const ids = this.value.map(({ goodsId }) => goodsId)
       const { data } = await this.$picker.goods({
         data: ids,
-        queryParams: {
-          distributor_id: this.distributor.id
-        },
+        queryParams: this.goodsPickerQueryParams(),
         paramsFieldExclude: ['distributor_id'],
         multiple: true
       })
@@ -79,7 +84,9 @@ export default {
           return <SpImage src={imgUrl} width={100} height={100} />
         },
         onAdd: async () => {
-          const { data } = await this.$picker.goods()
+          const presaleQuery =
+            this.$route?.query?.scene === '1010' ? { queryParams: { is_presale: 0 } } : {}
+          const { data } = await this.$picker.goods(presaleQuery)
           const res = data.map(({ item_id, pics, price, item_name }) => {
             return {
               goodsId: item_id,

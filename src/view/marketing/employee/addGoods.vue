@@ -821,9 +821,8 @@ export default {
       const {
         data: { type, value }
       } = await this.$picker.goodsList({
-        // data: 100,
-        // shopid: this.shopId
-        distributor_id: this.distributor_id
+        distributor_id: this.distributor_id,
+        queryParams: { is_presale: 0 }
       })
 
       const { id } = this.$route.params

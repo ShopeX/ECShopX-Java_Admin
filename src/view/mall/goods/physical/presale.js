@@ -28,16 +28,7 @@ export function isPresaleGiftConflictError(err) {
   return code === PRESALE_GIFT_CONFLICT_CODE
 }
 
-/** 商品列表预售标签（Tailwind）；标签已单独成行，勿加左侧外边距 */
-export const PRESALE_LIST_TAG_CLASS = 'cursor-default'
-
-/** 列表行：is_presale + presale_type（full | deposit） */
-export function presaleListTagKey(row) {
-  if (!row?.is_presale) return null
-  return row.presale_type === 'deposit'
-    ? 'presale.listTagDeposit'
-    : 'presale.listTagPresale'
-}
+export { PRESALE_LIST_TAG_CLASS, presaleListTagKey } from '@/utils/presale'
 
 /** SKU 预售库存：仅允许 0~999999 整数 */
 export function normalizePresaleStockInput(val) {
