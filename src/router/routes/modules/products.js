@@ -177,6 +177,16 @@ const routes = [
         }
       },
       {
+        name: 'inventorySourceRule',
+        path: 'base-config/inventory-source-rule',
+        component: () => import('@/view/mall/goods/inventory-source-rule/index'),
+        meta: {
+          aliasName: 'inventorysourcerule',
+          title: '库存规则',
+          permissions: ['entity.goodsbase.inventorysourcerule']
+        }
+      },
+      {
         name: 'searchSynonym',
         path: 'base-config/search-synonym',
         component: () => import('@/view/mall/goods/search-synonym/index'),

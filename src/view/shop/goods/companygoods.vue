@@ -244,11 +244,7 @@ export default {
       this.updateDistributorItem(form)
     },
     handleSkuEdit(row) {
-      if (row.is_total_store === false) {
-        this.editStore = true
-      } else {
-        this.editStore = false
-      }
+      this.editStore = true
       this.show_sideBar = true
       this.itemSkuParam.item_id = row.item_id
       this.itemSkuParam.distributor_id = row.distributor_id

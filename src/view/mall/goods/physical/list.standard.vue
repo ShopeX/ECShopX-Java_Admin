@@ -366,7 +366,7 @@
                 <span>{{ scope.row.store }}</span>
 
                 <el-popover
-                  v-if="scope.row.nospec && !scope.row.is_total_store"
+                  v-if="scope.row.nospec"
                   placement="top"
                   trigger="hover"
                   @show="() => onShowPopover(scope.row, 'store')"
@@ -387,7 +387,7 @@
                   </el-button>
                 </el-popover>
                 <el-button
-                  v-if="!scope.row.nospec && !scope.row.is_total_store"
+                  v-if="!scope.row.nospec"
                   type="text"
                   @click="onModifyItemSku(scope.row)"
                 >

@@ -72,40 +72,36 @@ export default {
             //   }
             // },
             render: (h, { row }) => {
-              if (row.is_total_store) {
-                return <span>{row.store}</span>
-              } else {
-                return (
-                  <div>
-                    <span>{row.store}</span>
-                    {this.itemShowSkuStore && (
-                      <el-popover
-                        placement='top'
-                        trigger='hover'
-                        on-show={() => this.onShowPopover(row, 'store')}
-                      >
-                        <div class='popover-edit'>
-                          <el-input
-                            v-model={this.skuEditInput}
-                            class='edit-input'
-                            placeholder={this.$t('d41d8cd9.63f10e')}
-                          />
-                          <el-button
-                            type='primary'
-                            size='mini'
-                            on-click={this.onModifyItemSku.bind(this, row)}
-                          >
-                            {this.$t('d41d8cd9.38cf16')}
-                          </el-button>
-                        </div>
-                        <el-button slot='reference' type='text'>
-                          <i class='el-icon-edit' />
+              return (
+                <div>
+                  <span>{row.store}</span>
+                  {this.itemShowSkuStore && (
+                    <el-popover
+                      placement='top'
+                      trigger='hover'
+                      on-show={() => this.onShowPopover(row, 'store')}
+                    >
+                      <div class='popover-edit'>
+                        <el-input
+                          v-model={this.skuEditInput}
+                          class='edit-input'
+                          placeholder={this.$t('d41d8cd9.63f10e')}
+                        />
+                        <el-button
+                          type='primary'
+                          size='mini'
+                          on-click={this.onModifyItemSku.bind(this, row)}
+                        >
+                          {this.$t('d41d8cd9.38cf16')}
                         </el-button>
-                      </el-popover>
-                    )}
-                  </div>
-                )
-              }
+                      </div>
+                      <el-button slot='reference' type='text'>
+                        <i class='el-icon-edit' />
+                      </el-button>
+                    </el-popover>
+                  )}
+                </div>
+              )
             }
           },
           {
@@ -113,9 +109,6 @@ export default {
             key: 'price',
             width: 160,
             render: (h, { row }) => {
-              // if (row.is_total_store) {
-              //   return <span>{row.price / 100}</span>
-              // } else {
               return (
                 <div>
                   <span>{row.price / 100}</span>
@@ -147,7 +140,6 @@ export default {
                   )}
                 </div>
               )
-              // }
             }
           },
           {
