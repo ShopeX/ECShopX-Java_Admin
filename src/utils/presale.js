@@ -43,3 +43,37 @@ export function buildPresaleQuery(params = {}) {
 export function pickerPresaleQuery(locked) {
   return locked ? PRESALE_FILTER_NO : null
 }
+/**
+ * 后管行/详情是否带某个后端下发的操作按钮（app_info.buttons）。
+ * 返回 true / false；app_info 缺失时返回 null，由调用方回退到旧规则。
+ */
+export function hasAppButton(row, type) {
+  const appInfo = row?.app_info
+  if (!appInfo || !Array.isArray(appInfo.buttons)) return null
+  return appInfo.buttons.some((btn) => btn && String(btn.type ?? btn.key ?? '') === type)
+}
+
+/**
+ * 取消订单弹窗的预售退款说明 key（ECX-11636）；非定金预售返回 null。
+ *
+ * @param {object} presaleDetail 订单 presaleDetail
+ * @param {number} nowSeconds 当前时间（秒），便于测试注入
+ */
+export function presaleCancelTipKey(presaleDetail, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!presaleDetail || presaleDetail.is_presale !== true) return null
+  if (String(presaleDetail.presale_type) === 'full') return null
+
+  const current = presaleDetail?.progress?.current || ''
+  const refundable = presaleDetail.deposit_refundable === true
+
+  if (current === 'delivery_or_ziti') {
+    return refundable ? 'presale.cancelTipFullRefund' : 'presale.cancelTipTailOnly'
+  }
+  if (current === 'tail') {
+    const tailStart = Number(presaleDetail?.tail_window?.tail_start || 0)
+    // 未进尾款期：按退款矩阵后管一律退定金
+    if (tailStart > 0 && nowSeconds < tailStart) return 'presale.cancelTipRefundDeposit'
+    return refundable ? 'presale.cancelTipRefundDeposit' : 'presale.cancelTipNoDeposit'
+  }
+  return null
+}

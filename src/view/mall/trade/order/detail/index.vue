@@ -654,6 +654,7 @@ import {
   getBasePath
 } from '@/utils'
 import CompReceiveInfo from '../../normalorders/components/comp-receiveInfo'
+import { hasAppButton, presaleCancelTipKey } from '@/utils/presale'
 import {
   formatPresalePaySection,
   presaleProgressLabel,
@@ -1081,9 +1082,17 @@ export default {
         remark: ''
       },
       cancelOrderDialog: false,
+      presaleCancelTip: '',
       cancelOrderFormList: [
         {
-          component: () => <div class='tip-bar'>{this.$t('c95ea121.ef5069')}</div>
+          component: () => (
+            <div class='tip-bar'>
+              <div>{this.$t('c95ea121.ef5069')}</div>
+              {this.presaleCancelTip ? (
+                <div class='tip-bar__presale'>{this.presaleCancelTip}</div>
+              ) : null}
+            </div>
+          )
         },
         {
           label: '',
@@ -1728,16 +1737,22 @@ export default {
         }
       }
 
+      // 预售补退定金由后端 app_info.buttons 决定（退款审核仍在订单列表行内完成）
+      if (hasAppButton(this.orderInfo, 'refund_deposit') === true) {
+        btnActions.push({ name: this.$t('presale.refundDeposit'), key: 'refundDeposit' })
+      }
+
       // 日志（订单流程）入口，仅当前列表注册了 process 路由时展示
       if (this.hasProcessLog()) {
         btnActions.push({ name: this.$t('c95ea121.456d29'), key: 'process' })
       }
 
-      // 按钮顺序：发货 → 核销 → 取消订单 → 申请售后 → 备注 → 日志
+      // 按钮顺序：发货 → 核销 → 取消订单 → 退定金 → 申请售后 → 备注 → 日志
       const actionOrder = [
         'deliverGoods',
         'writeOff',
         'cancel',
+        'refundDeposit',
         'salesAfter',
         'remark',
         'process'
@@ -1746,6 +1761,29 @@ export default {
         .map((key) => btnActions.find((btn) => btn.key === key))
         .filter(Boolean)
       this.loading = false
+    },
+    /** 预售补退定金：后端已按节点退款态做过资格判定（ECX-11636） */
+    async handleRefundPresaleDeposit(orderId) {
+      try {
+        await this.$confirm(
+          this.$t('presale.refundDepositConfirm'),
+          this.$t('presale.refundDeposit'),
+          {
+            confirmButtonText: this.$t('c95ea121.38cf16'),
+            cancelButtonText: this.$t('c95ea121.625fb2'),
+            type: 'warning'
+          }
+        )
+      } catch (e) {
+        return
+      }
+      try {
+        await this.$api.trade.refundPresaleDeposit(orderId)
+        this.$message.success(this.$t('presale.refundDepositSuccess'))
+        this.getDetail()
+      } catch (e) {
+        this.$message.error(e?.message || this.$t('c95ea121.f74090'))
+      }
     },
     modifyExpress({ orders_delivery_id }) {
       this.expressForm.orders_delivery_id = orders_delivery_id
@@ -1804,7 +1842,13 @@ export default {
         this.cancelOrderForm.cancel_reason = ''
         this.cancelOrderForm.other_reason = ''
         this.cancelOrderForm.loading = true
+        const presaleKey = presaleCancelTipKey(
+          this.orderInfo.presaleDetail ?? this.orderInfo.presale_detail
+        )
+        this.presaleCancelTip = presaleKey ? this.$t(presaleKey) : ''
         this.cancelOrderDialog = true
+      } else if (key == 'refundDeposit') {
+        await this.handleRefundPresaleDeposit(order_id)
       } else if (key == 'writeOff') {
         this.$refs['writeOffDialogRef'].resetForm()
         this.writeOffForm.order_id = order_id
@@ -2048,6 +2092,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.tip-bar__presale {
+  margin-top: 6px;
+  color: #e6a23c;
+}
+
 .dialog-delivery {
   .el-form {
     margin-right: 0 !important;

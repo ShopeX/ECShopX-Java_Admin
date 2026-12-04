@@ -222,6 +222,7 @@ import CompTableView from './components/comp-tableview'
 import CompReceiveInfo from './components/comp-receiveInfo'
 import OrderListTable from './components/OrderListTable'
 import { isPresaleOrder } from '@/view/mall/trade/order/presale-display'
+import { hasAppButton, presaleCancelTipKey } from '@/utils/presale'
 import moment from 'moment'
 import {
   DISTRIBUTION_TYPE,
@@ -324,7 +325,14 @@ export default {
       cancelOrderDialog: false,
       cancelOrderFormList: [
         {
-          component: () => <div class='tip-bar'>{this.$t('c95ea121.ef5069')}</div>
+          component: () => (
+            <div class='tip-bar'>
+              <div>{this.$t('c95ea121.ef5069')}</div>
+              {this.presaleCancelTip ? (
+                <div class='tip-bar__presale'>{this.presaleCancelTip}</div>
+              ) : null}
+            </div>
+          )
         },
         {
           label: '',
@@ -379,6 +387,7 @@ export default {
           }
         }
       ],
+      presaleCancelTip: '',
       cancelOrderForm: {
         order_id: '',
         buy_member: '',
@@ -1425,7 +1434,14 @@ export default {
             actionBtns.push({ name: 'c95ea121.045315', key: 'deliverGoods' })
           }
 
-          if (cancel_status == 'WAIT_PROCESS' && order_status == 'PAYED') {
+          // 退款审核入口由后端 app_info.buttons 驱动（预售待付尾款取消后 order_status 仍是 NOTPAY），
+          // app_info 缺失时才回退到旧规则，避免历史接口把入口整体弄没
+          const appRefundAudit = hasAppButton(item, 'confirmcancel')
+          if (
+            appRefundAudit === null
+              ? cancel_status == 'WAIT_PROCESS' && order_status == 'PAYED'
+              : appRefundAudit
+          ) {
             actionBtns.push({ name: 'c95ea121.44c198', key: 'refund' })
           }
 
@@ -1485,6 +1501,11 @@ export default {
           } else if (!VERSION_IN_PURCHASE()) {
             actionBtns.push({ name: 'c95ea121.45eb0c', key: 'salesAfter' })
           }
+        }
+
+        // 预售补退定金：后端已按节点退款态判定过资格
+        if (hasAppButton(item, 'refund_deposit') === true) {
+          actionBtns.push({ name: this.$t('presale.refundDeposit'), key: 'refundDeposit' })
         }
 
         return {
@@ -1570,7 +1591,9 @@ export default {
         self_delivery_operator_mobile,
         delivery_code,
         self_delivery_status,
-        order_holder
+        order_holder,
+        presaleDetail,
+        presale_detail
       },
       { key }
     ) {
@@ -1588,7 +1611,10 @@ export default {
         }
         this.cancelOrderForm.order_id = order_id
         this.cancelOrderForm.loading = true
+        this.applyPresaleCancelTip(presaleDetail ?? presale_detail)
         this.cancelOrderDialog = true
+      } else if (key == 'refundDeposit') {
+        await this.handleRefundPresaleDeposit(order_id)
       } else if (key == 'deliverGoods') {
         // 已对接 OMS 时仅供应商端可发货，其余端不可操作
         if (this.isBindOMS && !IS_SUPPLIER()) {
@@ -1963,6 +1989,34 @@ export default {
       this.writeOffDialog = false
       this.fetchList()
     },
+    /** 预售取消提示：按阶段展示退款范围（ECX-11636） */
+    applyPresaleCancelTip(presaleDetail) {
+      const key = presaleCancelTipKey(presaleDetail)
+      this.presaleCancelTip = key ? this.$t(key) : ''
+    },
+    /** 预售补退定金：后端已按节点退款态做过资格判定 */
+    async handleRefundPresaleDeposit(orderId) {
+      try {
+        await this.$confirm(
+          this.$t('presale.refundDepositConfirm'),
+          this.$t('presale.refundDeposit'),
+          {
+            confirmButtonText: this.$t('c95ea121.38cf16'),
+            cancelButtonText: this.$t('c95ea121.625fb2'),
+            type: 'warning'
+          }
+        )
+      } catch (e) {
+        return
+      }
+      try {
+        await this.$api.trade.refundPresaleDeposit(orderId)
+        this.$message.success(this.$t('presale.refundDepositSuccess'))
+        this.fetchList()
+      } catch (e) {
+        this.$message.error(e?.message || this.$t('c95ea121.f74090'))
+      }
+    },
     async refundSubmit() {
       const { order_id, check_cancel, shop_reject_reason } = this.refundForm
       const { refund_status } = await this.$api.trade.cancelConfirm(order_id, {
@@ -2145,6 +2199,11 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
+.tip-bar__presale {
+  margin-top: 6px;
+  color: #e6a23c;
+}
+
 .order-manage-page {
   ::v-deep .sp-page__footer {
     border-top: 1px solid #ebeef5;

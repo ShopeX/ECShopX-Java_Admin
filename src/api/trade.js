@@ -298,6 +298,14 @@ export function cancelOrderConfirm(order_id, query) {
     params: query
   })
 }
+
+/** 预售补退定金（ECX-11636）：后端按支付节点退款态判定资格 */
+export function refundPresaleDeposit(order_id) {
+  return fetch({
+    url: '/order/' + order_id + '/refund_deposit',
+    method: 'post'
+  })
+}
 export function OmsQueueLogList(query) {
   return fetch({
     url: '/omsqueuelog',
