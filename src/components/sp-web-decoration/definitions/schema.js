@@ -188,6 +188,16 @@ export const sectionFields = {
   },
   'native-product-list': {
     locked: field('boolean', true)
+  },
+  'gallery': {
+    title: field('string', ''),
+    subtitle: field('string', ''),
+    header_alignment: field('enum', 'left', { values: ['left', 'center', 'right'] }),
+    full_width: field('boolean', false),
+    color_mode: field('enum', 'light', { values: ['light', 'dark'] }),
+    color_scheme: field('string', 'scheme-1'),
+    padding_top: field('string', 'm'),
+    padding_bottom: field('string', 'm')
   }
 }
 
@@ -353,6 +363,17 @@ export const blockFields = {
     color_style: field('string', 'pure'),
     header_background_color: field('string', ''),
     header_text_color: field('string', '')
+  },
+  'gallery-item': {
+    media_type: field('enum', 'image', { values: ['image', 'video'] }),
+    media_side: field('enum', 'left', { values: ['left', 'right'] }),
+    content_alignment: field('enum', 'left', { values: ['left', 'center', 'right'] }),
+    image: field('string', ''),
+    video_url: field('string', ''),
+    poster_url: field('string', ''),
+    tag: field('string', ''),
+    title: field('string', ''),
+    description: field('string', '')
   },
   hotspot: {
     label: field('string', ''),

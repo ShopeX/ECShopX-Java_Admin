@@ -114,17 +114,36 @@ function normalizeLogoMarqueeSettings(settings) {
   return nextSettings
 }
 
+function normalizeGallerySettings(settings) {
+  const nextSettings = { ...settings }
+  if (!['image', 'video'].includes(nextSettings.media_type)) {
+    nextSettings.media_type = 'image'
+  }
+  if (!['left', 'right'].includes(nextSettings.media_side)) {
+    nextSettings.media_side = 'left'
+  }
+  if (!['left', 'center', 'right'].includes(nextSettings.header_alignment)) {
+    nextSettings.header_alignment = 'left'
+  }
+  return nextSettings
+}
+
 function normalizeSectionSettings(type, settings = {}) {
   const nextSettings = mergeWithDefaults(getSectionDefaultSettings(type), settings)
 
   if (type === 'product-shelf') return normalizeProductShelfCompatibleSettings(nextSettings)
   if (type === 'product-tab-shelf') return normalizeProductTabShelfSettings(nextSettings)
   if (type === 'logo-marquee') return normalizeLogoMarqueeSettings(nextSettings)
+  if (type === 'gallery') return normalizeGallerySettings(nextSettings)
   return nextSettings
 }
 
 function normalizeBlockSettingsValue(type, settings = {}) {
   const nextSettings = mergeWithDefaults(getBlockDefaultSettings(type), settings)
+
+  if (type === 'gallery-item' && !['left', 'center', 'right'].includes(nextSettings.content_alignment)) {
+    nextSettings.content_alignment = 'left'
+  }
 
   if (type === 'hotspot') return normalizeHotspotCompatibleSettings(nextSettings)
   if (type === 'product-tab') return normalizeProductTabBlockSettings(nextSettings)
