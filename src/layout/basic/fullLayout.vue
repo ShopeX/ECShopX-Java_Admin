@@ -6,11 +6,7 @@
 <template>
   <div class="relative flex min-h-full w-full">
     <el-container>
-      <router-view v-slot="{ Component }">
-        <Transition name="fade" appear mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </router-view>
+      <router-view />
     </el-container>
   </div>
 </template>
