@@ -257,15 +257,21 @@
                 <el-checkbox v-model="quotaEnabled">
                   {{ $t('presale.quotaLimit') }}
                 </el-checkbox>
-                <el-input
-                  v-if="quotaEnabled"
-                  v-model="value.limit_num"
-                  type="number"
-                  min="1"
-                  max="9999"
-                  class="ml-2 !w-[160px]"
-                  :placeholder="$t('presale.quotaPlaceholder')"
-                />
+                <template v-if="quotaEnabled">
+                  <span class="ml-2 inline-flex flex-wrap items-center gap-2 align-middle">
+                    <el-input
+                      v-model="value.limit_num"
+                      type="number"
+                      min="1"
+                      max="9999"
+                      class="!w-[160px]"
+                      :placeholder="$t('presale.quotaPlaceholder')"
+                    />
+                    <span class="text-sm leading-relaxed text-[#909399]">
+                      {{ $t('presale.quotaRuleHint') }}
+                    </span>
+                  </span>
+                </template>
               </div>
               <div class="relative z-[3] mt-2">
                 <el-checkbox v-model="memberEnabled">

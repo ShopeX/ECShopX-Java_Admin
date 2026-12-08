@@ -23562,6 +23562,7 @@
   "presale.quota": "購入制限",
   "presale.quotaLimit": "一人あたりの購入数制限",
   "presale.quotaPlaceholder": "制限数を入力",
+  "presale.quotaRuleHint": "購入制限：予約販売は注文時点で枠を消費します。発送前にキャンセルすると枠は自動で戻ります。",
   "presale.memberLimit": "特定会員のみ購入可",
   "presale.vipPrefix": "有料",
   "presale.footerTip1": "予約販売期間は 90 日以内に設定してください。苦情を避けるため、約束した期日に発送してください。",

@@ -23540,6 +23540,7 @@
   "presale.quota": "حد الشراء",
   "presale.quotaLimit": "تحديد الكمية لكل عميل",
   "presale.quotaPlaceholder": "أدخل الحد",
+  "presale.quotaRuleHint": "قاعدة الحد: طلبات العرض المسبق تستهلك الحصة فور الطلب؛ الإلغاء قبل الشحن يعيد الحصة تلقائياً.",
   "presale.memberLimit": "لمستويات محددة فقط",
   "presale.vipPrefix": "مدفوع ",
   "presale.footerTip1": "لا يمكن أن تتجاوز فترة البيع المسبق 90 يومًا. يرجى الشحن في الموعد المتفق عليه.",

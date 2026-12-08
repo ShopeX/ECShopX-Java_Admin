@@ -23617,6 +23617,7 @@
   "presale.quota": "限购",
   "presale.quotaLimit": "限制每人可购买数量",
   "presale.quotaPlaceholder": "请输入限购数量",
+  "presale.quotaRuleHint": "限购规则：预售商品下单即占用额度，发货前取消订单，额度自动返还。",
   "presale.memberLimit": "只允许特定用户购买",
   "presale.vipPrefix": "付费",
   "presale.footerTip1": "只允许设置 90 天内的预售时间，需务必按照约定时间发货以免引起客户投诉。",

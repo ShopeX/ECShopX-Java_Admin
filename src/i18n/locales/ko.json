@@ -23617,6 +23617,7 @@
   "presale.quota": "구매 제한",
   "presale.quotaLimit": "1인당 구매 수량 제한",
   "presale.quotaPlaceholder": "구매 제한 수량을 입력하세요",
+  "presale.quotaRuleHint": "구매 제한 규칙: 예약판매 상품은 주문 시 할당량이 차감됩니다. 발송 전 취소 시 할당량이 자동 반환됩니다.",
   "presale.memberLimit": "특정 회원만 구매 가능",
   "presale.vipPrefix": "유료 ",
   "presale.footerTip1": "예약 판매 기간은 90일 이내로만 설정할 수 있습니다. 고객 불만을 피하려면 약속한 시간에 반드시 발송하세요.",

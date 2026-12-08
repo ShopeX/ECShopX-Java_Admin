@@ -23616,6 +23616,7 @@
   "presale.quota": "Purchase limit",
   "presale.quotaLimit": "Limit quantity per customer",
   "presale.quotaPlaceholder": "Enter limit",
+  "presale.quotaRuleHint": "Limit rule: presale orders use quota immediately; cancel before shipment to release quota.",
   "presale.memberLimit": "Only for specific members",
   "presale.vipPrefix": "Paid ",
   "presale.footerTip1": "The presale period cannot exceed 90 days. Please ship on time to avoid complaints.",

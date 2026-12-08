@@ -23547,6 +23547,7 @@
   "presale.quota": "限購",
   "presale.quotaLimit": "限制每人可購買數量",
   "presale.quotaPlaceholder": "請輸入限購數量",
+  "presale.quotaRuleHint": "限購規則：預售商品下單即占用額度，發貨前取消訂單，額度自動返還。",
   "presale.memberLimit": "只允許特定用戶購買",
   "presale.vipPrefix": "付費",
   "presale.footerTip1": "只允許設定 90 天內的預售時間，需務必按照約定時間發貨以免引起客戶投訴。",
