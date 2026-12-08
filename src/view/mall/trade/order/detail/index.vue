@@ -1086,21 +1086,24 @@ export default {
       cancelOrderFormList: [
         {
           component: () => (
-            <div class='tip-bar'>
+            <div class='min-h-9 rounded border border-[#7db3f2] bg-[#e6f0ff] px-2.5 py-2 text-left text-[13px] leading-[22px] text-[#4f77a8]'>
               <div>{this.$t('c95ea121.ef5069')}</div>
               {this.presaleCancelTip ? (
-                <div class='tip-bar__presale'>{this.presaleCancelTip}</div>
+                <div class='mt-2 text-left text-sm leading-[22px] text-[#e6a23c]'>
+                  {this.presaleCancelTip}
+                </div>
               ) : null}
             </div>
           )
         },
         {
-          label: '',
           component: () => (
-            <CompReceiveInfo
-              orderId={this.cancelOrderForm.order_id}
-              on-onLoad={this.onLoadCancelOrderRef}
-            />
+            <div class='mt-3 text-left'>
+              <CompReceiveInfo
+                orderId={this.cancelOrderForm.order_id}
+                on-onLoad={this.onLoadCancelOrderRef}
+              />
+            </div>
           )
         },
         {
@@ -2092,11 +2095,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.tip-bar__presale {
-  margin-top: 6px;
-  color: #e6a23c;
-}
-
 .dialog-delivery {
   .el-form {
     margin-right: 0 !important;

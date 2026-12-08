@@ -3,35 +3,22 @@
   See LICENSE file for license details.
 -->
 
-<style lang="scss">
-.comp-receive-info {
-  &.receive-info {
-    line-height: 22px;
-  }
-  .receive-item {
-    color: #7d7d7d;
-  }
-  .receive-label {
-    color: #b8b8b8;
-  }
-}
-</style>
 <template>
-  <div class="comp-receive-info receive-info">
-    <div class="receive-item">
-      <label class="item-label">{{ $t('cdc879fb.45bcf2') }}</label>
+  <div class="text-left text-[13px] leading-[22px] px-3">
+    <div class="text-[#7d7d7d]">
+      <label class="text-[#b8b8b8]">{{ $t('cdc879fb.45bcf2') }}</label>
       {{ orderId }}
     </div>
-    <div class="receive-item">
-      <label class="item-label">{{ $t('cdc879fb.60db2a') }}</label>
+    <div class="text-[#7d7d7d]">
+      <label class="text-[#b8b8b8]">{{ $t('cdc879fb.60db2a') }}</label>
       {{ `${buy_member} | ${buy_mobile}` }}
     </div>
-    <div class="receive-item">
-      <label class="item-label">{{ isZiti ? $t('cdc879fb.6b1044') : $t('cdc879fb.02ddb4') }}</label>
+    <div class="text-[#7d7d7d]">
+      <label class="text-[#b8b8b8]">{{ isZiti ? $t('cdc879fb.6b1044') : $t('cdc879fb.02ddb4') }}</label>
       {{ `${receive_name} | ${receive_mobile}` }}
     </div>
-    <div class="receive-item">
-      <label class="item-label">
+    <div class="text-[#7d7d7d]">
+      <label class="text-[#b8b8b8]">
         {{ isZiti ? $t('cdc879fb.d87411') : $t('cdc879fb.e512d6') }}
       </label>
       {{ receive_address }}

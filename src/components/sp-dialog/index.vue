@@ -26,6 +26,12 @@
     border-top: 1px solid #f5f5f5;
   }
 }
+
+.sp-dialog.dialog-cancelorder {
+  .el-dialog__body .el-form {
+    margin-right: 0 !important;
+  }
+}
 </style>
 
 <script>
@@ -33,6 +39,7 @@ import SpForm from '../sp-form'
 import { isFunction } from '@/utils'
 export default {
   name: 'SpDialog',
+  inheritAttrs: false,
   props: {
     title: String,
     value: {
@@ -122,9 +129,11 @@ export default {
       return null
     }
 
+    const dialogClass = ['sp-dialog', this.$attrs.class].filter(Boolean)
+
     return (
       <el-dialog
-        class='sp-dialog'
+        class={dialogClass}
         title={title}
         visible={value}
         width={width}
