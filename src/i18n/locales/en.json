@@ -23585,7 +23585,7 @@
   "presale.refundDepositConfirm": "Refund the deposit of this order? It enters refund review and the button disappears once paid out.",
   "presale.refundDepositSuccess": "Refund submitted. Please confirm it in \"Refund review\".",
   "presale.cancelTipRefundDeposit": "Deposit presale order: the paid deposit will be refunded after cancellation. Please confirm in \"Refund review\".",
-  "presale.cancelTipNoDeposit": "The deposit of this order is not refundable. Cancelling will not refund the deposit; see \"Refund review\" for the record.",
+  "presale.cancelTipNoDeposit": "The deposit of this order is not refundable. Cancelling will not refund the deposit; refund records can be viewed in \"Finance - Refund list\".",
   "presale.cancelTipFullRefund": "Deposit presale with a refundable deposit: the full paid amount will be refunded after cancellation. Please confirm in \"Refund review\".",
   "presale.cancelTipTailOnly": "The deposit of this order is not refundable. Only the final payment is refunded after cancellation. Please confirm in \"Refund review\".",
   "presale.payTime": "Payment window",

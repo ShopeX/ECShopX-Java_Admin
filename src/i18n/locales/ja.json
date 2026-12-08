@@ -23531,7 +23531,7 @@
   "presale.refundDepositConfirm": "この注文の手付金を返金しますか？返金審査に進み、返金完了後にボタンは消えます。",
   "presale.refundDepositSuccess": "返金を申請しました。「返金審査」で確認してください。",
   "presale.cancelTipRefundDeposit": "手付金の予約販売注文です。キャンセル後に支払い済みの手付金を返金します。「返金審査」で確認してください。",
-  "presale.cancelTipNoDeposit": "この注文の手付金は返金できません。キャンセルしても手付金は返金されません。返金記録は「返金審査」で確認できます。",
+  "presale.cancelTipNoDeposit": "この注文の手付金は返金できません。キャンセルしても手付金は返金されません。返金記録は「財務-返金伝票一覧」で確認できます。",
   "presale.cancelTipFullRefund": "手付金が返金可能な予約販売注文です。キャンセル後に支払い済みの全額を返金します。「返金審査」で確認してください。",
   "presale.cancelTipTailOnly": "この注文の手付金は返金できません。キャンセル後は残金のみ返金します。「返金審査」で確認してください。",
   "presale.payTime": "支払い期間",
