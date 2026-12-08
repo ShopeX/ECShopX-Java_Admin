@@ -742,6 +742,16 @@ export default {
       this.bindInsertMenuClickOutside()
       this.$nextTick(() => this.updateInsertMenuPosition())
     },
+    getOpenInsertMenuItemCount() {
+      const { kind, sectionId } = this.openInsertMenu
+      if (kind === 'block') {
+        return this.getBlockPickerItems(this.getSectionType(sectionId)).length
+      }
+      if (kind === 'section') {
+        return this.sectionPickerItemsFor(sectionId || 'header').length
+      }
+      return 0
+    },
     updateInsertMenuPosition() {
       const el = this.insertMenuAnchorEl
       if (!el || typeof el.getBoundingClientRect !== 'function') {
@@ -753,23 +763,30 @@ export default {
       const rootRect =
         root && typeof root.getBoundingClientRect === 'function' ? root.getBoundingClientRect() : r
       const gap = 8
+      const pad = 8
       const menuW = 208
-      // 图2：面板左缘与结构侧栏右边界（分割线）对齐，整体落在预览区一侧
-      let left = rootRect.right + gap
+      const menuMax = 420
+      const rowH = 36
+      const itemCount = this.getOpenInsertMenuItemCount()
+      const estHeight = Math.min(menuMax, Math.max(rowH + 12, itemCount * rowH + 12))
       const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
       const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+      let left = rootRect.right + gap
       if (left + menuW > vw - gap) {
         left = Math.max(gap, vw - menuW - gap)
       }
-      const pad = 8
-      const minBottomReserve = 120
-      let topPx = r.top
-      topPx = Math.max(pad, Math.min(vh - pad - minBottomReserve, topPx))
+      let topPx = r.bottom + gap
+      let maxHeight = Math.min(estHeight, vh - pad - topPx)
+      if (maxHeight < Math.min(estHeight, 80)) {
+        maxHeight = Math.min(estHeight, r.top - pad - gap)
+        topPx = Math.max(pad, r.top - gap - maxHeight)
+      }
       this.insertMenuDockStyle = {
         position: 'fixed',
         top: `${Math.round(topPx)}px`,
         left: `${Math.round(left)}px`,
-        zIndex: 4000
+        zIndex: 4000,
+        maxHeight: `${Math.max(80, Math.round(maxHeight))}px`
       }
     },
     bindInsertMenuPositionListeners() {
