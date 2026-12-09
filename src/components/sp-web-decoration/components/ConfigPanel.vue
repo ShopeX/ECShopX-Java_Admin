@@ -70,6 +70,14 @@ import {
 } from '../definitions/registry.js'
 import { resolveDecorationI18nValue } from '../utils/i18n.js'
 
+function decorationPlainText(value) {
+  if (value == null || value === '') return ''
+  return String(value)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 const sectionPanelMap = {
   'announcement-bar': AnnouncementBarPanel,
   header: HeaderPanel,
@@ -160,20 +168,23 @@ export default {
     sectionTitle() {
       if (!this.section) return ''
       const definition = getSectionDefinition(this.section.type)
-      return (
+      const raw =
         this.section.settings?.title ||
         resolveDecorationI18nValue(definition?.name || '') ||
         this.$t(this.section.titleKey)
-      )
+      return decorationPlainText(raw)
     },
     blockTitle() {
       if (!this.block) return ''
       const definition = getBlockDefinition(this.block.type)
-      return (
-        this.block.settings?.label ||
+      const settings = this.block.settings || {}
+      const raw =
+        settings.tab_label ||
+        settings.label ||
+        settings.title ||
         resolveDecorationI18nValue(definition?.name || '') ||
         this.$t(definition?.titleKey || '250dc970.7f56ad')
-      )
+      return decorationPlainText(raw)
     },
     panelTitle() {
       if (this.block && this.section) {
