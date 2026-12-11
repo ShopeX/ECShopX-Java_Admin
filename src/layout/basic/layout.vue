@@ -32,12 +32,8 @@
 
         <el-main class="!px-0 !py-0" style="height: calc(100vh - 100px)">
           <LayoutContent>
-            <!-- <RouterView /> -->
-            <router-view v-slot="{ Component }">
-              <Transition name="fade" appear mode="out-in">
-                <component :is="Component" />
-              </Transition>
-            </router-view>
+            <!-- ECX-11473：去掉 out-in 过渡，避免重页面销毁阻塞主线程导致菜单点击无响应 -->
+            <router-view />
           </LayoutContent>
 
           <!-- <div id="design-view" v-else class="relative h-full" /> -->
@@ -54,6 +50,7 @@
 <script>
 import DEFAULT_CONFIG from '@/config'
 import { getSystemTitle } from '@/utils'
+import { useNProgress } from '@/composables'
 import LayoutSidebar from './layout-sidebar.vue'
 import LayoutContent from './layout-content.vue'
 import LayoutHeader from './layout-header.vue'
@@ -100,6 +97,20 @@ export default {
     this.subMenus =
       this.mainMenus.find((item) => item.alias_name === mainRoute?.meta?.aliasName)?.children || []
     this.getSystemSetting()
+  },
+  created() {
+    const { stopProgress } = useNProgress()
+    this._onDocumentVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        stopProgress()
+      }
+    }
+    document.addEventListener('visibilitychange', this._onDocumentVisibility)
+  },
+  beforeDestroy() {
+    if (this._onDocumentVisibility) {
+      document.removeEventListener('visibilitychange', this._onDocumentVisibility)
+    }
   },
   methods: {
     async getSystemSetting() {

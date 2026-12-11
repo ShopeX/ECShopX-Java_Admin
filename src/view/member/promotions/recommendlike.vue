@@ -320,7 +320,7 @@ export default {
       })
     },
     editItemsStore(index, row) {
-      if (row.is_total_store === false && (row.store == '' || row.store <= 0)) {
+      if (row.store == '' || row.store <= 0) {
         this.$message({
           type: 'error',
           message: this.$t('59409905.e1d1a9')
@@ -330,7 +330,6 @@ export default {
       let form = {
         distributor_id: row.distributor_id,
         item_id: row.item_id,
-        is_total_store: row.is_total_store,
         store: row.store
       }
       this.updateDistributorItem(form)

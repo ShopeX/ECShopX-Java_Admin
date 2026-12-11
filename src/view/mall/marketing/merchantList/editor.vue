@@ -358,7 +358,7 @@
               </el-radio-group>
               <label v-if="form.settled_succ_sendsms == 2" class="h5_link">
                 <span>{{ h5url }}</span>
-                <a v-clipboard:copy="h5url" v-clipboard:success="onCopy">
+                <a href="javascript:;" @click.prevent="copyH5Url">
                   {{ $t('e8e4e935.879058') }}</a
                 >
               </label>
@@ -455,6 +455,7 @@ import {
   getTheMerchantInfo
 } from '@/api/mall/marketing.js'
 import { getCategory } from '@/api/goods'
+import { copyTextToClipboard } from '@/utils/copyText'
 import imgPicker from '@/components/imageselect'
 import InfoTipModal from '../component/InfoTipModal.vue'
 import checkBox from '@/view/base/setting/dealer/cpn/checkBox.vue'
@@ -612,6 +613,11 @@ export default {
         message: this.$t('e8e4e935.20a495'),
         type: 'success'
       })
+    },
+    copyH5Url() {
+      copyTextToClipboard(this.h5url)
+        .then(() => this.onCopy())
+        .catch(() => this.$message.error(this.$t('4d1aec94.5154ae')))
     },
     async init() {
       if (this.$store.getters.login_type == 'merchant') {

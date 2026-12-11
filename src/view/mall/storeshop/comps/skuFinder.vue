@@ -25,7 +25,6 @@ export default {
   props: {
     itemId: String,
     distributorId: String,
-    isTotalStore: Boolean,
     isSuplier: Boolean
   },
   data() {
@@ -44,45 +43,77 @@ export default {
           {
             name: this.$t('9d6614b0.0eac88'),
             key: 'store',
-            width: 100,
-            showType: !this.isTotalStore ? 'editable' : '',
-            componentProps: {
-              change: async (v, row) => {
-                await this.$api.marketing.updateDistributorItem({
-                  distributor_id: this.distributorId,
-                  item_id: row.item_id,
-                  store: v
+            width: 120,
+            ...(this.isSuplier
+              ? {
+                  render: (h, { row }) => h('span', {}, this.displayCell(row.store))
+                }
+              : {
+                  showType: 'editable',
+                  componentProps: {
+                    class: 'flex items-center whitespace-nowrap',
+                    change: async (v, row) => {
+                      await this.$api.marketing.updateDistributorItem({
+                        distributor_id: this.distributorId,
+                        item_id: row.item_id,
+                        store: v
+                      })
+                      this.$refs.skuFinder.refresh()
+                    }
+                  }
                 })
-                this.$refs.skuFinder.refresh()
-              }
-            }
+          },
+          {
+            name: this.$t('9d6614b0.platformStore'),
+            key: 'platform_store',
+            width: 100,
+            render: (h, { row }) => h('span', {}, this.displayCell(row.platform_store))
           },
           {
             name: this.$t('9d6614b0.cf187a'),
             key: 'price',
-            width: 160,
-            // render: (h, { row }) => h('span', {}, row.price / 100),
-            showType: !this.isTotalStore ? 'editable' : '',
-            componentProps: {
-              change: async (v, row) => {
-                await this.$api.marketing.updateDistributorItem({
-                  distributor_id: this.distributorId,
-                  item_id: row.item_id,
-                  price: v * 100
+            width: 150,
+            ...(this.isSuplier
+              ? {
+                  render: (h, { row }) => h('span', {}, this.displayCell(row.price))
+                }
+              : {
+                  showType: 'editable',
+                  componentProps: {
+                    class: 'flex items-center whitespace-nowrap',
+                    change: async (v, row) => {
+                      await this.$api.marketing.updateDistributorItem({
+                        distributor_id: this.distributorId,
+                        item_id: row.item_id,
+                        price: v * 100
+                      })
+                      this.$refs.skuFinder.refresh()
+                    }
+                  }
                 })
-                this.$refs.skuFinder.refresh()
-              }
-            }
+          },
+          {
+            name: this.$t('9d6614b0.platformPrice'),
+            key: 'platform_price',
+            width: 140,
+            render: (h, { row }) => h('span', {}, this.displayCell(row.platform_price))
           },
           {
             name: this.$t('9d6614b0.19ff9d'),
             key: 'is_can_sale',
+            width: 120,
             render: (h, { row }) =>
               h(
                 'span',
                 {},
                 row.is_can_sale ? this.$t('9d6614b0.076778') : this.$t('9d6614b0.ae83a3')
               )
+          },
+          {
+            name: this.$t('9d6614b0.platformSaleStatus'),
+            key: 'approve_status',
+            width: 120,
+            render: (h, { row }) => h('span', {}, this.displayApproveStatus(row.approve_status))
           },
           {
             name: this.$t('9d6614b0.c1e70a'),
@@ -126,15 +157,28 @@ export default {
 
       list.forEach((item) => {
         item.price = item.price / 100
+        if (item.platform_price !== null && item.platform_price !== undefined && item.platform_price !== '') {
+          item.platform_price = item.platform_price / 100
+        }
       })
       return list
     },
-    getApproveStatus(status) {
+    displayCell(value) {
+      if (value === 0 || value === '0') return value
+      if (value === null || value === undefined || value === '') return '—'
+      return value
+    },
+    displayApproveStatus(status) {
       const approveStatus = {
-        1: this.$t('9d6614b0.434e17'),
-        0: this.$t('9d6614b0.b37fb8')
+        onsale: this.$t('8c556aa3.9b7481'),
+        offline_sale: this.$t('8c556aa3.2c50a0'),
+        only_show: this.$t('8c556aa3.acf86b'),
+        instock: this.$t('8c556aa3.ae83a3'),
+        rejected: this.$t('8c556aa3.a77aa8'),
+        processing: this.$t('8c556aa3.f6324c')
       }
-      return approveStatus[status] || this.$t('9d6614b0.b37fb8')
+      if (!status) return '—'
+      return approveStatus[status] || status
     }
   }
 }

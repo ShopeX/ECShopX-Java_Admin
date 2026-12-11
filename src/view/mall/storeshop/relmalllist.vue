@@ -34,12 +34,6 @@
             <el-button type="primary" icon="el-icon-download" @click="handleBatchOnline(false)">
               {{ $t('e8af8a4b.d5e015') }}
             </el-button>
-            <el-button type="primary" @click="handleBatchIsTotalStore(true)">
-              {{ $t('e8af8a4b.c99d6a') }}
-            </el-button>
-            <el-button type="primary" @click="handleBatchIsTotalStore(false)">
-              {{ $t('e8af8a4b.47d8a7') }}
-            </el-button>
             <el-button type="primary" @click="handleBatchDownload">
               {{ $t('e8af8a4b.1a40b3') }}
             </el-button>
@@ -84,17 +78,6 @@
           <el-table-column prop="price" :label="$t('e8af8a4b.9cf4c6')" min-width="120">
             <template slot-scope="scope">
               {{ scope.row.price }}{{ $t('e8af8a4b.c16655') }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="is_total_store" :label="$t('e8af8a4b.cecc2e')" width="80">
-            <template slot-scope="scope">
-              <el-switch
-                v-model="scope.row.is_total_store"
-                :disabled="scope.row.distributor_id == 0"
-                active-color="#13ce66"
-                inactive-color="#ff4949"
-                @change="switchChange(scope.$index, scope.row, 'true')"
-              />
             </template>
           </el-table-column>
           <el-table-column prop="approve_status" :label="$t('e8af8a4b.3fea7c')" min-width="100">
@@ -294,47 +277,11 @@ export default {
     })
   },
   methods: {
-    //设置总部发货
-    switchChange(index, row, isDefault) {
-      if (row.is_total_store === true) {
-        let form = {
-          distributor_id: row.distributor_id,
-          item_id: row.item_id,
-          is_total_store: row.is_total_store,
-          is_default: isDefault
-        }
-        this.updateDistributorItem(form)
-      } else {
-        // if (row.store=='' || row.store <= 0) {
-        //   this.$message({
-        //     type: 'error',
-        //     message: '非总部发货时，库存不能小于等于0!'
-        //   })
-        //   return;
-        // }
-        let form = {
-          distributor_id: row.distributor_id,
-          item_id: row.item_id,
-          is_total_store: row.is_total_store,
-          store: row.distributor_store < 0 ? row.item_store : row.distributor_store,
-          is_default: isDefault
-        }
-        this.updateDistributorItem(form)
-      }
-    },
     //变更店铺商品库存
     editItemsStore(index, row) {
-      // if (row.is_total_store === false && (row.store=='' || row.store <= 0) ) {
-      //   this.$message({
-      //     type: 'error',
-      //     message: '非总部发货时，库存不能小于等于0!'
-      //   })
-      //   return;
-      // }
       let form = {
         distributor_id: row.distributor_id,
         item_id: row.item_id,
-        is_total_store: row.is_total_store,
         store: row.store
       }
       this.updateDistributorItem(form)
@@ -369,11 +316,7 @@ export default {
       this.updateDistributorItem(form)
     },
     handleSkuEdit(row) {
-      if (row.is_total_store === false) {
-        this.editStore = true
-      } else {
-        this.editStore = false
-      }
+      this.editStore = true
       this.show_sideBar = true
       this.itemSkuParam.item_id = row.item_id
       this.itemSkuParam.distributor_id = this.params.distributor_id
@@ -387,7 +330,6 @@ export default {
         this.itemSku.total = res.data.data.total_count
         for (var i = 0; i < this.itemSku.list.length; i++) {
           this.itemSku.list[i].price = this.itemSku.list[i].price / 100
-          // this.itemSkuList[i].is_total_store = row.is_total_store
         }
       })
     },
@@ -536,24 +478,6 @@ export default {
       if (!this.params.distributor_id && distributor) {
         this.params.distributor_id = distributor.distributor_id
       }
-    },
-    handleBatchIsTotalStore(is_total_store) {
-      if (this.itemsChecked.length <= 0) {
-        this.$message({ type: 'error', message: this.$t('e8af8a4b.20e46f') })
-        return
-      }
-
-      var goodsIds = []
-      this.itemsChecked.forEach((item) => {
-        goodsIds.push(item.goods_id)
-      })
-
-      var form = {
-        distributor_id: this.params.distributor_id,
-        goods_id: JSON.stringify(goodsIds),
-        is_total_store: is_total_store
-      }
-      this.updateDistributorItem(form)
     }
   }
 }

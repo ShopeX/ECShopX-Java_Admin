@@ -136,7 +136,10 @@ export default {
       subMenus: [],
       //当前打开的二级菜单标识列表
       openedMenus: [],
-      defaultLogo: resolvePublicAsset('images/logo.png')
+      defaultLogo: resolvePublicAsset('images/logo.png'),
+      /** permission -> route，避免菜单渲染期反复 getRoutes() */
+      permissionRouteMap: null,
+      menuNavigating: false
     }
   },
   computed: {
@@ -203,9 +206,30 @@ export default {
   },
   mounted() {
     this.mainMenus = this.$store.state.user.accessMenus || []
+    this.rebuildPermissionRouteMap()
     this.updateSubMenus()
   },
   methods: {
+    rebuildPermissionRouteMap() {
+      const map = new Map()
+      this.$router.getRoutes().forEach((route) => {
+        const permissions = route.meta?.permissions
+        if (!permissions?.length || !route.path) return
+        permissions.forEach((permission) => {
+          if (!map.has(permission)) {
+            map.set(permission, route)
+          }
+        })
+      })
+      this.permissionRouteMap = map
+    },
+    pushRoute(path) {
+      if (!path || this.menuNavigating) return Promise.resolve()
+      this.menuNavigating = true
+      return this.$router.push({ path }).finally(() => {
+        this.menuNavigating = false
+      })
+    },
     // 更新中间二级菜单列表
     updateSubMenus() {
       const [mainRoute] = this.$route.matched
@@ -223,11 +247,7 @@ export default {
     toNotFound() {
       const basePath = getBasePath()
       if (!this.$route.path.includes('not-found')) {
-        this.$router
-          .push({ path: basePath ? `/${basePath}/not-found` : '/not-found' })
-          ?.catch((err) => {
-            console.log('err', err)
-          })
+        this.pushRoute(basePath ? `/${basePath}/not-found` : '/not-found')
       }
     },
     computedMenuIcon(item) {
@@ -268,7 +288,7 @@ export default {
 
       const route = this.findRouteByPermission(permission)
       if (route) {
-        this.$router.push({ path: route.path })
+        this.pushRoute(route.path)
       } else {
         this.toNotFound()
       }
@@ -279,7 +299,11 @@ export default {
       return route?.path || null
     },
     findRouteByPermission(permission) {
-      return this.$router.getRoutes().find((route) => route.meta?.permissions?.includes(permission))
+      if (!permission) return null
+      if (!this.permissionRouteMap) {
+        this.rebuildPermissionRouteMap()
+      }
+      return this.permissionRouteMap.get(permission) || null
     },
     // 查找父级二级菜单
     findParentSubMenu(menuAlias) {

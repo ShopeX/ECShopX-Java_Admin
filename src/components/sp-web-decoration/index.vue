@@ -143,7 +143,6 @@ import {
   createSectionPickerItems,
   createSectionPickerItemsForTypes
 } from './utils/insertPicker.js'
-
 const PAGE_TYPE_LABEL_MAP = {
   home: '30ac5b9e.3c92ff',
   index: '30ac5b9e.3c92ff',
@@ -465,17 +464,28 @@ export default {
         this.previewInsertMenuDockStyle = { right: '320px', top: '96px' }
         return
       }
-      const menuWidth = 208
       const gap = 8
+      const pad = 8
+      const menuW = 208
+      const menuMax = 420
+      const rowH = 36
+      const itemCount = this.previewInsertMenuItems.length
+      const estHeight = Math.min(menuMax, Math.max(rowH + 12, itemCount * rowH + 12))
       const x = Number(anchor.clientX)
       const y = Number(anchor.clientY)
-      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || menuWidth
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 420
-      const left = Math.min(Math.max(gap, x - menuWidth / 2), viewportWidth - menuWidth - gap)
-      const top = Math.min(Math.max(gap, y + gap), viewportHeight - 160)
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1200
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800
+      const left = Math.min(Math.max(pad, x - menuW / 2), vw - menuW - pad)
+      let topPx = y + gap
+      let maxHeight = Math.min(estHeight, vh - pad - topPx)
+      if (maxHeight < Math.min(estHeight, 80)) {
+        maxHeight = Math.min(estHeight, y - pad - gap)
+        topPx = Math.max(pad, y - gap - maxHeight)
+      }
       this.previewInsertMenuDockStyle = {
-        left: `${Math.max(gap, left)}px`,
-        top: `${Math.max(gap, top)}px`
+        left: `${Math.round(left)}px`,
+        top: `${Math.round(topPx)}px`,
+        maxHeight: `${Math.max(120, Math.round(maxHeight))}px`
       }
     },
     handlePreviewAddBlockRequested(payload) {

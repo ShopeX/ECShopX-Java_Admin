@@ -46,6 +46,7 @@ import LogoMarqueePanel from '../panels/LogoMarqueePanel.vue'
 import ImageHotspotPanel from '../panels/ImageHotspotPanel.vue'
 import ProductShelfPanel from '../panels/ProductShelfPanel.vue'
 import ProductTabShelfPanel from '../panels/ProductTabShelfPanel.vue'
+import GalleryPanel from '../panels/GalleryPanel.vue'
 import HeaderPanel from '../panels/HeaderPanel.vue'
 import FooterPanel from '../panels/FooterPanel.vue'
 import AnnouncementBarPanel from '../panels/AnnouncementBarPanel.vue'
@@ -53,6 +54,7 @@ import ImageBlockPanel from '../panels/ImageBlockPanel.vue'
 import ThumbHeroSlideBlockPanel from '../panels/ThumbHeroSlideBlockPanel.vue'
 import LogoItemBlockPanel from '../panels/LogoItemBlockPanel.vue'
 import VideoBlockPanel from '../panels/VideoBlockPanel.vue'
+import GalleryItemPanel from '../panels/GalleryItemPanel.vue'
 import HotspotBlockPanel from '../panels/HotspotBlockPanel.vue'
 import NavItemBlockPanel from '../panels/NavItemBlockPanel.vue'
 import FooterLinkBlockPanel from '../panels/FooterLinkBlockPanel.vue'
@@ -68,6 +70,14 @@ import {
 } from '../definitions/registry.js'
 import { resolveDecorationI18nValue } from '../utils/i18n.js'
 
+function decorationPlainText(value) {
+  if (value == null || value === '') return ''
+  return String(value)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 const sectionPanelMap = {
   'announcement-bar': AnnouncementBarPanel,
   header: HeaderPanel,
@@ -78,7 +88,8 @@ const sectionPanelMap = {
   'logo-marquee': LogoMarqueePanel,
   'image-hotspot': ImageHotspotPanel,
   'product-shelf': ProductShelfPanel,
-  'product-tab-shelf': ProductTabShelfPanel
+  'product-tab-shelf': ProductTabShelfPanel,
+  'gallery': GalleryPanel
 }
 
 const blockPanelMap = {
@@ -87,6 +98,7 @@ const blockPanelMap = {
   'thumb-hero-slide': ThumbHeroSlideBlockPanel,
   'logo-item': LogoItemBlockPanel,
   video: VideoBlockPanel,
+  'gallery-item': GalleryItemPanel,
   hotspot: HotspotBlockPanel,
   'nav-item': NavItemBlockPanel,
   'footer-link': FooterLinkBlockPanel,
@@ -105,6 +117,7 @@ export default {
     ImageHotspotPanel,
     ProductShelfPanel,
     ProductTabShelfPanel,
+    GalleryPanel,
     HeaderPanel,
     FooterPanel,
     AnnouncementBarPanel,
@@ -112,6 +125,7 @@ export default {
     ThumbHeroSlideBlockPanel,
     LogoItemBlockPanel,
     VideoBlockPanel,
+    GalleryItemPanel,
     HotspotBlockPanel,
     NavItemBlockPanel,
     FooterLinkBlockPanel,
@@ -154,20 +168,23 @@ export default {
     sectionTitle() {
       if (!this.section) return ''
       const definition = getSectionDefinition(this.section.type)
-      return (
+      const raw =
         this.section.settings?.title ||
         resolveDecorationI18nValue(definition?.name || '') ||
         this.$t(this.section.titleKey)
-      )
+      return decorationPlainText(raw)
     },
     blockTitle() {
       if (!this.block) return ''
       const definition = getBlockDefinition(this.block.type)
-      return (
-        this.block.settings?.label ||
+      const settings = this.block.settings || {}
+      const raw =
+        settings.tab_label ||
+        settings.label ||
+        settings.title ||
         resolveDecorationI18nValue(definition?.name || '') ||
         this.$t(definition?.titleKey || '250dc970.7f56ad')
-      )
+      return decorationPlainText(raw)
     },
     panelTitle() {
       if (this.block && this.section) {

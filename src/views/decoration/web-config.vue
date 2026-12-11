@@ -47,6 +47,26 @@ const [Form, FormApi] = useForm({
     },
     {
       component: 'Divider',
+      fieldName: 'divider_theme',
+      label: i18n.t('42c71eaf.c8e4a1')
+    },
+    {
+      fieldName: 'theme_color',
+      label: i18n.t('42c71eaf.f3b902'),
+      tip: i18n.t('42c71eaf.6d1c88'),
+      component: ({ value, onInput, h }) =>
+        h('el-color-picker', {
+          props: {
+            value: value || '#298dff',
+            size: 'small'
+          },
+          on: {
+            input: onInput
+          }
+        })
+    },
+    {
+      component: 'Divider',
       fieldName: 'divider_login',
       label: i18n.t('42c71eaf.7de289')
     },
@@ -109,6 +129,7 @@ export default {
         FormApi.setFieldsValue({
           logo_light: loginPageSetting.logo_light || '',
           logo_dark: loginPageSetting.logo_dark || '',
+          theme_color: loginPageSetting.theme_color || '',
           login_background: loginPageSetting.background || '',
           title: tdkSetting.title || '',
           mate_description: tdkSetting.mate_description || '',
@@ -126,6 +147,7 @@ export default {
           this.$api.webtemplate.saveLoginPageSetting({
             logo_light: values.logo_light,
             logo_dark: values.logo_dark,
+            theme_color: values.theme_color || '',
             background: values.login_background
           }),
           this.$api.tdkset.saveTdkglobalset({
