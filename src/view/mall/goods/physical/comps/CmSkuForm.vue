@@ -502,6 +502,21 @@
                 />
               </template>
             </el-table-column>
+            <el-table-column v-if="presaleEnabled" :label="$t('presale.skuStock')" width="130">
+              <template slot-scope="scope">
+                <el-input
+                  :value="scope.row.presale_stock"
+                  type="number"
+                  step="1"
+                  min="0"
+                  max="999999"
+                  size="mini"
+                  class="!w-full"
+                  :placeholder="$t('presale.skuStockPlaceholder')"
+                  @input="(v) => setPresaleStock(scope.row, v)"
+                />
+              </template>
+            </el-table-column>
             <el-table-column :label="$t('3c35ba1a.1e8836')">
               <template slot-scope="scope">
                 <el-input
@@ -549,13 +564,14 @@
 <script>
 import imgBox from '@/components/element/imgBox'
 import imgPicker from '@/components/imageselect'
+import { normalizePresaleStockInput } from '../presale'
 export default {
   name: 'CmSkuForm',
   components: {
     imgBox,
     imgPicker
   },
-  props: ['value', 'isEditor', 'isPackageItems', 'pointAccess'],
+  props: ['value', 'isEditor', 'isPackageItems', 'pointAccess', 'presaleEnabled'],
   data() {
     return {
       picsDialog: false,
@@ -616,6 +632,9 @@ export default {
     console.log(this.value)
   },
   methods: {
+    setPresaleStock(target, val) {
+      this.$set(target, 'presale_stock', normalizePresaleStockInput(val))
+    },
     specOnChange() {
       this.$emit('specOnChange')
     },

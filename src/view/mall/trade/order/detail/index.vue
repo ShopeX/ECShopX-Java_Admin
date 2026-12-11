@@ -29,7 +29,12 @@
             :span="6"
           >
             <span class="card-panel__label">{{ item.label }}</span>
-            <span class="card-panel__value">{{ getFiledValue(item.field) }}</span>
+            <span v-if="item.field === 'presaleTypeTxt'" class="card-panel__value">
+              <el-tag v-if="getFiledValue(item.field)" type="warning" size="small">
+                {{ getFiledValue(item.field) }}
+              </el-tag>
+            </span>
+            <span v-else class="card-panel__value">{{ getFiledValue(item.field) }}</span>
           </el-col>
         </el-row>
       </el-card>
@@ -267,6 +272,24 @@
           </el-table>
         </div>
       </el-card>
+      <el-card
+        v-if="presalePaySection && presalePaySection.nodes && presalePaySection.nodes.length"
+        class="el-card--normal"
+      >
+        <div slot="header">{{ $t('presale.orderPaySectionTitle') }}</div>
+        <el-table :data="presalePaySection.nodes" border>
+          <el-table-column :label="$t('presale.orderPayPhaseCol')" prop="phaseText" min-width="100" />
+          <el-table-column :label="$t('presale.orderPayAmountCol')" prop="amountText" min-width="120" />
+          <el-table-column :label="$t('presale.orderPayStatusCol')" prop="payStatusText" min-width="120" />
+        </el-table>
+        <el-row v-if="presalePaySection.shipDateText" class="card-panel">
+          <el-col :span="24" class="card-panel-item">
+            <span class="card-panel__label">{{ $t('presale.orderShipDateLabel') }}</span>
+            <span class="card-panel__value">{{ presalePaySection.shipDateText }}</span>
+          </el-col>
+        </el-row>
+      </el-card>
+
       <el-card
         v-if="orderInfo && orderInfo._order_class != 'excard' && !IS_SUPPLIER()"
         class="el-card--normal"
@@ -631,12 +654,19 @@ import {
   getBasePath
 } from '@/utils'
 import CompReceiveInfo from '../../normalorders/components/comp-receiveInfo'
+import { hasAppButton, presaleCancelTipKey } from '@/utils/presale'
+import {
+  formatPresalePaySection,
+  presaleProgressLabel,
+  presaleTypeLabel
+} from '@/view/mall/trade/order/presale-display'
 import moment from 'moment'
 
 export default {
   components: { CompReceiveInfo },
   data() {
     return {
+      presalePaySection: null,
       infoList: [
         { label: this.$t('3cdfcea1.43c297'), field: 'create_time', is_show: true },
         { label: this.$t('3cdfcea1.90d17e'), field: 'order_id', is_show: true },
@@ -693,7 +723,9 @@ export default {
           field: 'employee_purchase_activity_id',
           is_show: true
         },
-        { label: this.$t('3cdfcea1.16f2bc'), field: 'distributor_name', is_show: true }
+        { label: this.$t('3cdfcea1.16f2bc'), field: 'distributor_name', is_show: true },
+        { label: this.$t('presale.orderTypeLabel'), field: 'presaleTypeTxt', is_show: false },
+        { label: this.$t('presale.orderNodeLabel'), field: 'presaleNodeTxt', is_show: false }
       ],
       payList: [
         { label: this.$t('3cdfcea1.e850e7'), field: 'tradeId', is_show: true },
@@ -1050,17 +1082,28 @@ export default {
         remark: ''
       },
       cancelOrderDialog: false,
+      presaleCancelTip: '',
       cancelOrderFormList: [
         {
-          component: () => <div class='tip-bar'>{this.$t('c95ea121.ef5069')}</div>
+          component: () => (
+            <div class='min-h-9 rounded border border-[#7db3f2] bg-[#e6f0ff] px-2.5 py-2 text-left text-[13px] leading-[22px] text-[#4f77a8]'>
+              <div>{this.$t('c95ea121.ef5069')}</div>
+              {this.presaleCancelTip ? (
+                <div class='mt-2 text-left text-sm leading-[22px] text-[#e6a23c]'>
+                  {this.presaleCancelTip}
+                </div>
+              ) : null}
+            </div>
+          )
         },
         {
-          label: '',
           component: () => (
-            <CompReceiveInfo
-              orderId={this.cancelOrderForm.order_id}
-              on-onLoad={this.onLoadCancelOrderRef}
-            />
+            <div class='mt-3 text-left'>
+              <CompReceiveInfo
+                orderId={this.cancelOrderForm.order_id}
+                on-onLoad={this.onLoadCancelOrderRef}
+              />
+            </div>
           )
         },
         {
@@ -1184,7 +1227,6 @@ export default {
     this.isBindOMS = result
   },
   mounted() {
-    console.log(this.infoList)
     const { orderId, resource, user_id } = this.$route.query
     if (orderId) {
       this.order_id = orderId
@@ -1288,9 +1330,10 @@ export default {
     },
     async getDetail() {
       this.loading = true
-      const { orderInfo, distributor, profit, tradeInfo } = await this.$api.trade.getOrderDetail(
-        this.order_id
-      )
+      const detailRes = await this.$api.trade.getOrderDetail(this.order_id)
+      const { orderInfo, distributor, profit, tradeInfo, presaleDetail: presaleDetailTop } =
+        detailRes || {}
+      const presaleDetailRaw = presaleDetailTop
       const { username, vipgrade, gradeInfo } = await this.$api.member.getMember({
         user_id: orderInfo.user_id
       })
@@ -1397,11 +1440,31 @@ export default {
 
       const feeSymbol = orderInfo.fee_symbol || '¥'
 
+      const $t = (key) => this.$t(key)
+      const presalePaySection = formatPresalePaySection(presaleDetailRaw, feeSymbol, $t)
+      this.presalePaySection = presalePaySection
+      const showPresaleBasic = presaleDetailRaw?.is_presale === true
+      const presaleTypeTxt = presaleTypeLabel(presaleDetailRaw?.presale_type, $t)
+      const presaleNodeTxt = presaleProgressLabel(presaleDetailRaw?.progress?.current, $t)
+      const showPresaleNode = showPresaleBasic && presaleDetailRaw?.presale_type === 'deposit'
+      this.infoList = this.infoList.map((el) => {
+        if (el.field === 'presaleTypeTxt') {
+          return { ...el, is_show: showPresaleBasic }
+        }
+        if (el.field === 'presaleNodeTxt') {
+          return { ...el, is_show: showPresaleNode }
+        }
+        return el
+      })
+
       this.orderInfo = {
         ...orderInfo,
         create_time: create_time ? moment(create_time * 1000).format('YYYY-MM-DD HH:mm:ss') : '',
         order_class: orderClassTxt,
         _order_class: orderInfo.order_class,
+        presaleDetail: presaleDetailRaw,
+        presaleTypeTxt,
+        presaleNodeTxt,
         invoice_status:
           OPEN_STATUS_ARR.find((el) => el.value === orderInfo.invoice_status)?.title || '',
         receiptTypeTxt,
@@ -1677,16 +1740,22 @@ export default {
         }
       }
 
+      // 预售补退定金由后端 app_info.buttons 决定（退款审核仍在订单列表行内完成）
+      if (hasAppButton(this.orderInfo, 'refund_deposit') === true) {
+        btnActions.push({ name: this.$t('presale.refundDeposit'), key: 'refundDeposit' })
+      }
+
       // 日志（订单流程）入口，仅当前列表注册了 process 路由时展示
       if (this.hasProcessLog()) {
         btnActions.push({ name: this.$t('c95ea121.456d29'), key: 'process' })
       }
 
-      // 按钮顺序：发货 → 核销 → 取消订单 → 申请售后 → 备注 → 日志
+      // 按钮顺序：发货 → 核销 → 取消订单 → 退定金 → 申请售后 → 备注 → 日志
       const actionOrder = [
         'deliverGoods',
         'writeOff',
         'cancel',
+        'refundDeposit',
         'salesAfter',
         'remark',
         'process'
@@ -1695,6 +1764,29 @@ export default {
         .map((key) => btnActions.find((btn) => btn.key === key))
         .filter(Boolean)
       this.loading = false
+    },
+    /** 预售补退定金：后端已按节点退款态做过资格判定（ECX-11636） */
+    async handleRefundPresaleDeposit(orderId) {
+      try {
+        await this.$confirm(
+          this.$t('presale.refundDepositConfirm'),
+          this.$t('presale.refundDeposit'),
+          {
+            confirmButtonText: this.$t('c95ea121.38cf16'),
+            cancelButtonText: this.$t('c95ea121.625fb2'),
+            type: 'warning'
+          }
+        )
+      } catch (e) {
+        return
+      }
+      try {
+        await this.$api.trade.refundPresaleDeposit(orderId)
+        this.$message.success(this.$t('presale.refundDepositSuccess'))
+        this.getDetail()
+      } catch (e) {
+        this.$message.error(e?.message || this.$t('c95ea121.f74090'))
+      }
     },
     modifyExpress({ orders_delivery_id }) {
       this.expressForm.orders_delivery_id = orders_delivery_id
@@ -1753,7 +1845,13 @@ export default {
         this.cancelOrderForm.cancel_reason = ''
         this.cancelOrderForm.other_reason = ''
         this.cancelOrderForm.loading = true
+        const presaleKey = presaleCancelTipKey(
+          this.orderInfo.presaleDetail ?? this.orderInfo.presale_detail
+        )
+        this.presaleCancelTip = presaleKey ? this.$t(presaleKey) : ''
         this.cancelOrderDialog = true
+      } else if (key == 'refundDeposit') {
+        await this.handleRefundPresaleDeposit(order_id)
       } else if (key == 'writeOff') {
         this.$refs['writeOffDialogRef'].resetForm()
         this.writeOffForm.order_id = order_id

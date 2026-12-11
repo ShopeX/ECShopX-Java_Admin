@@ -118,7 +118,7 @@
                 {{ $t('194e2303.c3f9a1') }}
               </el-button>
             </div>
-            <SkuSelector :data="relItems" @change="getItems" />
+            <SkuSelector :data="relItems" :presale="false" @change="getItems" />
           </div>
           <el-button
             type="primary"

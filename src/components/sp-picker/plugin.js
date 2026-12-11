@@ -41,7 +41,7 @@ export default {
       video: (args) => fn({ value: { ...args }, type: 'pickerVideo', width: '855px' }, parent),
       goods: (args) => fn({ value: { ...args }, type: 'pickerGoods', width: '1200px' }, parent),
       goodsList: (args) =>
-        fn({ value: { ...args }, type: 'pickerGoodsList', width: '1110px' }, parent),
+        fn({ value: { ...args }, type: 'pickerGoodsList', width: '1200px' }, parent),
       goodsitem: (args) =>
         fn(
           {

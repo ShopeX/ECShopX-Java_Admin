@@ -220,11 +220,19 @@
           </el-col> -->
           <el-col v-if="!isCross" :span="8">
             <el-form-item :label="$t('83b3cae7.d017cc')">
-              <el-switch v-model="value.isGift" active-color="#13ce66" inactive-color="#ff4949" />
+              <el-switch
+                v-model="value.isGift"
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+                @change="onGiftChange"
+              />
               <span>
                 <i class="el-alert__icon el-icon-info" />
                 {{ $t('d41d8cd9.66619b') }}
               </span>
+              <div v-if="presaleEnabled" class="mt-1 text-sm text-[#E6A23C]">
+                {{ $t('presale.hintPresaleBlocksGift') }}
+              </div>
             </el-form-item>
           </el-col>
         </el-row>
@@ -319,6 +327,7 @@ import draggable from 'vuedraggable'
 import imgPicker from '@/components/imageselect'
 import videoPicker from '@/components/videoselect'
 import { getShippingTemplatesList } from '@/api/shipping'
+import { isGiftEnabled } from '../presale'
 import {
   getItemsDetail,
   createItems,
@@ -336,7 +345,20 @@ export default {
     Treeselect,
     draggable
   },
-  props: ['value', 'isCross'],
+  props: {
+    value: {
+      type: Object,
+      required: true
+    },
+    isCross: {
+      type: Boolean,
+      default: false
+    },
+    presaleEnabled: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       templatesList: [],
@@ -368,6 +390,12 @@ export default {
     this.fetch()
   },
   methods: {
+    onGiftChange(val) {
+      if (isGiftEnabled(val) && this.presaleEnabled) {
+        this.$set(this.value, 'isGift', false)
+        this.$message.error(this.$t('presale.errPresaleBlocksGift'))
+      }
+    },
     async fetch() {
       const resTempList = await getShippingTemplatesList({
         page: 1,

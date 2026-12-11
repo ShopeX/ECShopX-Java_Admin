@@ -38,6 +38,18 @@
           :data="goodsList"
           @change="goodsSelector"
         >
+          <span slot-scope="{ option }">
+            <el-tag
+              v-if="option.presaleTagKey"
+              size="mini"
+              effect="plain"
+              type="warning"
+              style="margin-right: 4px"
+            >
+              {{ $t(option.presaleTagKey) }}
+            </el-tag>
+            {{ option.label }}
+          </span>
           <div slot="left-footer" class="transfer-footer">
             <el-pagination
               v-if="total_count > params.pageSize"
@@ -62,6 +74,7 @@
 import StoreFilter from '@/components/function/storeFilter'
 import { getItemsList } from '@/api/goods'
 import { getPcItemsList } from '@/api/pcgoods'
+import { presaleListTagKey } from '@/utils/presale'
 
 export default {
   components: {
@@ -187,6 +200,7 @@ export default {
           list.push({
             key: item.itemId,
             label: item.itemName,
+            presaleTagKey: presaleListTagKey(item),
             imgUrl: item.pics[0],
             brand: item.brand_logo,
             price: item.price
@@ -211,6 +225,7 @@ export default {
           list.push({
             key: item.item_id,
             label: item.item_name,
+            presaleTagKey: presaleListTagKey(item),
             imgUrl,
             brand: item.brand_logo,
             price: item.price,

@@ -139,6 +139,7 @@ export const ORDER_TYPE = [
   { title: i18n.t('e3a5dbf4.9b251e'), value: 'groups' },
   { title: i18n.t('e3a5dbf4.ee8bc9'), value: 'seckill' },
   { title: i18n.t('e3a5dbf4.e7978e'), value: 'normal' },
+  { title: i18n.t('presale.orderClassLabel'), value: 'presale' },
   { title: i18n.t('e3a5dbf4.991e15'), value: 'community' },
   { title: i18n.t('e3a5dbf4.8e09cc'), value: 'excard' },
   { title: i18n.t('e3a5dbf4.0f238d'), value: 'shopadmin' },

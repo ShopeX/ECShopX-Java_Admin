@@ -103,6 +103,7 @@
                   :get-status="setGiftStatus"
                   :rel-items-ids="relGifts"
                   is-spec
+                  :presale="false"
                   :item-type="form.item_type"
                   @chooseStore="chooseGiftsAction"
                   @closeStoreDialog="closeGiftsDialogAction"
@@ -224,7 +225,7 @@
         </el-radio-group>
       </el-form-item>
       <div v-if="!zdItemHidden" style="position: relative">
-        <SkuSelector :data="relItems" @change="getItems">
+        <SkuSelector :data="relItems" :presale="false" @change="getItems">
           <template #selectGoodsButton>
             <el-upload
               style="display: inline-block"
@@ -803,7 +804,7 @@ export default {
       this.addNum = key
       const ids = this.conditionValue[key].relGifts.map(({ item_id }) => item_id)
       const { data } = await this.$picker.goods({
-        queryParams: { distributor_id: this.shopId }
+        queryParams: { distributor_id: this.shopId, is_presale: 0 }
       })
       let list = [...this.conditionValue[key].relGifts, ...data]
 

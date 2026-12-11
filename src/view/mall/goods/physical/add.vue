@@ -55,7 +55,11 @@
     </template>
     <template v-if="isEditor || selectedMainCategory.length > 0">
       <!-- 基础信息 -->
-      <CmBaseForm v-model="baseData" :is-cross="isCross" />
+      <CmBaseForm
+        v-model="baseData"
+        :is-cross="isCross"
+        :presale-enabled="presaleData.enabled"
+      />
 
       <!-- 商品参数 -->
 
@@ -71,8 +75,33 @@
         :is-editor="isEditor"
         :is-package-items="baseData.isPackageItems"
         :point-access="baseData.point_access"
+        :presale-enabled="presaleData.enabled"
         @specOnChange="specOnChange"
       />
+
+      <!-- 预售设置（商品级，ECX-10653） -->
+      <div class="mb-10">
+        <div class="flex items-center justify-between border-b border-[#efefef] py-2">
+          <span class="text-base font-bold text-[#333]">{{ $t('presale.sectionTitle') }}</span>
+          <span class="ml-4 shrink-0 text-sm font-normal leading-snug text-[#909399]">
+            {{ $t('presale.sectionHint') }}
+          </span>
+        </div>
+        <div class="pt-4">
+          <CmPresaleForm
+            ref="presaleForm"
+            v-model="presaleData"
+            :sku-price-list="skuPriceList"
+            :disabled="presaleEndStatus === 'ended'"
+            :member-level-options="memberLevelOptions"
+            :show-sku-stock="skuData.nospec && presaleData.enabled"
+            :gift-enabled="giftSwitchOn"
+            hide-section-head
+            plain-panel
+            @toggle="handlePresaleToggle"
+          />
+        </div>
+      </div>
 
       <div class="comp-tdk">
         <div class="form-block-head clearfix">
@@ -135,7 +164,10 @@
       <div class="footer-container">
         <el-button @click.native="handleCancel"> {{ $t('d41d8cd9.625fb2') }} </el-button>
         <el-button
-          v-if="!VERSION_STANDARD() || (!IS_DISTRIBUTOR() && VERSION_STANDARD())"
+          v-if="
+            presaleEndStatus !== 'ended' &&
+            (!VERSION_STANDARD() || (!IS_DISTRIBUTOR() && VERSION_STANDARD()))
+          "
           type="primary"
           :loading="submitLoading"
           @click="handleSave"
@@ -149,13 +181,31 @@
 
 <script>
 import store from '@/store'
-import { getItemsDetail, createItems, updateItems, getCategory, getCategoryInfo } from '@/api/goods'
+import {
+  getItemsDetail,
+  createItems,
+  updateItems,
+  getCategory,
+  getCategoryInfo
+} from '@/api/goods'
 import richTextEditor from '@/components/function/richTextEditor'
 import imgBox from '@/components/element/imgBox'
 import imgPicker from '@/components/imageselect'
 import CmBaseForm from './comps/CmBaseForm'
 import CmGoodsParams from './comps/CmGoodsParams'
 import CmSkuForm from './comps/CmSkuForm'
+import CmPresaleForm from './comps/CmPresaleForm'
+import {
+  createPresaleData,
+  PRESALE_STOCK_DEFAULT,
+  STOCK_MIN,
+  STOCK_MAX,
+  parsePresaleFromItemDetail,
+  applyPresaleSkuStocks,
+  isGiftEnabled,
+  isPresaleGiftConflict,
+  isPresaleGiftConflictError
+} from './presale'
 import { getOrigincountry, getTaxstrategyList } from '../../../../api/crossborder'
 import { getPointRule } from '../../../../api/promotions'
 import { normalizeRegionsId } from '@/utils'
@@ -167,7 +217,8 @@ export default {
     imgPicker,
     CmBaseForm,
     CmGoodsParams,
-    CmSkuForm
+    CmSkuForm,
+    CmPresaleForm
   },
   inject: ['refresh'],
   beforeRouteLeave(to, from, next) {
@@ -266,6 +317,11 @@ export default {
         specItems: [],
         itemSpecList: []
       },
+      // 预售设置（ECX-10653），字段名待接口确认，默认关闭
+      presaleData: createPresaleData(),
+      memberLevelOptions: [],
+      presaleEndStatus: null,
+      pendingPresaleSkus: null,
       tdk_info: {
         title: '',
         mate_description: '',
@@ -277,11 +333,24 @@ export default {
     }
   },
   computed: {
+    // 当前商品所有 SKU 的销售价，用于定金金额校验
+    skuPriceList() {
+      if (!this.skuData) return []
+      if (this.skuData.nospec) {
+        return [this.skuData.specData && this.skuData.specData.price]
+      }
+      return (this.skuData.specItems || [])
+        .filter((item) => !!item.approve_status)
+        .map((item) => item.price)
+    }
     // isAllCheck ({ form }) {
     //   const { pics_create_qrcode } = form
     //   const isNotAll = pics_create_qrcode.some(item => !item)
     //   return !isNotAll
     // }
+    giftSwitchOn() {
+      return isGiftEnabled(this.baseData.isGift)
+    }
   },
   watch: {
     selectedMainCategory: {
@@ -375,7 +444,10 @@ export default {
         itemName: goodsDetail.item_name,
         brief: goodsDetail.brief,
         templatesId: goodsDetail.templates_id != null ? String(goodsDetail.templates_id) : '',
-        brandId: goodsDetail.brand_id != null && goodsDetail.brand_id !== '' ? String(goodsDetail.brand_id) : '',
+        brandId:
+          goodsDetail.brand_id != null && goodsDetail.brand_id !== ''
+            ? String(goodsDetail.brand_id)
+            : '',
         itemUnit: goodsDetail.item_unit,
         sort: goodsDetail.sort,
         regionsId: normalizeRegionsId(goodsDetail.regions_id),
@@ -443,6 +515,8 @@ export default {
           point_num: goodsDetail.point_num
         }
       }
+      this.loadPresaleConfig(goodsDetail, is_new)
+      this.flushPendingPresaleSkus()
       if (goodsDetail.tdk_content) {
         this.tdk_info = JSON.parse(goodsDetail.tdk_content)
       }
@@ -556,6 +630,7 @@ export default {
           cost_price: cacheItems[key] ? cacheItems[key].cost_price : '',
           market_price: cacheItems[key] ? cacheItems[key].market_price : '',
           barcode: cacheItems[key] ? cacheItems[key].barcode : '',
+          presale_stock: cacheItems[key] ? cacheItems[key].presale_stock : '',
           point_num: cacheItems[key] ? cacheItems[key].point_num : '',
           item_spec: cacheItems[key]
             ? cacheItems[key].item_spec
@@ -727,8 +802,113 @@ export default {
     handleCancel() {
       this.$router.go(-1)
     },
+    // ===== 预售设置（ECX-10653）=====
+    loadPresaleConfig(detail, isNew) {
+      this.memberLevelOptions = []
+      this.presaleEndStatus = null
+      this.pendingPresaleSkus = null
+      if (!detail) {
+        this.presaleData = createPresaleData()
+        return
+      }
+      const cfg = parsePresaleFromItemDetail(detail)
+      this.presaleData = cfg.presale
+      this.presaleEndStatus = isNew ? null : cfg.end_status
+      this.memberLevelOptions = cfg.member_level_options
+      this.pendingPresaleSkus = cfg.skus
+    },
+    flushPendingPresaleSkus() {
+      if (!this.pendingPresaleSkus?.length) return
+      applyPresaleSkuStocks(this.pendingPresaleSkus, {
+        isSpecs: !this.skuData.nospec,
+        specParams: this.skuData.specData,
+        specItems: this.skuData.specItems || [],
+        presaleData: this.presaleData
+      })
+      this.pendingPresaleSkus = null
+    },
+    // 开启预售时为空的 SKU 预售库存补默认值
+    handlePresaleToggle(enabled) {
+      if (!enabled) return
+      if (this.skuData.nospec) {
+        if (this.presaleData.presale_stock === '' || this.presaleData.presale_stock == null) {
+          this.$set(this.presaleData, 'presale_stock', PRESALE_STOCK_DEFAULT)
+        }
+        return
+      }
+      ;(this.skuData.specItems || []).forEach((item) => {
+        if (!item.approve_status) return
+        if (item.presale_stock === '' || item.presale_stock == null) {
+          this.$set(item, 'presale_stock', PRESALE_STOCK_DEFAULT)
+        }
+      })
+    },
+    // SKU 预售库存校验：0~999999 整数
+    validatePresaleStock() {
+      if (!this.presaleData.enabled) return { valid: true }
+      // PRD：预售库存默认 100，先为未填写的 SKU 补默认值
+      this.handlePresaleToggle(true)
+      const list = this.skuData.nospec
+        ? [{ presale_stock: this.presaleData.presale_stock }]
+        : (this.skuData.specItems || []).filter((item) => !!item.approve_status)
+      for (let i = 0; i < list.length; i++) {
+        const raw = list[i].presale_stock
+        const stock = Number(raw)
+        if (
+          raw === '' ||
+          raw == null ||
+          isNaN(stock) ||
+          !Number.isInteger(stock) ||
+          stock < STOCK_MIN ||
+          stock > STOCK_MAX
+        ) {
+          return { valid: false, message: this.$t('presale.errSkuStock') }
+        }
+      }
+      return { valid: true }
+    },
+    // 预售提交参数：关闭时只传 enabled=false，不提交其他配置
+    buildPresaleParams() {
+      const form = this.$refs.presaleForm
+      if (form && typeof form.buildParams === 'function') {
+        return form.buildParams()
+      }
+      return { enabled: !!this.presaleData.enabled }
+    },
+    // 关闭预售时不提交 SKU 预售库存
+    stripPresaleStock(item) {
+      const out = { ...item }
+      if (!this.presaleData.enabled) {
+        delete out.presale_stock
+      }
+      return out
+    },
     async handleSave() {
       this.submitLoading = true
+
+      if (isPresaleGiftConflict(this.presaleData.enabled, this.baseData.isGift)) {
+        this.$message.error(this.$t('presale.errGiftConflictSave'))
+        this.submitLoading = false
+        return
+      }
+
+      // 预售：前端即时校验（服务端仍会强校验并拒绝保存）
+      if (this.presaleData.enabled) {
+        const presaleCheck = this.$refs.presaleForm
+          ? this.$refs.presaleForm.validate()
+          : { valid: true }
+        if (!presaleCheck.valid) {
+          this.$message({ type: 'error', message: presaleCheck.message })
+          this.submitLoading = false
+          return
+        }
+        const stockCheck = this.validatePresaleStock()
+        if (!stockCheck.valid) {
+          this.$message({ type: 'error', message: stockCheck.message })
+          this.submitLoading = false
+          return
+        }
+      }
       const {
         item_id,
         itemName,
@@ -807,7 +987,9 @@ export default {
         // 编辑
         if (item_id) {
           params['spec_items'] = JSON.stringify(
-            this.skuData.specItems.filter((item) => !!item.approve_status)
+            this.skuData.specItems
+              .filter((item) => !!item.approve_status)
+              .map((item) => this.stripPresaleStock(item))
           )
         } else {
           const specItems = this.skuData.specItems.map((item, index) => {
@@ -851,10 +1033,13 @@ export default {
               cost_price: item.cost_price,
               market_price: item.market_price,
               barcode: item.barcode,
+              presale_stock: item.presale_stock,
               point_num: item.point_num
             }
           })
-          params['spec_items'] = JSON.stringify(specItems)
+          params['spec_items'] = JSON.stringify(
+            specItems.map((item) => this.stripPresaleStock(item))
+          )
         }
       } else {
         params = {
@@ -871,6 +1056,8 @@ export default {
           point_num: this.skuData.specData.point_num
         }
       }
+
+      params.presale = this.buildPresaleParams()
 
       if (this.mode === 'component') {
         params['intro'] = JSON.stringify(this.content)
@@ -901,6 +1088,9 @@ export default {
             }
           })
         } catch (e) {
+          if (isPresaleGiftConflictError(e)) {
+            this.$message.error(this.$t('presale.errGiftConflictSave'))
+          }
           this.submitLoading = false
         }
       } else {
@@ -918,6 +1108,9 @@ export default {
             }
           })
         } catch (e) {
+          if (isPresaleGiftConflictError(e)) {
+            this.$message.error(this.$t('presale.errGiftConflictSave'))
+          }
           this.submitLoading = false
         }
       }

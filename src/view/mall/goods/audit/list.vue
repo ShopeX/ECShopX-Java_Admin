@@ -53,6 +53,15 @@
               <el-table-column prop="goods_id" :label="$t('c43c7afc.858526')" />
               <el-table-column prop="itemName" :label="$t('c43c7afc.1fd1d5')" width="200">
                 <template slot-scope="scope">
+                  <el-tag
+                    v-if="presaleListTagKey(scope.row)"
+                    size="mini"
+                    effect="plain"
+                    type="warning"
+                    :class="presaleListTagClass"
+                  >
+                    {{ $t(presaleListTagKey(scope.row)) }}
+                  </el-tag>
                   {{ scope.row.item_name }}
                   <el-tag v-if="scope.row.special_type == 'drug'" type="danger">
                     {{ $t('c43c7afc.e8b7e1') }}
@@ -283,6 +292,7 @@ import { pageMixin } from '@/mixins'
 import { SALES_STATUS } from '@/consts'
 import { isArray } from '@/utils'
 import { setPaymentSetting, getPaymentSetting } from '@/api/trade'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from '@/view/mall/goods/physical/presale'
 
 export default {
   components: {
@@ -332,6 +342,9 @@ export default {
   },
   computed: {
     ...mapGetters(['wheight']),
+    presaleListTagClass() {
+      return PRESALE_LIST_TAG_CLASS
+    },
     tabList() {
       return this.tabListData.map((item) => ({ label: this.$t(item.labelKey), name: item.name }))
     },
@@ -433,6 +446,7 @@ export default {
     this.fetchList()
   },
   methods: {
+    presaleListTagKey,
     async getMainCategory() {
       //管理分类
       const res = await this.$api.goods.getCategory({ is_main_category: true })

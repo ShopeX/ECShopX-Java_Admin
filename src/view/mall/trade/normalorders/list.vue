@@ -221,6 +221,8 @@ import { exportInvoice, orderExport } from '@/api/trade'
 import CompTableView from './components/comp-tableview'
 import CompReceiveInfo from './components/comp-receiveInfo'
 import OrderListTable from './components/OrderListTable'
+import { isPresaleOrder } from '@/view/mall/trade/order/presale-display'
+import { hasAppButton, presaleCancelTipKey } from '@/utils/presale'
 import moment from 'moment'
 import {
   DISTRIBUTION_TYPE,
@@ -323,15 +325,25 @@ export default {
       cancelOrderDialog: false,
       cancelOrderFormList: [
         {
-          component: () => <div class='tip-bar'>{this.$t('c95ea121.ef5069')}</div>
+          component: () => (
+            <div class='min-h-9 rounded border border-[#7db3f2] bg-[#e6f0ff] px-2.5 py-2 text-left text-[13px] leading-[22px] text-[#4f77a8]'>
+              <div>{this.$t('c95ea121.ef5069')}</div>
+              {this.presaleCancelTip ? (
+                <div class='mt-2 text-left text-sm leading-[22px] text-[#e6a23c]'>
+                  {this.presaleCancelTip}
+                </div>
+              ) : null}
+            </div>
+          )
         },
         {
-          label: '',
           component: () => (
-            <CompReceiveInfo
-              orderId={this.cancelOrderForm.order_id}
-              on-onLoad={this.onLoadCancelOrderRef}
-            />
+            <div class='mt-3 text-left'>
+              <CompReceiveInfo
+                orderId={this.cancelOrderForm.order_id}
+                on-onLoad={this.onLoadCancelOrderRef}
+              />
+            </div>
           )
         },
         {
@@ -378,6 +390,7 @@ export default {
           }
         }
       ],
+      presaleCancelTip: '',
       cancelOrderForm: {
         order_id: '',
         buy_member: '',
@@ -1424,7 +1437,14 @@ export default {
             actionBtns.push({ name: 'c95ea121.045315', key: 'deliverGoods' })
           }
 
-          if (cancel_status == 'WAIT_PROCESS' && order_status == 'PAYED') {
+          // 退款审核入口由后端 app_info.buttons 驱动（预售待付尾款取消后 order_status 仍是 NOTPAY），
+          // app_info 缺失时才回退到旧规则，避免历史接口把入口整体弄没
+          const appRefundAudit = hasAppButton(item, 'confirmcancel')
+          if (
+            appRefundAudit === null
+              ? cancel_status == 'WAIT_PROCESS' && order_status == 'PAYED'
+              : appRefundAudit
+          ) {
             actionBtns.push({ name: 'c95ea121.44c198', key: 'refund' })
           }
 
@@ -1467,7 +1487,7 @@ export default {
           actionBtns.push({ name: 'c95ea121.2432b5', key: 'remark' })
         }
 
-        if (order_status == 'NOTPAY') {
+        if (order_status == 'NOTPAY' && !isPresaleOrder(item)) {
           if (VERSION_PLATFORM()) {
             if ((this.IS_ADMIN() && distributor_id == 0) || this.IS_DISTRIBUTOR()) {
               actionBtns.push({ name: 'c95ea121.bb6d2b', key: 'changePrice' })
@@ -1484,6 +1504,11 @@ export default {
           } else if (!VERSION_IN_PURCHASE()) {
             actionBtns.push({ name: 'c95ea121.45eb0c', key: 'salesAfter' })
           }
+        }
+
+        // 预售补退定金：后端已按节点退款态判定过资格
+        if (hasAppButton(item, 'refund_deposit') === true) {
+          actionBtns.push({ name: this.$t('presale.refundDeposit'), key: 'refundDeposit' })
         }
 
         return {
@@ -1569,7 +1594,9 @@ export default {
         self_delivery_operator_mobile,
         delivery_code,
         self_delivery_status,
-        order_holder
+        order_holder,
+        presaleDetail,
+        presale_detail
       },
       { key }
     ) {
@@ -1587,7 +1614,10 @@ export default {
         }
         this.cancelOrderForm.order_id = order_id
         this.cancelOrderForm.loading = true
+        this.applyPresaleCancelTip(presaleDetail ?? presale_detail)
         this.cancelOrderDialog = true
+      } else if (key == 'refundDeposit') {
+        await this.handleRefundPresaleDeposit(order_id)
       } else if (key == 'deliverGoods') {
         // 已对接 OMS 时仅供应商端可发货，其余端不可操作
         if (this.isBindOMS && !IS_SUPPLIER()) {
@@ -1961,6 +1991,34 @@ export default {
       }
       this.writeOffDialog = false
       this.fetchList()
+    },
+    /** 预售取消提示：按阶段展示退款范围（ECX-11636） */
+    applyPresaleCancelTip(presaleDetail) {
+      const key = presaleCancelTipKey(presaleDetail)
+      this.presaleCancelTip = key ? this.$t(key) : ''
+    },
+    /** 预售补退定金：后端已按节点退款态做过资格判定 */
+    async handleRefundPresaleDeposit(orderId) {
+      try {
+        await this.$confirm(
+          this.$t('presale.refundDepositConfirm'),
+          this.$t('presale.refundDeposit'),
+          {
+            confirmButtonText: this.$t('c95ea121.38cf16'),
+            cancelButtonText: this.$t('c95ea121.625fb2'),
+            type: 'warning'
+          }
+        )
+      } catch (e) {
+        return
+      }
+      try {
+        await this.$api.trade.refundPresaleDeposit(orderId)
+        this.$message.success(this.$t('presale.refundDepositSuccess'))
+        this.fetchList()
+      } catch (e) {
+        this.$message.error(e?.message || this.$t('c95ea121.f74090'))
+      }
     },
     async refundSubmit() {
       const { order_id, check_cancel, shop_reject_reason } = this.refundForm
@@ -2349,7 +2407,7 @@ export default {
     }
     &:nth-child(2) {
       .el-form-item__content {
-        margin-left: 26px !important;
+        margin-left: 0 !important;
       }
     }
   }

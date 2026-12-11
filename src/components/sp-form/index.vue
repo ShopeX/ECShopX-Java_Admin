@@ -496,7 +496,7 @@ export default {
                 class={[
                   item.display,
                   {
-                    'no-label': typeof item.label == 'undefined',
+                    'no-label': typeof item.label == 'undefined' || item.label === '' || item.label == null,
                     'custom-error': typeof item.component != 'undefined',
                     'is-required': item.required || item.validator,
                     inline: typeof item.inline != 'undefined' ? item.inline : false

@@ -64,6 +64,7 @@
       :rel-items-ids="relItems"
       :item-type="item_type"
       :is-change-store="$store.getters.login_type !== 'distributor'"
+      :presale="presale"
       @chooseStore="handleGoodsSubmit"
       @closeStoreDialog="handleGoodsDialogHide"
     />
@@ -98,6 +99,11 @@ export default {
     disabled: {
       type: Boolean,
       default: false
+    },
+    /** false 时选品只展示非预售商品 */
+    presale: {
+      type: Boolean,
+      default: true
     }
   },
   data() {

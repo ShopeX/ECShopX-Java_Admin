@@ -202,7 +202,8 @@ export default {
         { name: this.$t('cb8b59e7.a8b0c2'), value: '' },
         { name: this.$t('cb8b59e7.9b251e'), value: 'groups' },
         { name: this.$t('cb8b59e7.ee8bc9'), value: 'seckill' },
-        { name: this.$t('cb8b59e7.e7978e'), value: 'normal' }
+        { name: this.$t('cb8b59e7.e7978e'), value: 'normal' },
+        { name: this.$t('presale.orderClassLabel'), value: 'presale' }
       ],
       distributor_type_list: [
         { name: this.$t('cb8b59e7.a8b0c2'), value: '' },

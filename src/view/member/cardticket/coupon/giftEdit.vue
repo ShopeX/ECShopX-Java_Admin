@@ -176,6 +176,7 @@
       :set-search="true"
       :is-change-store="true"
       :gift="false"
+      :presale="false"
       @chooseStore="handleGoodsSubmit"
       @closeStoreDialog="handleGoodsDialogHide"
     />

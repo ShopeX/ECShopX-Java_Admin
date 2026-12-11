@@ -15,6 +15,15 @@
   .sp-finder-hd {
     display: none;
   }
+  .el-table {
+    td {
+      padding: 4px 0;
+    }
+  }
+  .el-pagination {
+    margin: 0;
+    padding: 10px;
+  }
 }
 </style>
 <template>
@@ -169,6 +178,7 @@ import PageMixin from '../mixins/page'
 import { createSetting } from '@shopex-ui/finder'
 import { GOOD_CATEGORY_MAP } from '@/consts'
 import { getGoodsAttr } from '@/api/goods'
+import { buildPresaleQuery, presaleListTagKey } from '@/utils/presale'
 
 export default {
   name: 'PickerGoods',
@@ -230,11 +240,11 @@ export default {
       const itemSourceMap = this.itemSourceMap
       return createSetting({
         columns: [
-          { name: t('d40ceba9.858526'), key: 'itemId', width: '80' },
+          { name: t('d40ceba9.858526'), key: 'itemId', width: 80 },
           {
             name: t('d40ceba9.1fd1d5'),
             key: 'name',
-            width: '220',
+            minWidth: 240,
             render: (h, { row }) =>
               h(
                 'div',
@@ -256,7 +266,19 @@ export default {
                     ]
                   ),
                   h('div', { class: 'flex-1' }, [
-                    h('div', { class: 'text-gray-800 mt-1' }, row.itemName),
+                    h('div', { class: 'text-gray-800 mt-1' }, [
+                      presaleListTagKey(row)
+                        ? h(
+                            'el-tag',
+                            {
+                              props: { size: 'mini', effect: 'plain', type: 'warning' },
+                              style: { marginRight: '4px' }
+                            },
+                            t(presaleListTagKey(row))
+                          )
+                        : null,
+                      row.itemName
+                    ]),
                     h(
                       'div',
                       { class: 'text-xs bg-gray-100 inline-block px-1 leading-[18px]' },
@@ -266,23 +288,23 @@ export default {
                 ]
               )
           },
-          { name: t('d40ceba9.ea887b'), key: 'item_spec_desc', width: '120' },
+          { name: t('d40ceba9.ea887b'), key: 'item_spec_desc', width: 100 },
           {
             name: t('d40ceba9.792518'),
             key: 'is_gift',
             formatter: (value, row, col) => {
               return value == '1' ? t('d40ceba9.0a60ac') : t('d40ceba9.c9744f')
             },
-            width: '120'
+            width: 80
           },
-          { name: t('d40ceba9.40b1be'), key: 'supplier_name', width: '120' },
+          { name: t('d40ceba9.40b1be'), key: 'supplier_name', width: 100 },
           {
             name: t('d40ceba9.2af133'),
             key: 'item_holder',
             formatter: (value, row, col) => {
               return itemSourceMap[value]
             },
-            width: '120'
+            width: 80
           },
           {
             name: t('d40ceba9.818fc4'),
@@ -290,7 +312,7 @@ export default {
             formatter: (value, row, col) => {
               return value / 100
             },
-            width: '120'
+            width: 100
           },
           {
             name: t('d40ceba9.e29575'),
@@ -298,7 +320,7 @@ export default {
             formatter: (value, row, col) => {
               return value / 100
             },
-            width: '120'
+            width: 100
           },
           {
             name: t('d40ceba9.2e2ce2'),
@@ -306,9 +328,9 @@ export default {
             formatter: (value, row, col) => {
               return value / 100
             },
-            width: '120'
+            width: 100
           },
-          { name: t('d40ceba9.0eac88'), key: 'store', width: '120' }
+          { name: t('d40ceba9.0eac88'), key: 'store', width: 80 }
         ]
       })
     },
@@ -346,14 +368,22 @@ export default {
       this.salesCategoryList = salesCategory
     },
     beforeSearch(params) {
-      const _params = {
+      let _params = {
         ...params,
         item_type: 'normal',
         ...this.queryForm,
         distributor_id: this.value?.distributor_id,
-        keywords: this.queryForm.item_name.trim()
+        keywords: this.queryForm.item_name.trim(),
+        ...(this.value?.queryParams || {})
       }
       delete _params.item_name
+      _params = buildPresaleQuery(_params)
+      const lockedPresale = this.value?.queryParams?.is_presale
+      if (lockedPresale === 0 || lockedPresale === '0' || lockedPresale === false) {
+        _params.is_presale = 0
+      } else if (lockedPresale === 1 || lockedPresale === '1' || lockedPresale === true) {
+        _params.is_presale = 1
+      }
       return _params
     },
     onSearch() {

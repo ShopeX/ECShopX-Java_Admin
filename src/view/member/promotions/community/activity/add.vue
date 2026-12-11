@@ -220,6 +220,7 @@
       :items-visible="itemVisible"
       :get-status="setItemStatus"
       :rel-items-ids="relItemsIds"
+      :presale="false"
       not-sku
       @chooseStore="chooseItemsAction"
       @closeStoreDialog="closeItemDialogAction"

@@ -391,6 +391,7 @@ export default {
       // where.approve_status = ['onsale', 'offline_sale']
       where.approve_status = ['onsale']
       where.is_gift = false
+      where.is_presale = 0
       getItemsList(where)
         .then((response) => {
           this.itemsLoading = false

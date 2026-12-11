@@ -144,6 +144,18 @@
             <el-option :value="false" :label="$t('8e248734.c9744f')" />
           </el-select>
         </div>
+        <div class="goods-filter__item">
+          <el-select
+            v-model="params.is_presale"
+            :placeholder="$t('presale.filterLabel')"
+            clearable
+            :disabled="!presale || setSearch"
+            @change="searchByKey"
+          >
+            <el-option :value="1" :label="$t('presale.filterYes')" />
+            <el-option :value="0" :label="$t('presale.filterNo')" />
+          </el-select>
+        </div>
       </div>
     </div>
     <el-table
@@ -171,7 +183,20 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column min-width="180" :label="$t('8e248734.1fd1d5')">
+        <template slot-scope="scope">
+          <el-tag
+            v-if="presaleListTagKey(scope.row)"
+            size="mini"
+            effect="plain"
+            type="warning"
+            style="margin-right: 4px"
+          >
+            {{ $t(presaleListTagKey(scope.row)) }}
+          </el-tag>
+          {{ scope.row.itemName }}
+        </template>
+      </el-table-column>
       <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
@@ -233,7 +258,20 @@
           <SpImage :src="itemPic(scope.row)" :width="52" :height="52" />
         </template>
       </el-table-column>
-      <el-table-column prop="itemName" min-width="180" :label="$t('8e248734.1fd1d5')" />
+      <el-table-column min-width="180" :label="$t('8e248734.1fd1d5')">
+        <template slot-scope="scope">
+          <el-tag
+            v-if="presaleListTagKey(scope.row)"
+            size="mini"
+            effect="plain"
+            type="warning"
+            style="margin-right: 4px"
+          >
+            {{ $t(presaleListTagKey(scope.row)) }}
+          </el-tag>
+          {{ scope.row.itemName }}
+        </template>
+      </el-table-column>
       <el-table-column prop="item_spec_desc" min-width="140" :label="$t('8e248734.ea887b')" />
       <el-table-column prop="goods_bn" :label="$t('8e248734.18ea2a')" />
       <el-table-column :label="$t('8e248734.792518')">
@@ -299,6 +337,7 @@ import { getShippingTemplatesList } from '@/api/shipping'
 import { getDefaultCurrency } from '@/api/company'
 import { getDistributorItems } from '@/api/marketing'
 import { GOOD_CATEGORY_MAP } from '../../consts'
+import { buildPresaleQuery, pickerPresaleQuery, presaleListTagKey } from '@/utils/presale'
 
 export default {
   components: {
@@ -378,6 +417,11 @@ export default {
     gift: {
       type: Boolean,
       default: true
+    },
+    /** ECX-11139：是否允许选择预售商品；false 时筛选固定为「否」（仅非预售商品） */
+    presale: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -402,6 +446,7 @@ export default {
         is_sku: false,
         audit_status: 'approved',
         is_gift: '',
+        is_presale: pickerPresaleQuery(!this.presale),
         supplier_name: '',
         item_holder: '',
         goods_bn: ''
@@ -443,6 +488,7 @@ export default {
   },
 
   methods: {
+    presaleListTagKey,
     itemPic(row) {
       const pics = row?.pics
       if (Array.isArray(pics) && pics.length) return pics[0]
@@ -605,6 +651,8 @@ export default {
         if (this.unwantedGift) {
           delete param.is_gift
         }
+        // ECX-11139：选择「全部」时不向接口传 is_presale
+        param = buildPresaleQuery(param)
         param.brand_id = this.select_branch_value
         const category = [...this.select_category_value]
         param.category = category.pop()

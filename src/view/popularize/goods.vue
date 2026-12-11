@@ -400,7 +400,8 @@ export default {
         item_type: 'normal',
         page: 1,
         pageSize: 10,
-        keywords: ''
+        keywords: '',
+        is_presale: 0
       },
       popularizeSetting: {
         popularize_ratio: {
@@ -520,7 +521,8 @@ export default {
       this.params = {
         item_type: 'normal',
         page: 1,
-        keywords: ''
+        keywords: '',
+        is_presale: 0
       }
       this.getGoodsList()
     },

@@ -414,6 +414,8 @@ import { createTbAddForm } from './schema'
 import SpPageUpload from '@/components/sp-page-upload'
 import { createSetting } from '@shopex-ui/finder'
 import districtOptions from '@/mixins/districtOptions'
+import { presaleListTagKey, PRESALE_LIST_TAG_CLASS } from './presale'
+import { buildPresaleQuery } from './presale-filter'
 
 export default {
   mixins: [districtOptions],
@@ -534,7 +536,9 @@ export default {
         operator_name: '',
         cat_id: '',
         created_time: [],
-        main_cat_id: null
+        main_cat_id: null,
+        // ECX-11139 是否预售：null 全部 / 1 是 / 0 否
+        is_presale: null
       },
       auditStatusMap: {
         1: this.$t('dc9cefd6.97a81d'),
@@ -982,47 +986,58 @@ export default {
                 scope.row.pic ||
                 scope.row.image_url ||
                 ''
+              const presaleTagKey = presaleListTagKey(scope.row)
+              const showTagRow =
+                presaleTagKey || !scope.row.nospec || scope.row.is_gift == 1
               return (
                 <div style='display: flex; align-items: flex-start; gap: 8px;'>
                   {h('SpImage', {
                     props: {
                       src: pic,
-                      width: 56,
-                      height: 56,
+                      width: 65,
+                      height: 65,
                       fit: 'cover'
                     }
                   })}
                   <div style='flex: 1; min-width: 0;'>
-                  <div style='white-space: normal;'>
-                    {scope.row.itemName}
-                    {!scope.row.nospec && (
-                      <el-tag
-                        size='mini'
-                        effect='plain'
-                        type='primary'
-                        style='margin-left: 4px; cursor: default;'
-                        on-click={() => {
-                          this.handleViewSkuInfo(scope.row)
-                        }}
-                      >
-                        {this.$t('d41d8cd9.e8b3c6')}
-                        <i
-                          class='ecx-icon icon-sousuo'
-                          style='font-size: 12px; margin-left: 2px;'
-                        ></i>
-                      </el-tag>
-                    )}
-                    {scope.row.is_gift == 1 && (
-                      <el-tag
-                        size='mini'
-                        effect='plain'
-                        type='primary'
-                        style='margin-left: 4px; cursor: default;'
-                      >
-                        {this.$t('d41d8cd9.a2f0c1')}
-                      </el-tag>
-                    )}
-                  </div>
+                  {showTagRow && (
+                    <div style='margin-bottom: 4px; line-height: 20px;'>
+                      {presaleTagKey && (
+                        <el-tag
+                          size='mini'
+                          effect='plain'
+                          type='warning'
+                          class={PRESALE_LIST_TAG_CLASS}
+                          style='margin-right: 4px;'
+                        >
+                          {this.$t(presaleTagKey)}
+                        </el-tag>
+                      )}
+                      {!scope.row.nospec && (
+                        <el-tag
+                          size='mini'
+                          effect='plain'
+                          type='primary'
+                          style='margin-right: 4px; cursor: default;'
+                          on-click={() => {
+                            this.handleViewSkuInfo(scope.row)
+                          }}
+                        >
+                          {this.$t('d41d8cd9.e8b3c6')}
+                          <i
+                            class='ecx-icon icon-sousuo'
+                            style='font-size: 12px; margin-left: 2px;'
+                          ></i>
+                        </el-tag>
+                      )}
+                      {scope.row.is_gift == 1 && (
+                        <el-tag size='mini' effect='plain' type='primary' style='cursor: default;'>
+                          {this.$t('d41d8cd9.a2f0c1')}
+                        </el-tag>
+                      )}
+                    </div>
+                  )}
+                  <div style='white-space: normal;'>{scope.row.itemName}</div>
                   <div style='color: #666;'>
                     {`${this.$t('d41d8cd9.b1f6ae')}${scope.row.goods_bn}`}
                     <el-tooltip
@@ -1372,6 +1387,21 @@ export default {
             ]
           }
         },
+        // 是否是预售（ECX-11139）
+        {
+          fieldName: 'is_presale',
+          label: this.$t('presale.filterLabel'),
+          component: 'select',
+          cellWidth: 1.3,
+          componentProps: {
+            clearable: true,
+            placeholder: this.$t('d41d8cd9.3e1b0a'),
+            options: [
+              { label: this.$t('presale.filterYes'), value: 1 },
+              { label: this.$t('presale.filterNo'), value: 0 }
+            ]
+          }
+        },
         // 商品产地
         {
           fieldName: 'regions_id',
@@ -1452,6 +1482,8 @@ export default {
           this.searchParams.created_time.length > 0 ? this.searchParams.created_time[1] / 1000 : ''
       }
       delete params.created_time
+      // ECX-11139：选择「全部」时不向接口传 is_presale
+      params = buildPresaleQuery(params)
       if (Array.isArray(params.main_cat_id)) {
         params.main_cat_id = params.main_cat_id.filter(
           (item) => item != null && item != undefined && item != ''

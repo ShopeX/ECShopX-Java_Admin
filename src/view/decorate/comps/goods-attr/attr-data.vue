@@ -171,6 +171,10 @@ export default {
     }
   },
   methods: {
+    /** 企业内购门店首页装修（scene=1010）不展示预售商品 */
+    decorateExcludePresaleQueryParams() {
+      return this.$route?.query?.scene === '1010' ? { is_presale: 0 } : null
+    },
     getSelectedItemCount(data) {
       if (!data) return 0
       if (typeof data.info?.length === 'number') return data.info.length
@@ -248,6 +252,7 @@ export default {
     // 选择指定商品（使用 goodsitem 弹窗，goodsCheck 在 plugin 中未注册）
     async handleSelectGoods() {
       const idStr = (this.localValue?.id || this.value?.id || '').trim()
+      const presaleQuery = this.decorateExcludePresaleQueryParams()
       const result = await this.$picker.goodsitem({
         isPointGoods: false,
         multiple: true,
@@ -255,7 +260,8 @@ export default {
         data: this.buildPickerDataFromIds(idStr),
         regionauth_id: this.$route.query.regionauth_id,
         distributor_id: this.$route.query.distributor_id,
-        distributor_name: this.$route.query.distributor_name
+        distributor_name: this.$route.query.distributor_name,
+        ...(presaleQuery ? { queryParams: presaleQuery } : {})
       })
       if (!result || !result.data) return
       const ids = [

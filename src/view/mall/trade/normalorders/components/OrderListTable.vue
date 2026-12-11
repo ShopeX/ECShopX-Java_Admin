@@ -99,6 +99,14 @@
             </div>
             <div class="goods-row__info">
               <div class="goods-row__name" :title="item.item_name">
+                <el-tag
+                  v-if="getPresaleTypeMsg(row)"
+                  size="mini"
+                  type="warning"
+                  class="goods-row__presale-tag"
+                >
+                  {{ getPresaleTypeMsg(row) }}
+                </el-tag>
                 {{ item.item_name || item.name }}
               </div>
               <div v-if="item.item_spec_desc || item.spec_desc" class="goods-row__spec">
@@ -151,7 +159,7 @@
         </div>
 
         <div class="col col--status">
-          <span class="status-text">{{ row.order_status_msg }}</span>
+          <span class="status-text">{{ getPresaleOrderStatusMsg(row) }}</span>
         </div>
 
         <div class="col col--actions">
@@ -176,6 +184,7 @@
 
 <script>
 import { PAY_TYPE } from '@/consts'
+import { presaleOrderStatusText, presaleTypeMsg } from '@/view/mall/trade/order/presale-display'
 import { appendOfflineOrderMark, isOfflineOrder } from '@/utils'
 import { copyTextToClipboard } from '@/utils/copyText'
 
@@ -365,6 +374,12 @@ export default {
     },
     onCopySuccess() {
       this.$message.success(this.$t('b2fe051e.20a495'))
+    },
+    getPresaleTypeMsg(row) {
+      return presaleTypeMsg(row, (key) => this.$t(key))
+    },
+    getPresaleOrderStatusMsg(row) {
+      return presaleOrderStatusText(row)
     },
     copyOrderId(orderId) {
       if (orderId == null || orderId === '') {
@@ -653,6 +668,11 @@ $order-grid-cols: minmax(395px, 1fr) 107px 254px 110px 119px max-content;
   gap: 4px;
   flex: 1;
   min-width: 0;
+}
+
+.goods-row__presale-tag {
+  margin-right: 4px;
+  vertical-align: middle;
 }
 
 .goods-row__name {
