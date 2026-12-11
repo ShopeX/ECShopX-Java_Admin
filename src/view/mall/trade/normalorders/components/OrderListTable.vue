@@ -39,10 +39,9 @@
           />
           <span class="order-card__id"> {{ $t('b64cb62b.a1e65c') }}{{ row.order_id }} </span>
           <a
-            v-clipboard:copy="row.order_id"
-            v-clipboard:success="onCopySuccess"
             class="order-card__chip"
             href="javascript:;"
+            @click.prevent="copyOrderId(row.order_id)"
           >
             {{ $t('b64cb62b.79d3ab') }}
           </a>
@@ -178,6 +177,7 @@
 <script>
 import { PAY_TYPE } from '@/consts'
 import { appendOfflineOrderMark, isOfflineOrder } from '@/utils'
+import { copyTextToClipboard } from '@/utils/copyText'
 
 const HEADER_ACTION_KEYS = ['remark']
 const PRIMARY_ACTION_KEYS = [
@@ -365,6 +365,14 @@ export default {
     },
     onCopySuccess() {
       this.$message.success(this.$t('b2fe051e.20a495'))
+    },
+    copyOrderId(orderId) {
+      if (orderId == null || orderId === '') {
+        return
+      }
+      copyTextToClipboard(orderId)
+        .then(() => this.onCopySuccess())
+        .catch(() => this.$message.error(this.$t('4d1aec94.5154ae')))
     }
   }
 }

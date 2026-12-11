@@ -21,9 +21,9 @@
       <el-form-item :label="$t('e145241a.69d99f')">
         <span>{{ h5url }} </span>
         <a
-          v-clipboard:copy="h5url"
-          v-clipboard:success="onCopy"
+          href="javascript:;"
           style="cursor: pointer; margin-left: 30px"
+          @click.prevent="copyH5Url"
         >
           {{ $t('e145241a.879058') }}</a
         >
@@ -43,6 +43,7 @@
 
 <script>
 import { getShopConfig, saveShopConfig } from '@/api/mall/marketing.js'
+import { copyTextToClipboard } from '@/utils/copyText'
 
 export default {
   data() {
@@ -80,6 +81,11 @@ export default {
         message: this.$t('e145241a.20a495'),
         type: 'success'
       })
+    },
+    copyH5Url() {
+      copyTextToClipboard(this.h5url)
+        .then(() => this.onCopy())
+        .catch(() => this.$message.error(this.$t('4d1aec94.5154ae')))
     }
   }
 }
