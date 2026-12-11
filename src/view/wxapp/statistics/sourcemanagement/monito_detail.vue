@@ -114,11 +114,7 @@
             <a href="#" @click="showlink(scope.row)">{{ $t('e0ae4653.bfe68d') }}</a> &nbsp;
             <a href="#" @click="remove(scope.row)">{{ $t('e0ae4653.2f4aad') }}</a> &nbsp;
             <a href="#" @click="viewOrder(scope.row)">{{ $t('e0ae4653.27a3ff') }}</a>
-            <a
-              href="#"
-              v-clipboard:copy="getLinkPath(scope.row)"
-              v-clipboard:success="onCopySuccess"
-            >
+            <a href="javascript:;" @click.prevent="copyRowLinkPath(scope.row)">
               {{ $t('e0ae4653.879058') }}
             </a>
           </template>
@@ -161,12 +157,7 @@
             </el-button>
           </el-col>
           <el-col :span="12">
-            <el-button
-              type="primary"
-              v-clipboard:copy="linkPathStr"
-              v-clipboard:success="onCopySuccess"
-              plain
-            >
+            <el-button type="primary" plain @click="copyDialogLinkPath">
               {{ $t('e0ae4653.879058') }}
             </el-button>
           </el-col>
@@ -219,6 +210,7 @@ import {
   saveSources,
   getRelSources
 } from '../../../../api/datacube'
+import { copyTextToClipboard } from '@/utils/copyText'
 
 const getWxaCodeImg = (url) => {
   return new Promise((resolve, reject) => {
@@ -382,6 +374,16 @@ export default {
             '&s=' +
             row?.source_id
         : this.detail?.monitor_path + '?m=' + row?.monitor_id + '&s=' + row?.source_id
+    },
+    copyRowLinkPath(row) {
+      copyTextToClipboard(this.getLinkPath(row))
+        .then(() => this.onCopySuccess())
+        .catch(() => this.$message.error(this.$t('4d1aec94.5154ae')))
+    },
+    copyDialogLinkPath() {
+      copyTextToClipboard(this.linkPathStr)
+        .then(() => this.onCopySuccess())
+        .catch(() => this.$message.error(this.$t('4d1aec94.5154ae')))
     },
     cancelDialog() {
       this.dialogVisible = false

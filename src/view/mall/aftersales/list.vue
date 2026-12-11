@@ -229,6 +229,7 @@ import mixin, { pageMixin, remarkMixin } from '@/mixins'
 import { VERSION_B2C, IS_SUPPLIER } from '@/utils'
 import { ORDER_CATEGORY, ORDER_TYPE } from '@/consts'
 import { i18n } from '@/i18n'
+import { copyTextToClipboard } from '@/utils/copyText'
 export default {
   components: {
     RemarkModal,
@@ -876,41 +877,13 @@ export default {
       return searchParams
     },
     copyToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        // 使用现代 Clipboard API
-        navigator.clipboard
-          .writeText(text)
-          .then(() => {
-            this.$message.success(this.$t('4d1aec94.20a495'))
-          })
-          .catch(() => {
-            this.fallbackCopyTextToClipboard(text)
-          })
-      } else {
-        // 降级到传统方法
-        this.fallbackCopyTextToClipboard(text)
-      }
-    },
-    fallbackCopyTextToClipboard(text) {
-      const textArea = document.createElement('textarea')
-      textArea.value = text
-      textArea.style.top = '0'
-      textArea.style.left = '0'
-      textArea.style.position = 'fixed'
-      document.body.appendChild(textArea)
-      textArea.focus()
-      textArea.select()
-      try {
-        const successful = document.execCommand('copy')
-        if (successful) {
+      copyTextToClipboard(text)
+        .then(() => {
           this.$message.success(this.$t('4d1aec94.20a495'))
-        } else {
+        })
+        .catch(() => {
           this.$message.error(this.$t('4d1aec94.5154ae'))
-        }
-      } catch (err) {
-        this.$message.error(this.$t('4d1aec94.5154ae'))
-      }
-      document.body.removeChild(textArea)
+        })
     },
     async aftersalesAction(type) {
       this.batchReviewType = type
